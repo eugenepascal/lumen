@@ -5171,8 +5171,8 @@ const WELCOME_AVATAR_IMG = 'images/author-welcome.jpg';
    révélé insuffisant (certains caches, dont probablement le CDN qui sert
    le site, ignorent la chaîne de requête) — un chemin réellement différent,
    lui, est garanti neuf à tous les niveaux (CDN, service worker, navigateur). */
-const WELCOME_AUDIO_SRC = 'audio/bienvenue-v4.m4a';
-const WELCOME_VIDEO_SRC = 'videos/demo-v4.mp4';
+const WELCOME_AUDIO_SRC = 'audio/bienvenue-v5.m4a';
+const WELCOME_VIDEO_SRC = 'videos/demo-v5.mp4';
 /* Phases de la démo : une page par grande section de l'appli, dans l'ordre
    de la barre de navigation (PRIMARY_TABS), pour accompagner la vidéo d'un
    repère visuel de ce qui s'y trouve — sans prétendre suivre au mot près
@@ -5243,8 +5243,8 @@ function renderWelcomeSplash(){
 }
 /* message vocal de bienvenue + mini-démo de l'appli : un tour d'horizon en vidéo,
    avec la photo de l'auteur en image d'aperçu (poster) et sa voix de bienvenue
-   (déjà intégrée dans audio/bienvenue-v4.m4a, en voix off façon annonce de
-   gare, sur une ambiance contemplative) comme bande-son — et un message
+   (déjà intégrée dans audio/bienvenue-v5.m4a, en voix off façon annonce de
+   gare, sur une seule ambiance de fond) comme bande-son — et un message
    gracieux si le fichier n'est pas encore disponible */
 /* Un petit « effet de surprise » doré au moment où la fenêtre de démo
    s'ouvre — une volée de particules qui jaillit du centre et s'efface en
