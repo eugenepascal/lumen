@@ -4531,6 +4531,49 @@ async function loadPrayerGroup(){
 async function savePrayerGroupCode(code){
   try{ await window.storage.set('prayer-group-code', code, false); }catch(e){}
 }
+async function loadMyGroupCodes(){
+  try{ const r = await window.storage.get('my-group-codes', false); return r ? JSON.parse(r.value) : []; }catch(e){ return []; }
+}
+async function saveMyGroupCodes(list){
+  try{ await window.storage.set('my-group-codes', JSON.stringify(list), false); }catch(e){}
+}
+/* Change le groupe actuellement affiché sans quitter les autres — recharge
+   simplement les données du groupe visé dans les mêmes variables GROUP_*
+   que toute l'interface existante utilise déjà. */
+async function switchToGroup(code){
+  stopGroupListeners();
+  PRAYER_GROUP_CODE = code;
+  await savePrayerGroupCode(code);
+  GROUP_INTENTIONS = await loadGroupIntentions(code);
+  GROUP_TESTIMONIES = await loadGroupTestimonies(code);
+  GROUP_MOMENT = await loadGroupMoment(code);
+  GROUP_TEMPLATE_KEY = await loadGroupTemplate(code);
+  GROUP_PROGRAMS = await loadGroupPrograms(code);
+  GROUP_MESSAGES = await loadGroupMessages(code);
+  GROUP_MEMBERS = await loadGroupMembers(code);
+  GROUP_PRESENCE_REGISTERED_CODE = '';
+  GROUP_TAB = 'accueil';
+  GROUP_ADDING_NEW = false;
+  startGroupListeners(code);
+  ensureGroupPresence(code);
+  const idx = MY_GROUP_CODES.findIndex(g=>g.code===code);
+  if(idx>=0 && MY_GROUP_CODES[idx].templateKey !== (GROUP_TEMPLATE_KEY||'')){
+    MY_GROUP_CODES[idx] = {...MY_GROUP_CODES[idx], templateKey: GROUP_TEMPLATE_KEY||''};
+    await saveMyGroupCodes(MY_GROUP_CODES);
+  }
+  renderPrayerGroup();
+}
+function groupSwitcherRowHTML(){
+  if(!MY_GROUP_CODES.length) return '';
+  return `<div class="group-switcher-row">
+    ${MY_GROUP_CODES.map(g=>{
+      const tpl = groupTemplateInfo(g.templateKey);
+      const active = g.code === PRAYER_GROUP_CODE && !GROUP_ADDING_NEW;
+      return `<button class="group-switcher-chip ${active?'active':''}" data-switch-group="${escapeHtml(g.code)}">${tpl?tpl.icon:'👥'} ${tpl?escapeHtml(tpl.label):escapeHtml(g.code)}</button>`;
+    }).join('')}
+    <button class="group-switcher-chip group-switcher-add ${GROUP_ADDING_NEW?'active':''}" id="group-add-new-btn">➕ Nouveau</button>
+  </div>`;
+}
 async function loadPrayerBuddyCode(){
   try{ const r = await window.storage.get('prayer-buddy-code', false); return r ? r.value : ''; }catch(e){ return ''; }
 }
@@ -4768,6 +4811,13 @@ let PRAYER_BUDDY_CODE = '';
 let BUDDY_DATA = null;
 let BUDDY_LISTENER_UNSUB = null;
 let PRAYER_GROUP_CODE = '';
+/* Appartenance à plusieurs groupes de prière à la fois : PRAYER_GROUP_CODE
+   reste "le groupe actuellement affiché" (tout le reste du code continue
+   de fonctionner sans changement), et MY_GROUP_CODES garde la liste de
+   tous les groupes rejoints, pour pouvoir passer de l'un à l'autre sans
+   jamais avoir à "quitter" un groupe juste pour en découvrir un autre. */
+let MY_GROUP_CODES = []; // [{code, templateKey}]
+let GROUP_ADDING_NEW = false;
 let GROUP_INTENTIONS = [];
 let GROUP_TESTIMONIES = [];
 /* Programme du groupe : des ressources textuelles partagées (plan de
@@ -9075,8 +9125,10 @@ function renderPrayerGroup(){
     <h2 class="section-title" style="margin:0;">👥 Groupe de prière</h2>
     <button class="btn btn-ghost btn-sm" id="groupe-tuto-btn" title="Comment ça marche ?" style="padding:6px 11px; border-radius:50%;">❓</button>
   </div>`;
-  if(!PRAYER_GROUP_CODE){
-    html += `<p class="section-desc">Créez un petit groupe de prière privé, ou rejoignez celui de vos proches avec leur code : intentions, témoignages, messages d'encouragement et documents partagés — tout ce qu'il faut pour prier ensemble, même à distance.</p>
+  const hasExistingGroups = MY_GROUP_CODES.length > 0;
+  if(hasExistingGroups) html += groupSwitcherRowHTML();
+  if(!PRAYER_GROUP_CODE || GROUP_ADDING_NEW){
+    html += `<p class="section-desc">${hasExistingGroups ? "Créez un nouveau groupe, ou rejoignez celui de vos proches avec leur code — vous garderez aussi accès à vos groupes actuels, et pourrez passer de l'un à l'autre avec les onglets ci-dessus." : "Créez un petit groupe de prière privé, ou rejoignez celui de vos proches avec leur code : intentions, témoignages, messages d'encouragement et documents partagés — tout ce qu'il faut pour prier ensemble, même à distance."}</p>
       <div class="card">
         <p class="day-title" style="font-size:15px;">Créer un groupe</p>
         <p class="section-desc" style="margin:2px 0 10px;">Choisissez ce qui ressemble le plus à votre groupe : un moment de prière commun vous sera déjà suggéré, à ajuster librement — le reste démarre vide, à vous de le remplir.</p>
@@ -9090,9 +9142,17 @@ function renderPrayerGroup(){
         <p class="day-title" style="font-size:15px;">Rejoindre un groupe</p>
         <input type="text" id="join-group-input" placeholder="Code du groupe (ex. AB12CD)" style="text-transform:uppercase;">
         <button class="btn btn-gold btn-sm" id="join-group-btn" style="margin-top:8px;">Rejoindre</button>
-      </div>`;
+      </div>
+      ${hasExistingGroups ? `<div style="text-align:center; margin-top:10px;"><button class="btn btn-ghost btn-sm" id="cancel-add-group-btn">← Annuler</button></div>` : ''}`;
     document.getElementById('screen').innerHTML = html;
     document.getElementById('groupe-tuto-btn').onclick = ()=> openMiniTuto('groupe');
+    document.querySelectorAll('[data-switch-group]').forEach(btn=>{
+      btn.onclick = ()=> switchToGroup(btn.dataset.switchGroup);
+    });
+    const addNewBtn = document.getElementById('group-add-new-btn');
+    if(addNewBtn) addNewBtn.onclick = ()=>{ GROUP_ADDING_NEW = true; renderPrayerGroup(); };
+    const cancelAddBtn = document.getElementById('cancel-add-group-btn');
+    if(cancelAddBtn) cancelAddBtn.onclick = ()=>{ GROUP_ADDING_NEW = false; renderPrayerGroup(); };
     document.querySelectorAll('.group-template-btn').forEach(btn=>{
       btn.onclick = async ()=>{
         const tpl = groupTemplateInfo(btn.getAttribute('data-template'));
@@ -9112,6 +9172,9 @@ function renderPrayerGroup(){
           GROUP_MOMENT = null;
         }
         GROUP_TESTIMONIES = [];
+        MY_GROUP_CODES = [...MY_GROUP_CODES, {code: PRAYER_GROUP_CODE, templateKey: GROUP_TEMPLATE_KEY}];
+        await saveMyGroupCodes(MY_GROUP_CODES);
+        GROUP_ADDING_NEW = false;
         showToast('Groupe créé ✦');
         startGroupListeners(PRAYER_GROUP_CODE);
         ensureGroupPresence(PRAYER_GROUP_CODE);
@@ -9130,6 +9193,11 @@ function renderPrayerGroup(){
       GROUP_MESSAGES = await loadGroupMessages(code);
       GROUP_MEMBERS = await loadGroupMembers(code);
       GROUP_TAB = 'accueil';
+      if(!MY_GROUP_CODES.some(g=>g.code===code)){
+        MY_GROUP_CODES = [...MY_GROUP_CODES, {code, templateKey: GROUP_TEMPLATE_KEY||''}];
+        await saveMyGroupCodes(MY_GROUP_CODES);
+      }
+      GROUP_ADDING_NEW = false;
       startGroupListeners(code);
       ensureGroupPresence(code);
       showToast('Groupe rejoint ✦');
@@ -9373,6 +9441,14 @@ function renderPrayerGroup(){
   };
   document.getElementById('leave-group-btn').onclick = async ()=>{
     stopGroupListeners();
+    const leavingCode = PRAYER_GROUP_CODE;
+    MY_GROUP_CODES = MY_GROUP_CODES.filter(g=>g.code!==leavingCode);
+    await saveMyGroupCodes(MY_GROUP_CODES);
+    if(MY_GROUP_CODES.length){
+      showToast('Groupe quitté ✦');
+      await switchToGroup(MY_GROUP_CODES[0].code);
+      return;
+    }
     PRAYER_GROUP_CODE = '';
     GROUP_INTENTIONS = [];
     GROUP_TESTIMONIES = [];
@@ -17543,7 +17619,16 @@ async function startApp(){
   ACTIVITY_LOG = activityLog || [];
   HOME_LAYOUT = homeLayout;
   PRAYER_GROUP_CODE = groupCode || '';
-  if(PRAYER_GROUP_CODE){ GROUP_INTENTIONS = await loadGroupIntentions(PRAYER_GROUP_CODE); GROUP_TESTIMONIES = await loadGroupTestimonies(PRAYER_GROUP_CODE); GROUP_MOMENT = await loadGroupMoment(PRAYER_GROUP_CODE); GROUP_TEMPLATE_KEY = await loadGroupTemplate(PRAYER_GROUP_CODE); GROUP_PROGRAMS = await loadGroupPrograms(PRAYER_GROUP_CODE); GROUP_MESSAGES = await loadGroupMessages(PRAYER_GROUP_CODE); GROUP_MEMBERS = await loadGroupMembers(PRAYER_GROUP_CODE); startGroupListeners(PRAYER_GROUP_CODE); ensureGroupPresence(PRAYER_GROUP_CODE); }
+  MY_GROUP_CODES = await loadMyGroupCodes();
+  if(PRAYER_GROUP_CODE){
+    GROUP_INTENTIONS = await loadGroupIntentions(PRAYER_GROUP_CODE); GROUP_TESTIMONIES = await loadGroupTestimonies(PRAYER_GROUP_CODE); GROUP_MOMENT = await loadGroupMoment(PRAYER_GROUP_CODE); GROUP_TEMPLATE_KEY = await loadGroupTemplate(PRAYER_GROUP_CODE); GROUP_PROGRAMS = await loadGroupPrograms(PRAYER_GROUP_CODE); GROUP_MESSAGES = await loadGroupMessages(PRAYER_GROUP_CODE); GROUP_MEMBERS = await loadGroupMembers(PRAYER_GROUP_CODE); startGroupListeners(PRAYER_GROUP_CODE); ensureGroupPresence(PRAYER_GROUP_CODE);
+    // Migration en douceur : si ce groupe existait déjà (avant l'ajout de la
+    // liste multi-groupes) mais n'y figure pas encore, on l'y ajoute.
+    if(!MY_GROUP_CODES.some(g=>g.code===PRAYER_GROUP_CODE)){
+      MY_GROUP_CODES = [...MY_GROUP_CODES, {code: PRAYER_GROUP_CODE, templateKey: GROUP_TEMPLATE_KEY||''}];
+      await saveMyGroupCodes(MY_GROUP_CODES);
+    }
+  }
   PRAYER_BUDDY_CODE = await loadPrayerBuddyCode();
   if(PRAYER_BUDDY_CODE){ BUDDY_DATA = await loadBuddyData(PRAYER_BUDDY_CODE); startBuddyListener(PRAYER_BUDDY_CODE); }
   if(savedBeat && savedBeat.pattern){
@@ -17641,6 +17726,10 @@ async function startApp(){
         GROUP_PROGRAMS = await loadGroupPrograms(code);
         GROUP_MESSAGES = await loadGroupMessages(code);
         GROUP_MEMBERS = await loadGroupMembers(code);
+        if(!MY_GROUP_CODES.some(g=>g.code===code)){
+          MY_GROUP_CODES = [...MY_GROUP_CODES, {code, templateKey: GROUP_TEMPLATE_KEY||''}];
+          await saveMyGroupCodes(MY_GROUP_CODES);
+        }
         startGroupListeners(code);
         ensureGroupPresence(code);
         PRIMARY = 'prier'; SUBTAB.prier = 'groupe';
