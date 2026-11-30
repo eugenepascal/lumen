@@ -9433,6 +9433,12 @@ function renderPrayerGroup(){
   wireShareInviteButtons();
   if(GROUP_TAB === 'accueil') renderGroupMomentCard();
 
+  document.querySelectorAll('[data-switch-group]').forEach(btn=>{
+    btn.onclick = ()=> switchToGroup(btn.dataset.switchGroup);
+  });
+  const addNewBtnMain = document.getElementById('group-add-new-btn');
+  if(addNewBtnMain) addNewBtnMain.onclick = ()=>{ GROUP_ADDING_NEW = true; renderPrayerGroup(); };
+
   document.querySelectorAll('[data-group-tab]').forEach(btn=>{
     btn.onclick = ()=>{ GROUP_TAB = btn.dataset.groupTab; renderPrayerGroup(); };
   });
