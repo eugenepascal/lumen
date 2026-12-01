@@ -3257,11 +3257,17 @@
 
   /* ===== auth / login page ===== */
   #auth-screen{
-    position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    position:fixed; inset:0; z-index:100; display:flex; align-items:center; align-items:safe center; justify-content:center;
     background:
       radial-gradient(circle at 50% 10%, rgba(232,204,126,0.35), transparent 50%),
       radial-gradient(circle at 50% 15%, #EFE6CC 0%, #D9CFB4 55%, #C2B393 100%);
-    padding:20px; overflow:hidden;
+    /* overflow-y:auto (plutôt que hidden) pour que rien ne soit jamais rogné
+       quand le contenu de la carte (avec le carrousel d'aperçu, les repères
+       de confiance, etc.) dépasse la hauteur de l'écran — mobile en petite
+       hauteur, tablette en mode paysage... On garde overflow-x:hidden pour
+       ne pas faire apparaître de barre horizontale à cause des animations
+       de bordure (::before, scintillements). */
+    padding:20px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
   }
   #auth-screen.hidden{ display:none; }
   #auth-screen::before{
@@ -3388,6 +3394,24 @@
     display:flex; align-items:center; justify-content:center; gap:7px;
   }
   .auth-legal-links a{ color:inherit; text-decoration:underline; }
+  /* Sur petite hauteur d'écran (téléphones compacts, tablettes en mode
+     paysage...), on resserre les marges plutôt que de compter uniquement
+     sur le défilement — pour que l'essentiel (connexion) reste visible
+     sans avoir à scroller dans la majorité des cas. */
+  @media (max-height:700px){
+    .auth-stack{ gap:8px; }
+    .auth-preview-card{ width:104px; }
+    .auth-card{ padding:22px 24px 20px; }
+    .auth-candle{ height:38px; margin-bottom:4px; }
+    .auth-candle-flame{ transform:scale(1.1); }
+    .auth-brand{ font-size:26px; }
+    .auth-free-badge{ margin-bottom:6px; }
+    .auth-tagline{ margin-bottom:10px; }
+    .auth-trust-line{ margin:-6px 0 10px; }
+  }
+  @media (max-height:560px){
+    .auth-preview-strip{ display:none; }
+  }
   .auth-divider{ display:flex; align-items:center; gap:10px; margin:20px 0; color:var(--ink-soft); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; }
   .auth-divider::before, .auth-divider::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--hairline), transparent); }
   .auth-forgot-link{
