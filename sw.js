@@ -6,7 +6,7 @@
    contenu dynamique ou qui ne nous appartient pas.
    Changez CACHE_VERSION pour forcer les navigateurs à rafraîchir le cache
    après une mise à jour du shell. */
-const CACHE_VERSION = 'lumen-shell-v113';
+const CACHE_VERSION = 'lumen-shell-v114';
 
 /* ---------- Notifications push (Firebase Cloud Messaging) ----------
    Envoyées manuellement depuis la console Firebase (Cloud Messaging >
@@ -117,6 +117,14 @@ const SHELL_ASSETS = [
   './images/novena-step-prayer.svg',
   './images/novena-therese.svg',
   './images/oratory.svg',
+  './images/peler-lourdes-1.svg',
+  './images/peler-lourdes-2.svg',
+  './images/peler-lourdes-3.svg',
+  './images/peler-lourdes-4.svg',
+  './images/peler-fatima-1.svg',
+  './images/peler-fatima-2.svg',
+  './images/peler-fatima-3.svg',
+  './images/peler-fatima-4.svg',
   './images/pardon-quote-1.svg',
   './images/pardon-quote-2.svg',
   './images/pardon-quote-3.svg',
