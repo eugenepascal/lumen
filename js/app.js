@@ -299,6 +299,22 @@ async function bumpUsageStats(){
 function refreshUsageBanners(){
   const el = document.getElementById('home-usage-banner');
   if(el){ el.outerHTML = homeUsageBannerHTML(); wireHomeUsageBanner(); }
+  refreshAuthUsageLine();
+}
+/* Preuve sociale chiffrée sur l'écran de connexion : réutilise le même
+   compteur réel (shared/stats/usage) que le bandeau "Le saviez-vous ?" de
+   l'accueil — jamais de chiffre inventé. Masqué tant qu'on n'a pas une
+   valeur hebdomadaire suffisamment significative (même seuil que l'accueil). */
+function refreshAuthUsageLine(){
+  const el = document.getElementById('auth-usage-line');
+  if(!el) return;
+  if(!USAGE_STATS_CACHE || !USAGE_STATS_CACHE.week || USAGE_STATS_CACHE.week < 2){
+    el.classList.add('hidden');
+    return;
+  }
+  const nf = USAGE_STATS_CACHE.week.toLocaleString('fr-FR');
+  el.innerHTML = `🙏 <strong>${nf}</strong> personnes ont déjà prié avec Lumen cette semaine`;
+  el.classList.remove('hidden');
 }
 function homeUsageBannerHTML(){
   if(!USAGE_STATS_CACHE || !USAGE_STATS_CACHE.week || USAGE_STATS_CACHE.week < 2) return '<div id="home-usage-banner"></div>';
@@ -1095,6 +1111,7 @@ async function startAuthFlow(){
     presenceWrap.innerHTML = homeLivePresenceHTML('auth-live-presence');
     startLivePresence();
   }
+  refreshAuthUsageLine();
   const persistenceMode = await initAuthPersistence();
   if(persistenceMode === 'SESSION'){
     showToast("Mode de connexion simplifié activé (vous devrez vous reconnecter à chaque nouvelle visite, mais vos données restent bien sauvegardées).");

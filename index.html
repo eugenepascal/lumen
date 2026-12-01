@@ -52,6 +52,13 @@
 </head>
 <body>
 <div id="auth-screen">
+ <div class="auth-stack">
+  <div class="auth-preview-strip" id="auth-preview-strip">
+    <div class="auth-preview-card"><img src="images/auth-preview-prieres.svg" alt="Prières quotidiennes" loading="lazy" width="300" height="210"></div>
+    <div class="auth-preview-card"><img src="images/auth-preview-quiz.svg" alt="Quiz pour apprendre la foi" loading="lazy" width="300" height="210"></div>
+    <div class="auth-preview-card"><img src="images/auth-preview-groupes.svg" alt="Groupes de prière" loading="lazy" width="300" height="210"></div>
+    <div class="auth-preview-card"><img src="images/auth-preview-journal.svg" alt="Journal intérieur" loading="lazy" width="300" height="210"></div>
+  </div>
   <div class="auth-card">
     <div class="auth-candle">
       <div class="auth-candle-halo"></div>
@@ -59,8 +66,10 @@
     </div>
     <div class="auth-brand">Lumen</div>
     <div class="auth-flourish">✦ ❦ ✦</div>
+    <div class="auth-free-badge">✨ Gratuit, sans publicité, pour toujours</div>
     <div class="auth-tagline">Vos prières, votre progression, partout où vous vous connectez.</div>
     <div id="auth-live-presence-wrap"></div>
+    <p class="auth-usage-line hidden" id="auth-usage-line"></p>
     <p class="auth-trust-line">🔒 Vos données restent privées — jamais revendues, jamais partagées.</p>
     <div id="auth-loading" class="auth-loading">
       <div class="auth-spinner"></div>
@@ -122,6 +131,7 @@
     <span aria-hidden="true">·</span>
     <a href="terms.html" target="_blank" rel="noopener">Conditions</a>
   </div>
+ </div>
   <div class="auth-sparkle" style="top:12%; left:15%; width:5px; height:5px; animation-delay:0s;"></div>
   <div class="auth-sparkle" style="top:22%; left:82%; width:4px; height:4px; animation-delay:0.8s;"></div>
   <div class="auth-sparkle" style="top:68%; left:8%; width:6px; height:6px; animation-delay:1.6s;"></div>
