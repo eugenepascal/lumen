@@ -13315,20 +13315,20 @@ const VIRTUAL_PELERINAGES = {
     title: "Lourdes", subtitle: "Notre-Dame de Lourdes, France",
     intro: "En 1858, la Vierge Marie apparaît 18 fois à Bernadette Soubirous, une jeune fille de 14 ans, dans la grotte de Massabielle. Depuis, des millions de pèlerins viennent chaque année.",
     steps: [
-      {title:"La Grotte de Massabielle", img:"images/peler-lourdes-1.svg", text:"Le lieu même des apparitions. Bernadette s'y trouvait le 11 février 1858 lorsque « quelque chose de blanc » lui apparut pour la première fois. C'est ici que jaillit la source que la Vierge lui demanda de découvrir.", prayer:"Notre-Dame de Lourdes, vous qui êtes apparue à la petite Bernadette, intercédez pour nous auprès de votre Fils. Amen."},
+      {title:"La Grotte de Massabielle", img:"images/peler-lourdes-1.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Grotto_of_Lourdes_-_Lourdes_2014_(3).JPG?width=640", credit:"Photo : José Luiz Bernardes Ribeiro / Wikimedia Commons (CC BY-SA 3.0)", text:"Le lieu même des apparitions. Bernadette s'y trouvait le 11 février 1858 lorsque « quelque chose de blanc » lui apparut pour la première fois. C'est ici que jaillit la source que la Vierge lui demanda de découvrir.", prayer:"Notre-Dame de Lourdes, vous qui êtes apparue à la petite Bernadette, intercédez pour nous auprès de votre Fils. Amen."},
       {title:"La source et les piscines", img:"images/peler-lourdes-2.svg", text:"Sur demande de la Vierge, Bernadette gratta la terre et une source jaillit, devenue depuis lieu de guérisons reconnues par l'Église. Les pèlerins s'y baignent encore aujourd'hui.", prayer:"Seigneur, comme l'eau de Lourdes a guéri les corps, guéris aussi ce qui en moi a besoin d'être touché par ta grâce. Amen."},
-      {title:"La Basilique du Rosaire", img:"images/peler-lourdes-3.svg", text:"Construite en contrebas de la grotte, cette basilique accueille les grandes processions et la prière du chapelet récité chaque soir par des milliers de pèlerins.", prayer:"Reine du Très Saint Rosaire, apprenez-nous à méditer les mystères de la vie de votre Fils avec votre propre cœur. Amen."},
-      {title:"La procession aux flambeaux", img:"images/peler-lourdes-4.svg", text:"Chaque soir, les pèlerins marchent en procession, cierge à la main, en chantant l'Ave Maria dans toutes les langues — un moment d'unité au-delà des frontières.", prayer:"Marie, lumière de notre marche, que notre cierge soit le signe d'une foi qui ne s'éteint pas. Amen."}
+      {title:"La Basilique du Rosaire", img:"images/peler-lourdes-3.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/MpaLurdesRosaryBasilica.jpg?width=640", credit:"Photo : Milorad Pavlek / Wikimedia Commons (CC BY-SA 3.0)", text:"Construite en contrebas de la grotte, cette basilique accueille les grandes processions et la prière du chapelet récité chaque soir par des milliers de pèlerins.", prayer:"Reine du Très Saint Rosaire, apprenez-nous à méditer les mystères de la vie de votre Fils avec votre propre cœur. Amen."},
+      {title:"La procession aux flambeaux", img:"images/peler-lourdes-4.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Soir_de_p%C3%A8lerinage_%C3%A0_Lourdes_05.jpg?width=640", credit:"Photo : Celeda / Wikimedia Commons (CC BY-SA 4.0)", text:"Chaque soir, les pèlerins marchent en procession, cierge à la main, en chantant l'Ave Maria dans toutes les langues — un moment d'unité au-delà des frontières.", prayer:"Marie, lumière de notre marche, que notre cierge soit le signe d'une foi qui ne s'éteint pas. Amen."}
     ]
   },
   fatima: {
     title: "Fatima", subtitle: "Notre-Dame de Fátima, Portugal",
     intro: "En 1917, la Vierge Marie apparaît six fois à trois jeunes bergers — Lucie, Francisco et Jacinthe — dans un petit village portugais, les appelant à la prière et à la pénitence pour la paix du monde.",
     steps: [
-      {title:"La Cova da Iria", img:"images/peler-fatima-1.svg", text:"Le champ où les trois enfants gardaient leurs moutons lorsque la « Dame plus brillante que le soleil » leur apparut pour la première fois, le 13 mai 1917.", prayer:"Notre-Dame de Fatima, vous qui avez appelé les enfants à la prière pour la paix, priez pour nous et pour le monde entier. Amen."},
-      {title:"Le secret et l'appel à la conversion", img:"images/peler-fatima-2.svg", text:"La Vierge confia aux enfants un message sur la prière du chapelet, la pénitence, et la consécration du monde à son Cœur Immaculé.", prayer:"Ô mon Jésus, pardonnez-nous nos péchés, préservez-nous du feu de l'enfer, conduisez au ciel toutes les âmes, surtout celles qui ont le plus besoin de votre miséricorde. Amen."},
+      {title:"La Cova da Iria", img:"images/peler-fatima-1.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/F%C3%A1tima_-_Portugal_%2848916886317%29.jpg?width=640", credit:"Photo : Wikimedia Commons", text:"Le champ où les trois enfants gardaient leurs moutons lorsque la « Dame plus brillante que le soleil » leur apparut pour la première fois, le 13 mai 1917.", prayer:"Notre-Dame de Fatima, vous qui avez appelé les enfants à la prière pour la paix, priez pour nous et pour le monde entier. Amen."},
+      {title:"Le secret et l'appel à la conversion", img:"images/peler-fatima-2.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Fatima_children_with_rosaries.jpg?width=640", credit:"Photo d'époque : domaine public, Wikimedia Commons", text:"La Vierge confia aux enfants un message sur la prière du chapelet, la pénitence, et la consécration du monde à son Cœur Immaculé.", prayer:"Ô mon Jésus, pardonnez-nous nos péchés, préservez-nous du feu de l'enfer, conduisez au ciel toutes les âmes, surtout celles qui ont le plus besoin de votre miséricorde. Amen."},
       {title:"Le miracle du soleil", img:"images/peler-fatima-3.svg", text:"Le 13 octobre 1917, environ 70 000 personnes furent témoins d'un phénomène extraordinaire dans le ciel, confirmant aux yeux de beaucoup la réalité des apparitions.", prayer:"Seigneur, augmente notre foi, pour que nous sachions reconnaître tes signes, même discrets, dans notre propre vie. Amen."},
-      {title:"La Basilique et les tombeaux des petits voyants", img:"images/peler-fatima-4.svg", text:"Francisco et Jacinthe, canonisés en 2017, reposent dans la basilique aux côtés de Lucie. Leur courte vie reste un modèle de simplicité et de confiance.", prayer:"Petits saints de Fatima, vous qui avez cru sans comprendre, aidez-nous à garder un cœur d'enfant devant Dieu. Amen."}
+      {title:"La Basilique et les tombeaux des petits voyants", img:"images/peler-fatima-4.svg", photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Fatima_%283_%E2%80%93_cropped%29.jpg?width=640", credit:"Photo : Wikimedia Commons", text:"Francisco et Jacinthe, canonisés en 2017, reposent dans la basilique aux côtés de Lucie. Leur courte vie reste un modèle de simplicité et de confiance.", prayer:"Petits saints de Fatima, vous qui avez cru sans comprendre, aidez-nous à garder un cœur d'enfant devant Dieu. Amen."}
     ]
   }
 };
@@ -13449,7 +13449,7 @@ function renderPelerinagesHub(){
     <p class="section-desc">Un parcours guidé, étape par étape, pour visiter un sanctuaire sans y être — avec une prière à chaque arrêt.</p>
     <div class="rubric-list">${sites.map(([key,s])=>`
       <button type="button" class="rubric-row" data-pelerinage="${key}">
-        ${s.steps[0] && s.steps[0].img ? `<img src="${s.steps[0].img}" alt="" style="width:40px; height:40px; border-radius:10px; object-fit:cover; flex-shrink:0;">` : `<span class="rubric-row-icon" style="background:#4A3D6B;">🕯️</span>`}
+        ${s.steps[0] && s.steps[0].img ? `<img src="${s.steps[0].photo || s.steps[0].img}" alt="" style="width:40px; height:40px; border-radius:10px; object-fit:cover; flex-shrink:0;" ${s.steps[0].photo ? `onerror="this.onerror=null;this.src='${s.steps[0].img}';"` : ''}>` : `<span class="rubric-row-icon" style="background:#4A3D6B;">🕯️</span>`}
         <span class="rubric-row-text">
           <span class="rubric-row-title">${s.title}</span>
           <span class="rubric-row-desc">${s.subtitle}</span>
@@ -13472,12 +13472,13 @@ function renderPelerinageDetail(){
     <div class="day-dots" style="margin-bottom:12px;">${site.steps.map((_,i)=>`<div class="day-dot ${i<PELERINAGE_VIEW.step?'done':''} ${i===PELERINAGE_VIEW.step?'current':''}" style="width:22px;height:22px;font-size:10px;">${i+1}</div>`).join('')}</div>
     ${PELERINAGE_VIEW.step===0 ? `<div class="card" style="margin-bottom:12px;"><p class="entry-detail-text" style="font-style:italic;">${site.intro}</p></div>` : ''}
     <div class="card" style="padding:0; overflow:hidden;">
-      ${step.img ? `<img src="${step.img}" alt="${escapeHtml(step.title)}" loading="lazy" style="width:100%; height:160px; object-fit:cover; display:block;">` : ''}
+      ${step.img ? `<img src="${step.photo || step.img}" alt="${escapeHtml(step.title)}" loading="lazy" style="width:100%; height:160px; object-fit:cover; display:block;" ${step.photo ? `onerror="this.onerror=null;this.src='${step.img}';"` : ''}>` : ''}
       <div style="padding:16px;">
         <p class="eyebrow" style="color:var(--gold);">Étape ${PELERINAGE_VIEW.step+1} / ${site.steps.length}</p>
         <p class="day-title">${step.title}</p>
         <p class="entry-detail-text">${step.text}</p>
         <p class="saint-prayer" style="margin-top:10px;">${step.prayer}</p>
+        ${step.photo && step.credit ? `<p class="studio-note" style="margin-top:10px; font-size:11px; opacity:.65;">${escapeHtml(step.credit)}</p>` : ''}
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; margin-top:14px;">
