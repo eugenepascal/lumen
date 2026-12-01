@@ -368,13 +368,19 @@ async function heartbeatLivePresence(){
   }catch(e){ console.warn('heartbeatLivePresence', e); }
 }
 function refreshLivePresenceBanner(){
-  const el = document.getElementById('home-live-presence');
-  if(el){ el.outerHTML = homeLivePresenceHTML(); }
+  /* Plusieurs copies de ce bandeau peuvent coexister dans le DOM (accueil +
+     écran d'authentification, qui reste présent — juste masqué — après la
+     connexion) : on met donc à jour chaque copie trouvée via sa classe,
+     en conservant l'id propre à chacune plutôt qu'un id unique partagé. */
+  document.querySelectorAll('.home-live-presence').forEach(el=>{
+    el.outerHTML = homeLivePresenceHTML(el.id || 'home-live-presence');
+  });
 }
-function homeLivePresenceHTML(){
+function homeLivePresenceHTML(elId){
+  const id = elId || 'home-live-presence';
   const n = Math.max(1, LIVE_PRESENCE_COUNT);
   const label = n <= 1 ? 'Vous priez en ce moment' : `<strong>${n.toLocaleString('fr-FR')}</strong> personnes prient avec vous en ce moment`;
-  return `<div class="home-live-presence" id="home-live-presence">
+  return `<div class="home-live-presence" id="${id}">
     <span class="home-live-presence-dot"></span>
     <span class="home-live-presence-text">🙏 ${label}</span>
   </div>`;
@@ -764,11 +770,18 @@ let CURRENT_USER = null;
 
 function authError(msg){
   const el = document.getElementById('auth-error');
+  el.classList.remove('success');
   el.textContent = msg;
   el.classList.add('show');
 }
+function authSuccess(msg){
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.classList.add('show', 'success');
+}
 function clearAuthError(){
-  document.getElementById('auth-error').classList.remove('show');
+  const el = document.getElementById('auth-error');
+  el.classList.remove('show', 'success');
 }
 const AUTH_ERROR_MESSAGES = {
   'auth/invalid-email': "Adresse email invalide.",
@@ -1000,6 +1013,9 @@ function wireAuthScreen(){
         await fbAuth.signInWithEmailAndPassword(email, password);
       } else {
         await fbAuth.createUserWithEmailAndPassword(email, password);
+        if(fbAuth.currentUser && !fbAuth.currentUser.emailVerified){
+          fbAuth.currentUser.sendEmailVerification().catch(()=>{});
+        }
       }
     }catch(e){
       if(fbAuth.currentUser){
@@ -1027,7 +1043,7 @@ function wireAuthScreen(){
     if(!FIREBASE_READY){ authError("La connexion à Firebase n'est pas disponible dans cet environnement."); return; }
     try{
       await fbAuth.sendPasswordResetEmail(email);
-      authError("Un email pour réinitialiser votre mot de passe vient de vous être envoyé.");
+      authSuccess("✅ Email envoyé à "+email+" — vérifiez votre boîte de réception (et vos spams).");
     }catch(e){ authError(friendlyAuthError(e)); showAuthResetOption(); }
   };
   document.getElementById('auth-guest-btn').onclick = ()=>{
@@ -1069,6 +1085,15 @@ async function startAuthFlow(){
     authError("Firebase n'a pas pu s'initialiser ici — vous pouvez continuer sans compte.");
     revealGuestFallback();
     return;
+  }
+  /* Repère de confiance sur l'écran de connexion lui-même : ce bandeau
+     s'appuie sur l'app Firebase "partagée" (authentification anonyme,
+     indépendante du compte principal), donc il peut s'afficher avant même
+     que la personne se soit connectée. */
+  const presenceWrap = document.getElementById('auth-live-presence-wrap');
+  if(presenceWrap && !presenceWrap.innerHTML){
+    presenceWrap.innerHTML = homeLivePresenceHTML('auth-live-presence');
+    startLivePresence();
   }
   const persistenceMode = await initAuthPersistence();
   if(persistenceMode === 'SESSION'){
@@ -6463,6 +6488,28 @@ function renderEspaceHub(){
       </div>`);
     const btn = document.getElementById('espace-quick-logout-btn');
     if(btn) btn.onclick = async ()=>{ await fbAuth.signOut(); window.location.reload(); };
+
+    /* Banneau non-bloquant invitant à vérifier son email, uniquement pour
+       les comptes créés par email/mot de passe (Google/Facebook sont déjà
+       vérifiés par construction) et tant que l'email n'est pas confirmé. */
+    const isPasswordAccount = (CURRENT_USER.providerData||[]).some(p=>p && p.providerId==='password');
+    if(isPasswordAccount && !CURRENT_USER.emailVerified){
+      screen.insertAdjacentHTML('beforeend', `
+        <div class="card" id="espace-verify-email-banner" style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(201,162,39,0.1); border-left:3px solid var(--gold);">
+          <span class="entry-detail-text" style="margin:0;">✉️ Pensez à confirmer votre adresse email pour sécuriser votre compte.</span>
+          <button class="btn btn-ghost btn-sm" id="espace-verify-email-btn">Renvoyer l'email</button>
+        </div>`);
+      const vbtn = document.getElementById('espace-verify-email-btn');
+      if(vbtn) vbtn.onclick = async ()=>{
+        vbtn.disabled = true; vbtn.textContent = 'Envoi…';
+        try{
+          await CURRENT_USER.sendEmailVerification();
+          vbtn.textContent = '✅ Email envoyé';
+        }catch(e){
+          vbtn.disabled = false; vbtn.textContent = "Renvoyer l'email";
+        }
+      };
+    }
   }
 }
 const SAGESSE_HUB_CATEGORIES = [
