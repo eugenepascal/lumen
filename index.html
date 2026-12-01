@@ -53,11 +53,26 @@
 <body>
 <div id="auth-screen">
  <div class="auth-stack">
+  <!-- Photos libres de droits (licence Unsplash — gratuites, pas d'attribution
+       requise), une par fonctionnalité, avec repli sur l'illustration dessinée
+       (images/auth-preview-*.svg) si jamais l'image distante ne charge pas. -->
   <div class="auth-preview-strip" id="auth-preview-strip">
-    <div class="auth-preview-card"><img src="images/auth-preview-prieres.svg" alt="Prières quotidiennes" loading="lazy" width="300" height="210"></div>
-    <div class="auth-preview-card"><img src="images/auth-preview-quiz.svg" alt="Quiz pour apprendre la foi" loading="lazy" width="300" height="210"></div>
-    <div class="auth-preview-card"><img src="images/auth-preview-groupes.svg" alt="Groupes de prière" loading="lazy" width="300" height="210"></div>
-    <div class="auth-preview-card"><img src="images/auth-preview-journal.svg" alt="Journal intérieur" loading="lazy" width="300" height="210"></div>
+    <div class="auth-preview-card auth-preview-card--prieres">
+      <img src="https://images.unsplash.com/flagged/photo-1552997030-b4ba6de91b06?auto=format&amp;fit=crop&amp;w=640&amp;h=448&amp;q=70" onerror="this.onerror=null;this.src='images/auth-preview-prieres.svg';" alt="Prières quotidiennes" loading="lazy" width="320" height="224">
+      <span class="auth-preview-caption">🙏 Prières</span>
+    </div>
+    <div class="auth-preview-card auth-preview-card--quiz">
+      <img src="https://images.unsplash.com/photo-1542296120-cd8d3eb196d5?auto=format&amp;fit=crop&amp;w=640&amp;h=448&amp;q=70" onerror="this.onerror=null;this.src='images/auth-preview-quiz.svg';" alt="Quiz pour apprendre la foi" loading="lazy" width="320" height="224">
+      <span class="auth-preview-caption">🎓 Quiz &amp; jeux</span>
+    </div>
+    <div class="auth-preview-card auth-preview-card--groupes">
+      <img src="https://images.unsplash.com/photo-1649365810751-270da3b29bc4?auto=format&amp;fit=crop&amp;w=640&amp;h=448&amp;q=70" onerror="this.onerror=null;this.src='images/auth-preview-groupes.svg';" alt="Groupes de prière" loading="lazy" width="320" height="224">
+      <span class="auth-preview-caption">👥 Groupes</span>
+    </div>
+    <div class="auth-preview-card auth-preview-card--journal">
+      <img src="https://images.unsplash.com/photo-1674419108283-60fa6930d96e?auto=format&amp;fit=crop&amp;w=640&amp;h=448&amp;q=70" onerror="this.onerror=null;this.src='images/auth-preview-journal.svg';" alt="Journal intérieur" loading="lazy" width="320" height="224">
+      <span class="auth-preview-caption">✍️ Journal</span>
+    </div>
   </div>
   <div class="auth-card">
     <div class="auth-candle">
