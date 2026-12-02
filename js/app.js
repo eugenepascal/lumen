@@ -1308,10 +1308,28 @@ async function startAuthFlow(){
           CURRENT_USER = user;
           window.storage = makeFirestoreShim(user.uid);
           document.getElementById('auth-screen').classList.add('hidden');
-          if(PENDING_WELCOME_PROVIDER){
-            maybeSendWelcomeEmail(user, PENDING_WELCOME_PROVIDER, WELCOME_EMAIL_LANG);
-            PENDING_WELCOME_PROVIDER = null;
+          /* Détection "nouveau compte" fiable : on se base sur les métadonnées
+             du compte Firebase lui-même (creationTime === lastSignInTime),
+             pas sur PENDING_WELCOME_PROVIDER tout seul. Ce repère est posé
+             par les boutons de connexion APRÈS avoir attendu la promesse de
+             connexion/inscription — mais Firebase déclenche onAuthStateChanged
+             pendant cette même attente, souvent avant que la ligne qui pose
+             le repère n'ait pu s'exécuter. Résultat observé en test : le
+             compte se créait bien, mais PENDING_WELCOME_PROVIDER valait
+             encore null au moment où ce code tournait, donc aucun email ne
+             partait jamais. Les métadonnées, elles, sont déjà sur l'objet
+             user dès ce premier appel : aucune course possible. */
+          const meta = user.metadata || {};
+          const isNewSignup = !!(meta.creationTime && meta.lastSignInTime && meta.creationTime === meta.lastSignInTime);
+          if(isNewSignup){
+            let providerLabel = PENDING_WELCOME_PROVIDER;
+            if(!providerLabel){
+              const pid = (user.providerData[0] && user.providerData[0].providerId) || '';
+              providerLabel = pid.includes('facebook') ? 'Facebook' : pid.includes('google') ? 'Google' : 'email';
+            }
+            maybeSendWelcomeEmail(user, providerLabel, WELCOME_EMAIL_LANG);
           }
+          PENDING_WELCOME_PROVIDER = null;
           migrateGuestDataToAccount(user.uid).then(startApp);
         } else {
           document.getElementById('auth-loading').style.display = 'none';
