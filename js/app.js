@@ -1276,6 +1276,18 @@ async function startAuthFlow(){
     showAuthResetOption();
   }
   let resolved = false;
+  /* lastHandledUid mémorise le DERNIER utilisateur (ou null) déjà traité,
+     pour ne réagir qu'à un vrai changement de connexion (nouvelle
+     connexion, nouvelle inscription, déconnexion) et ignorer les appels
+     répétés de Firebase pour le même utilisateur (rafraîchissement de
+     jeton toutes les heures, par ex.) — sans quoi migrateGuestDataToAccount
+     et startApp seraient relancés inutilement. 'resolved', lui, ne sert
+     plus qu'à savoir si on doit encore annuler le délai d'attente initial :
+     avant, il bloquait AUSSI tout traitement au-delà du tout premier appel,
+     ce qui faisait qu'une inscription réussie (le 2ᵉ appel, après le 1er
+     appel initial "personne n'est connecté") ne faisait plus rien : ni
+     ouverture de l'appli, ni email de bienvenue. */
+  let lastHandledUid = undefined;
   const timeoutId = setTimeout(()=>{
     if(resolved) return;
     resolved = true;
@@ -1288,9 +1300,10 @@ async function startAuthFlow(){
   try{
     fbAuth.onAuthStateChanged(
       (user)=>{
-        if(resolved) return;
-        resolved = true;
-        clearTimeout(timeoutId);
+        if(!resolved){ resolved = true; clearTimeout(timeoutId); }
+        const uid = user ? user.uid : null;
+        if(uid === lastHandledUid) return; // pas un vrai changement (ex. rafraîchissement de jeton) : on ignore
+        lastHandledUid = uid;
         if(user){
           CURRENT_USER = user;
           window.storage = makeFirestoreShim(user.uid);
