@@ -35,17 +35,32 @@ const FCM_VAPID_KEY = "BGCx6tQgoJEEXHo-i8yTkEyge8zMgI5aQNc8wDlYnXSUKPBXd7DXfPlCy
    1. Créer un compte gratuit sur https://www.emailjs.com (offre gratuite :
       ~200 emails/mois).
    2. Ajouter un "Email Service" (ex: connecter votre Gmail) → noter son ID.
-   3. Créer un "Email Template" avec au minimum ces variables dans le corps :
+   3. Créer un "Email Template" PAR LANGUE souhaitée (fr/wo/srr/dyo — voir
+      WELCOME_EMAIL_CONTENT ci-dessous pour le texte de chacune), avec au
+      minimum ces variables dans le corps :
       {{to_name}}, {{to_email}}, {{provider}}, {{app_link}}, {{install_guide_html}}
-      (coller {{{install_guide_html}}} ou {{install_guide_html}} à l'endroit où
-      le tuto d'installation doit apparaître — c'est du HTML déjà formaté).
-   4. Remplacer les 3 valeurs ci-dessous par : la clé publique du compte
-      (Account → API Keys), l'ID du service, l'ID du template.
+      (coller {{install_guide_html}} à l'endroit où le tuto d'installation
+      doit apparaître — c'est du HTML déjà formaté). Ne pas oublier de mettre
+      {{to_email}} dans le champ "To Email" des réglages du template (sinon
+      l'email part toujours vers votre propre adresse).
+   4. Remplacer les valeurs ci-dessous par : la clé publique du compte
+      (Account → API Keys), l'ID du service, puis l'ID de chaque template
+      créé (laisser "REMPLACER..." pour une langue pas encore prête : elle
+      bascule alors automatiquement sur le template français).
    Tant que EMAILJS_PUBLIC_KEY commence par "REMPLACER", l'envoi est
-   silencieusement désactivé (aucune erreur visible pour la personne). */
-const EMAILJS_PUBLIC_KEY  = "REMPLACER_PAR_VOTRE_CLE_PUBLIQUE_EMAILJS";
-const EMAILJS_SERVICE_ID  = "REMPLACER_PAR_VOTRE_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = "REMPLACER_PAR_VOTRE_TEMPLATE_ID";
+   silencieusement désactivé (aucune erreur visible pour la personne).
+   ATTENTION qualité : le texte sérère et jola ci-dessous est un premier jet
+   (confiance limitée, langues peu représentées) — à faire relire par une
+   personne qui parle la langue avant d'activer ces deux templates. Le wolof
+   est plus fiable mais mérite aussi une relecture. */
+const EMAILJS_PUBLIC_KEY = "REMPLACER_PAR_VOTRE_CLE_PUBLIQUE_EMAILJS";
+const EMAILJS_SERVICE_ID = "REMPLACER_PAR_VOTRE_SERVICE_ID";
+const EMAILJS_TEMPLATE_IDS = {
+  fr:  "REMPLACER_PAR_VOTRE_TEMPLATE_ID_FR",
+  wo:  "REMPLACER_PAR_VOTRE_TEMPLATE_ID_WO",
+  srr: "REMPLACER_PAR_VOTRE_TEMPLATE_ID_SRR",
+  dyo: "REMPLACER_PAR_VOTRE_TEMPLATE_ID_DYO"
+};
 let _emailjsLoadPromise = null;
 function loadEmailJS(){
   if(window.emailjs) return Promise.resolve();
@@ -64,8 +79,26 @@ function loadEmailJS(){
 }
 /* Tuto d'installation "universel" : comme on ne sait pas sur quel appareil la
    personne ouvrira cet email (peut-être pas celui où elle vient de se créer
-   un compte), on donne les 4 cas les plus fréquents plutôt que de deviner. */
-function pwaInstallTutorialHTML(){
+   un compte), on donne les 4 cas les plus fréquents plutôt que de deviner.
+   Traduit en wolof ; en sérère/jola, on garde le français pour ce passage
+   technique (plus risqué à traduire approximativement qu'un mot d'accueil),
+   en attendant une relecture native. */
+function pwaInstallTutorialHTML(lang){
+  if(lang === 'wo'){
+    return `
+    <div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; color:#3a2f22;">
+      <p style="margin:0 0 10px; font-weight:bold;">📲 Def Lumen ci telefon bi ndank ndank</p>
+      <p style="margin:0 0 14px;">Ngir gis Lumen ni ab application, te du wax ci mail yi:</p>
+      <p style="margin:0 0 10px;"><b>Ci iPhone/iPad (Safari)</b><br>
+        Bësal icône bi "Partager" ⬆️ ci suuf bi, bokk "Sur l'écran d'accueil".</p>
+      <p style="margin:0 0 10px;"><b>Ci Android (Chrome)</b><br>
+        Bësal ménu bi ⋮ ci kaw ndeyjoor, bokk "Installer l'application".</p>
+      <p style="margin:0 0 10px;"><b>Ci ordinateur (Chrome / Edge)</b><br>
+        Bësal icône bi ⊕ ci barre d'adresse bi.</p>
+      <p style="margin:0;"><b>Yeneen navigateur yi</b><br>
+        Def bokk ci "favoris" yi (Ctrl+D walla Cmd+D).</p>
+    </div>`;
+  }
   return `
     <div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; color:#3a2f22;">
       <p style="margin:0 0 10px; font-weight:bold;">📲 Gardez Lumen à portée de main</p>
@@ -88,8 +121,12 @@ function pwaInstallTutorialHTML(){
    inscription email — jamais pour une simple reconnexion. Le garde-fou
    "déjà envoyé" est stocké sur le compte Firestore de la personne (pas en
    local), pour ne jamais renvoyer l'email si elle se reconnecte depuis un
-   autre appareil. Silencieux en cas d'échec (ne bloque jamais la connexion). */
-async function maybeSendWelcomeEmail(user, providerLabel){
+   autre appareil. Silencieux en cas d'échec (ne bloque jamais la connexion).
+   `lang` vient du petit sélecteur sur l'écran de connexion (voir
+   WELCOME_EMAIL_LANG) — on ne peut pas deviner wolof/sérère/jola depuis la
+   langue du navigateur (contrairement au français/anglais), d'où ce choix
+   explicite plutôt qu'une détection automatique. */
+async function maybeSendWelcomeEmail(user, providerLabel, lang){
   try{
     if(!user || !user.email) return;
     if(!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('REMPLACER')) return;
@@ -97,17 +134,26 @@ async function maybeSendWelcomeEmail(user, providerLabel){
     const already = await window.storage.get('welcome_email_sent');
     if(already && already.value) return;
     await window.storage.set('welcome_email_sent', true); // posé avant l'envoi pour éviter un doublon en cas de double-déclenchement
+    const useLang = (lang && EMAILJS_TEMPLATE_IDS[lang] && !EMAILJS_TEMPLATE_IDS[lang].startsWith('REMPLACER')) ? lang : 'fr';
+    const templateId = EMAILJS_TEMPLATE_IDS[useLang];
+    if(!templateId || templateId.startsWith('REMPLACER')) return; // même le FR n'est pas encore configuré
     await loadEmailJS();
-    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    await window.emailjs.send(EMAILJS_SERVICE_ID, templateId, {
       to_email: user.email,
       to_name: user.displayName || USER_NAME || 'vous',
       provider: providerLabel || 'email',
       app_link: 'https://lumenapp.website/',
-      install_guide_html: pwaInstallTutorialHTML()
+      install_guide_html: pwaInstallTutorialHTML(useLang)
     });
   }catch(e){ console.warn("Email de bienvenue non envoyé :", e); }
 }
 let PENDING_WELCOME_PROVIDER = null;
+/* Langue choisie via le petit sélecteur de l'écran de connexion (voir
+   wireAuthScreen) — persistée en local pour rester cohérente si la personne
+   revient sur l'écran de connexion plus tard sans avoir terminé. */
+let WELCOME_EMAIL_LANG = (function(){
+  try{ return localStorage.getItem('lumen_welcome_email_lang') || 'fr'; }catch(e){ return 'fr'; }
+})();
 /* Active App Check sur une instance Firebase donnée (défensif : si le script
    App Check n'a pas pu se charger, ou si la clé est absente, on continue sans
    bloquer l'appli — tant que l'application Firestore n'est pas en mode
@@ -1096,6 +1142,14 @@ function wireAuthScreen(){
     syncPasswordFieldMode();
   };
   syncPasswordFieldMode();
+  const welcomeLangSelect = document.getElementById('auth-welcome-lang-select');
+  if(welcomeLangSelect){
+    welcomeLangSelect.value = WELCOME_EMAIL_LANG;
+    welcomeLangSelect.onchange = ()=>{
+      WELCOME_EMAIL_LANG = welcomeLangSelect.value;
+      try{ localStorage.setItem('lumen_welcome_email_lang', WELCOME_EMAIL_LANG); }catch(e){}
+    };
+  }
   document.getElementById('auth-password-toggle').onclick = ()=>{
     const input = document.getElementById('auth-password');
     const btn = document.getElementById('auth-password-toggle');
@@ -1242,7 +1296,7 @@ async function startAuthFlow(){
           window.storage = makeFirestoreShim(user.uid);
           document.getElementById('auth-screen').classList.add('hidden');
           if(PENDING_WELCOME_PROVIDER){
-            maybeSendWelcomeEmail(user, PENDING_WELCOME_PROVIDER);
+            maybeSendWelcomeEmail(user, PENDING_WELCOME_PROVIDER, WELCOME_EMAIL_LANG);
             PENDING_WELCOME_PROVIDER = null;
           }
           migrateGuestDataToAccount(user.uid).then(startApp);
