@@ -53,10 +53,10 @@ const FCM_VAPID_KEY = "BGCx6tQgoJEEXHo-i8yTkEyge8zMgI5aQNc8wDlYnXSUKPBXd7DXfPlCy
    (confiance limitée, langues peu représentées) — à faire relire par une
    personne qui parle la langue avant d'activer ces deux templates. Le wolof
    est plus fiable mais mérite aussi une relecture. */
-const EMAILJS_PUBLIC_KEY = "REMPLACER_PAR_VOTRE_CLE_PUBLIQUE_EMAILJS";
-const EMAILJS_SERVICE_ID = "REMPLACER_PAR_VOTRE_SERVICE_ID";
+const EMAILJS_PUBLIC_KEY = "S5xlzTfmpnGK5m-aE";
+const EMAILJS_SERVICE_ID = "service_fn8fbib";
 const EMAILJS_TEMPLATE_IDS = {
-  fr:  "REMPLACER_PAR_VOTRE_TEMPLATE_ID_FR",
+  fr:  "template_gi6ocoo",
   wo:  "REMPLACER_PAR_VOTRE_TEMPLATE_ID_WO",
   srr: "REMPLACER_PAR_VOTRE_TEMPLATE_ID_SRR",
   dyo: "REMPLACER_PAR_VOTRE_TEMPLATE_ID_DYO"
