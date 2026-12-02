@@ -148,12 +148,12 @@ async function maybeSendWelcomeEmail(user, providerLabel, lang){
   }catch(e){ console.warn("Email de bienvenue non envoyé :", e); }
 }
 let PENDING_WELCOME_PROVIDER = null;
-/* Langue choisie via le petit sélecteur de l'écran de connexion (voir
-   wireAuthScreen) — persistée en local pour rester cohérente si la personne
-   revient sur l'écran de connexion plus tard sans avoir terminé. */
-let WELCOME_EMAIL_LANG = (function(){
-  try{ return localStorage.getItem('lumen_welcome_email_lang') || 'fr'; }catch(e){ return 'fr'; }
-})();
+/* Pour l'instant, seul le français est actif (le sélecteur wolof/sérère/jola
+   est masqué dans index.html en attendant une relecture native de ces
+   traductions) — WELCOME_EMAIL_LANG reste donc figé à 'fr'. Le sélecteur et
+   le bout de code dans wireAuthScreen qui le pilote sont laissés en place,
+   prêts à être réactivés plus tard sans rien reconstruire. */
+let WELCOME_EMAIL_LANG = 'fr';
 /* Active App Check sur une instance Firebase donnée (défensif : si le script
    App Check n'a pas pu se charger, ou si la clé est absente, on continue sans
    bloquer l'appli — tant que l'application Firestore n'est pas en mode
