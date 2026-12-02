@@ -26,6 +26,88 @@ const RECAPTCHA_V3_SITE_KEY = "6LcN0BguAAAAAO9K0F3OVuIbTksPuZz313rdH0gr";
    vide, le bouton "Activer les notifications" (Réglages) le signale
    clairement plutôt que d'échouer silencieusement. */
 const FCM_VAPID_KEY = "BGCx6tQgoJEEXHo-i8yTkEyge8zMgI5aQNc8wDlYnXSUKPBXd7DXfPlCydem1xI5W4AD1175v0C8kUZSPs3zjn8";
+/* ---------- Email de bienvenue (1ère connexion Google/Facebook ou 1ère
+   inscription email) ---------- */
+/* Lumen est un site statique (pas de serveur) : Firebase Auth ne sait envoyer
+   que ses emails internes (vérification, reset mot de passe), pas un email
+   personnalisé. On utilise donc EmailJS (envoi 100% côté client, sans
+   backend). Pour activer cette fonctionnalité :
+   1. Créer un compte gratuit sur https://www.emailjs.com (offre gratuite :
+      ~200 emails/mois).
+   2. Ajouter un "Email Service" (ex: connecter votre Gmail) → noter son ID.
+   3. Créer un "Email Template" avec au minimum ces variables dans le corps :
+      {{to_name}}, {{to_email}}, {{provider}}, {{app_link}}, {{install_guide_html}}
+      (coller {{{install_guide_html}}} ou {{install_guide_html}} à l'endroit où
+      le tuto d'installation doit apparaître — c'est du HTML déjà formaté).
+   4. Remplacer les 3 valeurs ci-dessous par : la clé publique du compte
+      (Account → API Keys), l'ID du service, l'ID du template.
+   Tant que EMAILJS_PUBLIC_KEY commence par "REMPLACER", l'envoi est
+   silencieusement désactivé (aucune erreur visible pour la personne). */
+const EMAILJS_PUBLIC_KEY  = "REMPLACER_PAR_VOTRE_CLE_PUBLIQUE_EMAILJS";
+const EMAILJS_SERVICE_ID  = "REMPLACER_PAR_VOTRE_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = "REMPLACER_PAR_VOTRE_TEMPLATE_ID";
+let _emailjsLoadPromise = null;
+function loadEmailJS(){
+  if(window.emailjs) return Promise.resolve();
+  if(_emailjsLoadPromise) return _emailjsLoadPromise;
+  _emailjsLoadPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+    s.onload = ()=>{
+      try{ window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); resolve(); }
+      catch(e){ reject(e); }
+    };
+    s.onerror = ()=> reject(new Error('Impossible de charger EmailJS'));
+    document.head.appendChild(s);
+  });
+  return _emailjsLoadPromise;
+}
+/* Tuto d'installation "universel" : comme on ne sait pas sur quel appareil la
+   personne ouvrira cet email (peut-être pas celui où elle vient de se créer
+   un compte), on donne les 4 cas les plus fréquents plutôt que de deviner. */
+function pwaInstallTutorialHTML(){
+  return `
+    <div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; color:#3a2f22;">
+      <p style="margin:0 0 10px; font-weight:bold;">📲 Gardez Lumen à portée de main</p>
+      <p style="margin:0 0 14px;">Pour retrouver Lumen aussi facilement qu'une app, sans repasser par vos emails :</p>
+      <p style="margin:0 0 10px;"><b>Sur iPhone / iPad (Safari)</b><br>
+        Touchez l'icône Partager <span style="font-weight:bold;">⬆️</span> en bas de l'écran, puis
+        « Sur l'écran d'accueil ».</p>
+      <p style="margin:0 0 10px;"><b>Sur Android (Chrome)</b><br>
+        Touchez le menu ⋮ en haut à droite, puis « Installer l'application »
+        (ou « Ajouter à l'écran d'accueil »).</p>
+      <p style="margin:0 0 10px;"><b>Sur ordinateur (Chrome / Edge)</b><br>
+        Cliquez sur l'icône d'installation ⊕ dans la barre d'adresse (ou menu
+        ⋮ → « Installer Lumen… »).</p>
+      <p style="margin:0;"><b>Autre navigateur (Firefox, Safari sur Mac…)</b><br>
+        Ajoutez simplement la page à vos favoris/marque-pages
+        (Ctrl+D ou Cmd+D).</p>
+    </div>`;
+}
+/* Déclenché juste après une 1ère connexion Google/Facebook ou une 1ère
+   inscription email — jamais pour une simple reconnexion. Le garde-fou
+   "déjà envoyé" est stocké sur le compte Firestore de la personne (pas en
+   local), pour ne jamais renvoyer l'email si elle se reconnecte depuis un
+   autre appareil. Silencieux en cas d'échec (ne bloque jamais la connexion). */
+async function maybeSendWelcomeEmail(user, providerLabel){
+  try{
+    if(!user || !user.email) return;
+    if(!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('REMPLACER')) return;
+    if(!window.storage) return;
+    const already = await window.storage.get('welcome_email_sent');
+    if(already && already.value) return;
+    await window.storage.set('welcome_email_sent', true); // posé avant l'envoi pour éviter un doublon en cas de double-déclenchement
+    await loadEmailJS();
+    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: user.email,
+      to_name: user.displayName || USER_NAME || 'vous',
+      provider: providerLabel || 'email',
+      app_link: 'https://lumenapp.website/',
+      install_guide_html: pwaInstallTutorialHTML()
+    });
+  }catch(e){ console.warn("Email de bienvenue non envoyé :", e); }
+}
+let PENDING_WELCOME_PROVIDER = null;
 /* Active App Check sur une instance Firebase donnée (défensif : si le script
    App Check n'a pas pu se charger, ou si la clé est absente, on continue sans
    bloquer l'appli — tant que l'application Firestore n'est pas en mode
@@ -922,7 +1004,10 @@ async function socialSignIn(provider, btnId, providerLabel){
     showAuthResetOption();
   }, 20000);
   try{
-    await fbAuth.signInWithPopup(provider);
+    const result = await fbAuth.signInWithPopup(provider);
+    if(result && result.additionalUserInfo && result.additionalUserInfo.isNewUser){
+      PENDING_WELCOME_PROVIDER = providerLabel;
+    }
     settled = true; clearTimeout(popupTimeout);
   }catch(e){
     settled = true; clearTimeout(popupTimeout);
@@ -1029,6 +1114,7 @@ function wireAuthScreen(){
         await fbAuth.signInWithEmailAndPassword(email, password);
       } else {
         await fbAuth.createUserWithEmailAndPassword(email, password);
+        PENDING_WELCOME_PROVIDER = 'email';
         if(fbAuth.currentUser && !fbAuth.currentUser.emailVerified){
           fbAuth.currentUser.sendEmailVerification().catch(()=>{});
         }
@@ -1123,7 +1209,11 @@ async function startAuthFlow(){
      de souci — la connexion réussie, elle, est de toute façon détectée par
      onAuthStateChanged ci-dessous, pas besoin de dupliquer cette logique ici. */
   try{
-    await fbAuth.getRedirectResult();
+    const redirectResult = await fbAuth.getRedirectResult();
+    if(redirectResult && redirectResult.additionalUserInfo && redirectResult.additionalUserInfo.isNewUser && redirectResult.user){
+      const pid = redirectResult.additionalUserInfo.providerId || '';
+      PENDING_WELCOME_PROVIDER = pid.includes('facebook') ? 'Facebook' : pid.includes('google') ? 'Google' : 'email';
+    }
   }catch(eRedirect){
     console.warn('getRedirectResult', eRedirect);
     document.getElementById('auth-loading').style.display = 'none';
@@ -1151,6 +1241,10 @@ async function startAuthFlow(){
           CURRENT_USER = user;
           window.storage = makeFirestoreShim(user.uid);
           document.getElementById('auth-screen').classList.add('hidden');
+          if(PENDING_WELCOME_PROVIDER){
+            maybeSendWelcomeEmail(user, PENDING_WELCOME_PROVIDER);
+            PENDING_WELCOME_PROVIDER = null;
+          }
           migrateGuestDataToAccount(user.uid).then(startApp);
         } else {
           document.getElementById('auth-loading').style.display = 'none';
