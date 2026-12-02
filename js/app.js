@@ -83,39 +83,29 @@ function loadEmailJS(){
    Traduit en wolof ; en sérère/jola, on garde le français pour ce passage
    technique (plus risqué à traduire approximativement qu'un mot d'accueil),
    en attendant une relecture native. */
+/* Texte BRUT (pas de HTML) : le template EmailJS utilisé pour l'email de
+   bienvenue est un simple éditeur de texte (pas un éditeur HTML/code), donc
+   toute balise insérée via une variable s'affichait telle quelle, avec ses
+   balises visibles, au lieu d'être mise en forme. On reste donc en texte
+   brut ici, avec la même mise en forme (tirets, retours à la ligne) que le
+   reste de l'email. */
 function pwaInstallTutorialHTML(lang){
   if(lang === 'wo'){
-    return `
-    <div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; color:#3a2f22;">
-      <p style="margin:0 0 10px; font-weight:bold;">📲 Def Lumen ci telefon bi ndank ndank</p>
-      <p style="margin:0 0 14px;">Ngir gis Lumen ni ab application, te du wax ci mail yi:</p>
-      <p style="margin:0 0 10px;"><b>Ci iPhone/iPad (Safari)</b><br>
-        Bësal icône bi "Partager" ⬆️ ci suuf bi, bokk "Sur l'écran d'accueil".</p>
-      <p style="margin:0 0 10px;"><b>Ci Android (Chrome)</b><br>
-        Bësal ménu bi ⋮ ci kaw ndeyjoor, bokk "Installer l'application".</p>
-      <p style="margin:0 0 10px;"><b>Ci ordinateur (Chrome / Edge)</b><br>
-        Bësal icône bi ⊕ ci barre d'adresse bi.</p>
-      <p style="margin:0;"><b>Yeneen navigateur yi</b><br>
-        Def bokk ci "favoris" yi (Ctrl+D walla Cmd+D).</p>
-    </div>`;
+    return `📲 Def Lumen ci telefon bi ndank ndank
+Ngir gis Lumen ni ab application, te du wax ci mail yi :
+
+— Ci iPhone/iPad (Safari) : bësal icône bi "Partager" ⬆️ ci suuf bi, bokk « Sur l'écran d'accueil ».
+— Ci Android (Chrome) : bësal ménu bi ⋮ ci kaw ndeyjoor, bokk « Installer l'application ».
+— Ci ordinateur (Chrome / Edge) : bësal icône bi ⊕ ci barre d'adresse bi.
+— Yeneen navigateur yi : def bokk ci "favoris" yi (Ctrl+D walla Cmd+D).`;
   }
-  return `
-    <div style="font-family:Arial,sans-serif; font-size:14px; line-height:1.5; color:#3a2f22;">
-      <p style="margin:0 0 10px; font-weight:bold;">📲 Gardez Lumen à portée de main</p>
-      <p style="margin:0 0 14px;">Pour retrouver Lumen aussi facilement qu'une app, sans repasser par vos emails :</p>
-      <p style="margin:0 0 10px;"><b>Sur iPhone / iPad (Safari)</b><br>
-        Touchez l'icône Partager <span style="font-weight:bold;">⬆️</span> en bas de l'écran, puis
-        « Sur l'écran d'accueil ».</p>
-      <p style="margin:0 0 10px;"><b>Sur Android (Chrome)</b><br>
-        Touchez le menu ⋮ en haut à droite, puis « Installer l'application »
-        (ou « Ajouter à l'écran d'accueil »).</p>
-      <p style="margin:0 0 10px;"><b>Sur ordinateur (Chrome / Edge)</b><br>
-        Cliquez sur l'icône d'installation ⊕ dans la barre d'adresse (ou menu
-        ⋮ → « Installer Lumen… »).</p>
-      <p style="margin:0;"><b>Autre navigateur (Firefox, Safari sur Mac…)</b><br>
-        Ajoutez simplement la page à vos favoris/marque-pages
-        (Ctrl+D ou Cmd+D).</p>
-    </div>`;
+  return `📲 Gardez Lumen à portée de main
+Pour retrouver Lumen aussi facilement qu'une app, sans repasser par vos emails :
+
+— Sur iPhone / iPad (Safari) : touchez l'icône Partager ⬆️ en bas de l'écran, puis « Sur l'écran d'accueil ».
+— Sur Android (Chrome) : touchez le menu ⋮ en haut à droite, puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+— Sur ordinateur (Chrome / Edge) : cliquez sur l'icône d'installation ⊕ dans la barre d'adresse (ou menu ⋮ → « Installer Lumen… »).
+— Autre navigateur (Firefox, Safari sur Mac…) : ajoutez simplement la page à vos favoris/marque-pages (Ctrl+D ou Cmd+D).`;
 }
 /* Déclenché juste après une 1ère connexion Google/Facebook ou une 1ère
    inscription email — jamais pour une simple reconnexion. Le garde-fou
