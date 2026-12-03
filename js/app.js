@@ -10065,14 +10065,28 @@ const HISTOIRE_PROMPTS = [
   "Une grâce ou une réponse à la prière que vous avez reçue.",
   "Ce que vous aimeriez qu'on retienne de votre histoire."
 ];
+/* 26/11/2026 : liste des thèmes agrandie (7 → 14) pour couvrir davantage de
+   situations de vie, à la demande de l'utilisateur. Chaque thème porte
+   deux fonds : `bg` (pastel clair, utilisé pour les vignettes de dossier
+   et la liste) et `deep` (sombre, utilisé par le mode d'affichage "Carte"
+   ci-dessous — voir MES_PRIERES_CATEGORIES — pour un rendu immersif avec
+   texte clair en surimpression, sans dépendre d'une photo externe à faire
+   vérifier thème par thème). */
 const MES_PRIERES_CATEGORIES = [
-  {key:'protection', label:'Protection', icon:'🛡️', color:'#5A6E3A', bg:'linear-gradient(160deg, #EFF3E4, #C7D89A)'},
-  {key:'gratitude', label:'Gratitude', icon:'✨', color:'#B8863B', bg:'linear-gradient(160deg, #FFF8E4, #F5D28A)'},
-  {key:'guerison', label:'Guérison', icon:'🕊️', color:'#3B8199', bg:'linear-gradient(160deg, #E8F1F3, #A6DEE6)'},
-  {key:'famille', label:'Famille', icon:'🏡', color:'#7C1F2E', bg:'linear-gradient(160deg, #F5EAE0, #E8B49A)'},
-  {key:'esperance', label:'Espérance', icon:'🌅', color:'#D97D3A', bg:'linear-gradient(160deg, #FDF6E7, #F5C98E)'},
-  {key:'combat', label:'Combat spirituel', icon:'⚔️', color:'#4A3D6B', bg:'linear-gradient(160deg, #EDEAF5, #C9B8E8)'},
-  {key:'autre', label:'Autre', icon:'🕯️', color:'#5C6E58', bg:'linear-gradient(160deg, #F1F3E9, #D6DFC8)'}
+  {key:'protection', label:'Protection', icon:'🛡️', color:'#5A6E3A', bg:'linear-gradient(160deg, #EFF3E4, #C7D89A)', deep:'linear-gradient(160deg, #2E3A1E, #5A6E3A)'},
+  {key:'gratitude', label:'Gratitude', icon:'✨', color:'#B8863B', bg:'linear-gradient(160deg, #FFF8E4, #F5D28A)', deep:'linear-gradient(160deg, #4A3615, #B8863B)'},
+  {key:'guerison', label:'Guérison', icon:'🌿', color:'#3B8169', bg:'linear-gradient(160deg, #E7F3EC, #A9DEC2)', deep:'linear-gradient(160deg, #163429, #3B8169)'},
+  {key:'famille', label:'Famille', icon:'🏡', color:'#7C1F2E', bg:'linear-gradient(160deg, #F5EAE0, #E8B49A)', deep:'linear-gradient(160deg, #2E0E14, #7C1F2E)'},
+  {key:'esperance', label:'Espérance', icon:'🌅', color:'#D97D3A', bg:'linear-gradient(160deg, #FDF6E7, #F5C98E)', deep:'linear-gradient(160deg, #4A2A10, #D97D3A)'},
+  {key:'combat', label:'Combat spirituel', icon:'⚔️', color:'#4A3D6B', bg:'linear-gradient(160deg, #EDEAF5, #C9B8E8)', deep:'linear-gradient(160deg, #211B35, #4A3D6B)'},
+  {key:'paix', label:'Paix intérieure', icon:'🕊️', color:'#3B8199', bg:'linear-gradient(160deg, #E8F1F3, #A6DEE6)', deep:'linear-gradient(160deg, #122B33, #3B8199)'},
+  {key:'pardon', label:'Pardon & réconciliation', icon:'🤍', color:'#8A6D3F', bg:'linear-gradient(160deg, #F7F1E4, #D9C79A)', deep:'linear-gradient(160deg, #332817, #8A6D3F)'},
+  {key:'deuil', label:'Deuil & disparus', icon:'🕯️', color:'#5C5A6B', bg:'linear-gradient(160deg, #EFEEF3, #C8C4D6)', deep:'linear-gradient(160deg, #211F2B, #5C5A6B)'},
+  {key:'travail', label:'Travail & études', icon:'💼', color:'#3D5A73', bg:'linear-gradient(160deg, #E6EDF2, #AEC7DA)', deep:'linear-gradient(160deg, #16222E, #3D5A73)'},
+  {key:'couple', label:'Couple & mariage', icon:'💍', color:'#A8475A', bg:'linear-gradient(160deg, #FBEAEE, #F0B7C4)', deep:'linear-gradient(160deg, #3A1620, #A8475A)'},
+  {key:'enfants', label:'Enfants', icon:'👶', color:'#5B8FBF', bg:'linear-gradient(160deg, #EDF3FA, #BBD6EF)', deep:'linear-gradient(160deg, #1D2E40, #5B8FBF)'},
+  {key:'monde', label:'Pour le monde', icon:'🌍', color:'#2E7A6E', bg:'linear-gradient(160deg, #E6F3F0, #9FD9CB)', deep:'linear-gradient(160deg, #0F2E29, #2E7A6E)'},
+  {key:'autre', label:'Autre', icon:'🗂️', color:'#5C6E58', bg:'linear-gradient(160deg, #F1F3E9, #D6DFC8)', deep:'linear-gradient(160deg, #262E22, #5C6E58)'}
 ];
 function renderApropos(){
   const html = `<h2 class="section-title">ℹ️ À propos de Lumen</h2>
@@ -10205,8 +10219,22 @@ function renderFAQ(){
   `;
   document.getElementById('screen').innerHTML = html;
 }
-let MP_VIEW = {folder:null, composing:false, imageData:null};
+let MP_VIEW = {folder:null, composing:false, imageData:null, displayMode:'liste', cardIdx:0};
+/* Le mode d'affichage (liste/carte) est mémorisé d'une visite à l'autre,
+   comme les autres petites préférences d'affichage de l'application. */
+async function saveMpDisplayMode(){
+  try{ await window.storage.set('lumen-mp-display-mode', MP_VIEW.displayMode); }catch(e){}
+}
+let MP_DISPLAY_MODE_LOADED = false;
 function renderMesPrieres(){
+  if(!MP_DISPLAY_MODE_LOADED){
+    MP_DISPLAY_MODE_LOADED = true;
+    if(window.storage){
+      window.storage.get('lumen-mp-display-mode').then(r=>{
+        if(r && r.value){ MP_VIEW.displayMode = r.value; renderMesPrieres(); }
+      }).catch(()=>{});
+    }
+  }
   if(MP_VIEW.composing) return renderMesPrieresCompose();
   if(MP_VIEW.folder) return renderMesPrieresFolder(MP_VIEW.folder);
   return renderMesPrieresFolders();
@@ -10232,12 +10260,46 @@ function renderMesPrieresFolders(){
   });
   document.getElementById('mp-new-btn').onclick = ()=>{ MP_VIEW.composing = true; MP_VIEW.imageData = null; renderMesPrieres(); };
 }
+/* Mode d'affichage "Carte" (26/11/2026) : au lieu de la liste compacte,
+   montre une prière à la fois en grand, sur un fond dégradé sombre propre
+   au thème (cat.deep) — plus immersif, dans l'esprit d'une carte de
+   citation à partager — sans dépendre d'une photo externe à vérifier
+   thème par thème. */
+function mpCardModeHTML(cat, items){
+  if(!items.length) return '<div class="card empty-state">Aucune prière dans ce thème pour l\'instant.</div>';
+  if(MP_VIEW.cardIdx >= items.length) MP_VIEW.cardIdx = 0;
+  if(MP_VIEW.cardIdx < 0) MP_VIEW.cardIdx = items.length-1;
+  const p = items[MP_VIEW.cardIdx];
+  return `<div class="mp-immersive" style="background:${cat.deep};">
+    ${p.image ? `<img src="${p.image}" alt="" class="mp-immersive-image">` : ''}
+    <span class="mp-immersive-icon">${cat.icon}</span>
+    <p class="mp-immersive-title">${escapeHtml(p.title || cat.label)}</p>
+    ${p.text ? `<p class="mp-immersive-text">« ${escapeHtml(p.text)} »</p>` : ''}
+    <div class="mp-immersive-nav">
+      <button class="btn btn-ghost btn-sm" id="mp-card-prev" ${items.length<2?'disabled':''}>← Précédente</button>
+      <span class="mp-immersive-count">${MP_VIEW.cardIdx+1} / ${items.length}</span>
+      <button class="btn btn-ghost btn-sm" id="mp-card-next" ${items.length<2?'disabled':''}>Suivante →</button>
+    </div>
+    <div class="mp-immersive-actions">
+      ${p.text ? `<button class="btn btn-ghost btn-sm speak-btn" data-text="${p.text.replace(/"/g,'&quot;')}">🔊 Écouter</button>` : ''}
+      <button class="btn btn-ghost btn-sm" data-del-mp="${p.id}">🗑 Supprimer</button>
+    </div>
+  </div>`;
+}
 function renderMesPrieresFolder(catKey){
-  const cat = MES_PRIERES_CATEGORIES.find(c=>c.key===catKey) || MES_PRIERES_CATEGORIES[6];
+  const cat = MES_PRIERES_CATEGORIES.find(c=>c.key===catKey) || MES_PRIERES_CATEGORIES.find(c=>c.key==='autre') || MES_PRIERES_CATEGORIES[0];
   const items = MES_PRIERES.filter(p=>p.category===catKey).sort((a,b)=>b.createdAt-a.createdAt);
   let html = `<button class="back-link" id="mp-back-btn">← Mes prières</button>
-    <h2 class="section-title">${cat.icon} ${cat.label}</h2>`;
-  if(!items.length){
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <h2 class="section-title" style="margin:0;">${cat.icon} ${cat.label}</h2>
+      <div class="mp-type-toggle">
+        <button type="button" class="btn btn-ghost btn-sm mp-display-btn ${MP_VIEW.displayMode!=='carte'?'active':''}" data-mp-display="liste">📋 Liste</button>
+        <button type="button" class="btn btn-ghost btn-sm mp-display-btn ${MP_VIEW.displayMode==='carte'?'active':''}" data-mp-display="carte">🖼️ Carte</button>
+      </div>
+    </div>`;
+  if(MP_VIEW.displayMode === 'carte'){
+    html += mpCardModeHTML(cat, items);
+  } else if(!items.length){
     html += `<div class="card empty-state">Aucune prière dans ce thème pour l'instant.</div>`;
   } else {
     /* Une prière par ligne, sur toute la largeur (26/11/2026) : dans la grille
@@ -10256,6 +10318,13 @@ function renderMesPrieresFolder(catKey){
   }
   html += `<button class="btn btn-primary" id="mp-new-btn" style="width:100%; margin-top:16px;">✦ Nouvelle prière dans ce thème</button>`;
   document.getElementById('screen').innerHTML = html;
+  document.querySelectorAll('.mp-display-btn').forEach(btn=>{
+    btn.onclick = ()=>{ MP_VIEW.displayMode = btn.dataset.mpDisplay; MP_VIEW.cardIdx = 0; saveMpDisplayMode(); renderMesPrieres(); };
+  });
+  const prevBtn = document.getElementById('mp-card-prev');
+  const nextBtn = document.getElementById('mp-card-next');
+  if(prevBtn) prevBtn.onclick = ()=>{ MP_VIEW.cardIdx--; renderMesPrieres(); };
+  if(nextBtn) nextBtn.onclick = ()=>{ MP_VIEW.cardIdx++; renderMesPrieres(); };
   wireSpeakShare();
   wireSimpleBeadCounters();
   document.getElementById('mp-back-btn').onclick = ()=>{ MP_VIEW.folder = null; renderMesPrieres(); };

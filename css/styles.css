@@ -1422,8 +1422,24 @@
   .mp-folder-label{ font-family:'Fraunces',serif; font-weight:600; font-size:14px; color:var(--ink); }
   .mp-folder-count{ font-family:'Inter',sans-serif; font-size:11px; color:var(--ink-soft); }
   .mp-type-toggle{ display:flex; gap:6px; }
-  .mp-type-btn.active{ background:var(--wine); color:#fff; border-color:var(--wine); }
+  .mp-type-btn.active, .mp-display-btn.active{ background:var(--wine); color:#fff; border-color:var(--wine); }
   .mp-card-image{ width:100%; border-radius:10px; margin-bottom:8px; display:block; }
+
+  /* ===== "Mes prières" : mode d'affichage immersif en carte ===== */
+  .mp-immersive{
+    position:relative; border-radius:22px; padding:34px 26px 24px; margin-top:14px;
+    color:#fdf8ef; text-align:center; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.25);
+    animation: fadeIn 0.4s ease;
+  }
+  .mp-immersive-image{ width:100%; max-height:260px; object-fit:cover; border-radius:14px; margin-bottom:18px; display:block; }
+  .mp-immersive-icon{ font-size:30px; display:block; margin-bottom:10px; }
+  .mp-immersive-title{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin:0 0 12px; color:#fdf8ef; }
+  .mp-immersive-text{ font-family:'Fraunces',serif; font-style:italic; font-size:18px; line-height:1.6; white-space:pre-wrap; margin:0; }
+  .mp-immersive-nav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:22px; }
+  .mp-immersive-nav .btn{ color:#fdf8ef; border-color:rgba(253,248,239,0.4); }
+  .mp-immersive-count{ font-family:'Inter',sans-serif; font-size:12px; opacity:0.85; }
+  .mp-immersive-actions{ display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .mp-immersive-actions .btn{ color:#fdf8ef; border-color:rgba(253,248,239,0.4); }
   .sumry-hero{ position:relative; height:130px; border-radius:16px; overflow:hidden; margin-bottom:4px; background:var(--gold-pale); }
   .sumry-hero img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; }
   .sumry-hero-overlay{ position:absolute; inset:0; background:linear-gradient(0deg, rgba(20,10,10,0.7), transparent 55%); }
