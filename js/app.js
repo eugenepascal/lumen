@@ -592,6 +592,38 @@ function showUsageSpotlight(count){
   USAGE_SPOTLIGHT_TIMER = setTimeout(hide, 3200);
 }
 
+/* Citation affichée après chaque prière terminée (via markPrayedToday) :
+   une petite carte centrée, comme une bénédiction de fin, avec un verset
+   biblique encourageant — piochée au hasard à chaque fois dans la même
+   réserve que le verset du jour (VERSETS_DU_JOUR), indépendamment de lui,
+   pour varier. Se ferme seule après quelques secondes, ou au premier
+   toucher ; n'apparaît qu'une fois la prière terminée, jamais pendant. */
+let VERSE_AFTER_PRAYER_TIMER = null;
+function showVerseAfterPrayer(){
+  try{
+    const v = VERSETS_DU_JOUR[Math.floor(Math.random()*VERSETS_DU_JOUR.length)];
+    document.getElementById('verse-aftercard-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'verse-aftercard-backdrop';
+    backdrop.className = 'verse-aftercard-backdrop';
+    backdrop.innerHTML = `
+      <div class="verse-aftercard-card">
+        <span class="verse-aftercard-icon">🕯️</span>
+        <p class="verse-aftercard-text">« ${escapeHtml(v.text)} »</p>
+        <p class="verse-aftercard-ref">${escapeHtml(v.ref)}</p>
+      </div>`;
+    (document.getElementById('app') || document.body).appendChild(backdrop);
+    const hide = ()=>{
+      backdrop.classList.remove('show');
+      setTimeout(()=> backdrop.remove(), 400);
+    };
+    backdrop.onclick = hide;
+    requestAnimationFrame(()=> backdrop.classList.add('show'));
+    clearTimeout(VERSE_AFTER_PRAYER_TIMER);
+    VERSE_AFTER_PRAYER_TIMER = setTimeout(hide, 4500);
+  }catch(e){}
+}
+
 /* ================= guide d'installation (icône sur l'écran d'accueil / Dock) =================
    Les étapes pour "installer" Lumen (en faire une vraie icône, hors du
    navigateur) sont complètement différentes selon la plateforme — et sur
@@ -8035,6 +8067,7 @@ function renderPrieresHub(){
 
   if(!PRIERES_CATEGORY){
     html += `<p class="section-desc">Choisissez une catégorie pour commencer, ou cherchez directement une prière ci-dessus.</p>
+      ${recueilVersetHTML()}
       <div class="grid">${PRIERES.map(g=>`
         <div class="card prieres-cat-card" data-cat="${g.id}" style="cursor:pointer;">
           <span style="font-size:26px;">${(PRIERES_CAT_META[g.id]||{}).icon||'📿'}</span>
@@ -10881,6 +10914,10 @@ function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.get
 async function markPrayedToday(type, label){
   const t = todayISO();
   logActivity(type || 'priere', label || 'Prière');
+  // Petite citation d'encouragement à la fin de CHAQUE prière (voir
+  // showVerseAfterPrayer) — légèrement différée pour ne pas se superposer
+  // pile au toast propre à l'écran ("Office terminé ✦", etc.).
+  setTimeout(()=> showVerseAfterPrayer(), 550);
   if(STREAK.lastDate === t){
     if(!PRAYED_DATES.includes(t)){ PRAYED_DATES.push(t); await savePrayedDates(PRAYED_DATES); }
     notifyUsageMomentum();
@@ -14059,6 +14096,17 @@ function versetDuJourHTML(){
     <p class="verset-text">« ${v.text} »</p>
     <p class="verset-ref">${v.ref}</p>
     <div style="text-align:right; margin-top:6px;"><button class="btn btn-ghost btn-sm" id="shuffle-verset-btn">🔄 Un autre verset</button></div>
+  </div>`;
+}
+/* Citation affichée en haut du recueil "Toutes les prières" : même réserve de
+   versets que le verset du jour, mais avec un décalage différent pour ne
+   pas répéter exactement celui déjà vu sur l'accueil le même jour. Change
+   chaque jour, pas à chaque ouverture, pour rester un repère stable. */
+function recueilVersetHTML(){
+  const v = VERSETS_DU_JOUR[(dayOfYear()+7) % VERSETS_DU_JOUR.length];
+  return `<div class="card verset-card" style="margin-bottom:14px;">
+    <p class="verset-text">« ${v.text} »</p>
+    <p class="verset-ref">${v.ref}</p>
   </div>`;
 }
 function wireVersetShuffle(){
