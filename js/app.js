@@ -620,7 +620,7 @@ function showVerseAfterPrayer(){
     backdrop.onclick = hide;
     requestAnimationFrame(()=> backdrop.classList.add('show'));
     clearTimeout(VERSE_AFTER_PRAYER_TIMER);
-    VERSE_AFTER_PRAYER_TIMER = setTimeout(hide, 4500);
+    VERSE_AFTER_PRAYER_TIMER = setTimeout(hide, 9000);
   }catch(e){}
 }
 
@@ -8806,10 +8806,16 @@ function renderFiguresCatalogue(groups, compKey, sectionLabel){
   html += `<div class="subnav-grouped">${HISTORY_CAT_GROUPS.map(cat=>{
     const chips = cat.ids.filter(id=>byId[id]);
     if(!chips.length) return '';
-    return `<div class="subnav-group">
-      <span class="subnav-group-label">${cat.label}</span>
-      <div class="chip-row" style="margin:0;">${chips.map(id=>
-        `<button class="chip history-group-chip ${id===group.id?'active':''}" data-group="${id}">${(SECTION_ICONS[id]||'')} ${byId[id].title}</button>`
+    const m = cat.label.match(/^(\S+)\s*(.*)$/);
+    const icon = m ? m[1] : '🔸';
+    const title = m ? m[2] : cat.label;
+    return `<div class="subnav-group expanded">
+      <span class="subnav-group-head" style="cursor:default;">
+        <span class="subnav-group-icon">${icon}</span>
+        <span class="subnav-group-title">${title}</span>
+      </span>
+      <div class="subnav-list">${chips.map(id=>
+        `<button class="subnav-item chip history-group-chip ${id===group.id?'active':''}" data-group="${id}"><span>${(SECTION_ICONS[id]||'')} ${byId[id].title}</span><span class="subnav-chevron">›</span></button>`
       ).join('')}</div>
     </div>`;
   }).join('')}</div>
@@ -9046,6 +9052,10 @@ function renderGenericSection(groups, compKey, sectionLabel){
         ).join('')}</div>
       </div>`;
     }).join('')}</div>`;
+  } else if(groups.length > 1 && compKey.startsWith('ecritures:')){
+    html += `<div class="subnav-list">${groups.map(g=>
+      `<button class="subnav-item chip ${g.id===group.id?'active':''}" data-group="${g.id}"><span>${(SECTION_ICONS[g.id]||'')} ${g.title}</span><span class="subnav-chevron">›</span></button>`
+    ).join('')}</div>`;
   } else if(groups.length > 1){
     html += `<div class="chip-row">${groups.map(g=>
       `<button class="chip ${g.id===group.id?'active':''}" data-group="${g.id}">${(SECTION_ICONS[g.id]||'')} ${g.title}</button>`
