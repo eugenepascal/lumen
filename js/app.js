@@ -3938,6 +3938,28 @@ function quizNextLevel(xp){
   return QUIZ_LEVELS.find(l => l.min > xp) || null;
 }
 
+/* ---------- XP de prière : un niveau qui monte à chaque prière, façon
+   Duolingo, pour donner un petit coup d'encouragement visuel sans jamais
+   remplacer le sens spirituel de la prière elle-même. Même principe que
+   QUIZ_LEVELS ci-dessus. ---------- */
+const PRAYER_XP_LEVELS = [
+  {min:0,    title:'Graine de foi',       icon:'🌱'},
+  {min:50,   title:'Veilleur',            icon:'🕯️'},
+  {min:150,  title:'Fidèle',              icon:'🙏'},
+  {min:300,  title:'Pèlerin',             icon:'📿'},
+  {min:500,  title:'Contemplatif',        icon:'✨'},
+  {min:800,  title:'Disciple assidu',     icon:'🕊️'},
+  {min:1200, title:'Témoin de lumière',   icon:'👑'},
+  {min:2000, title:'Flamme vive',         icon:'⭐'}
+];
+function prayerLevelFor(xp){
+  let level = PRAYER_XP_LEVELS[0];
+  for(const l of PRAYER_XP_LEVELS){ if(xp >= l.min) level = l; }
+  return level;
+}
+function prayerNextLevel(xp){
+  return PRAYER_XP_LEVELS.find(l => l.min > xp) || null;
+}
 
 const ONBOARDING_SLIDES = [
   {icon:"🕯️", title:"Bienvenue sur Lumen", text:"Une application pour prier chaque jour : neuvaines, intentions, psaumes, saints, calendrier et bien plus."},
@@ -4297,7 +4319,8 @@ const BADGES = [
   {id:'objectifs-5', icon:'🎯', title:'Objectifs tenus', desc:'Cocher 5 objectifs comme atteints.', test: ()=> OBJECTIFS.filter(o=>o.done).length >= 5},
   {id:'quiz-premier', icon:'❓', title:'Premier quiz', desc:'Terminer un quiz de connaissances pour la première fois.', test: ()=> Object.keys(QUIZ_CATEGORY_BEST||{}).length >= 1},
   {id:'quiz-toutes-categories', icon:'🎓', title:'Petit catéchiste', desc:'Obtenir un score parfait dans chaque thème de quiz.', test: ()=> QUIZ_CATEGORIES.every(c => (QUIZ_CATEGORY_BEST[c.key]||0) >= c.questions.length)},
-  {id:'quiz-savant', icon:'👑', title:'Maître du catéchisme', desc:'Atteindre 500 points de sagesse dans les quiz.', test: ()=> QUIZ_XP >= 500}
+  {id:'quiz-savant', icon:'👑', title:'Maître du catéchisme', desc:'Atteindre 500 points de sagesse dans les quiz.', test: ()=> QUIZ_XP >= 500},
+  {id:'xp-contemplatif', icon:'✨', title:'Contemplatif', desc:'Atteindre 500 XP de prière.', test: ()=> PRAYER_XP >= 500}
 ];
 let NEW_BADGES_SEEN = [];
 function checkBadges(){
@@ -5037,7 +5060,7 @@ async function loadPrefsAndData(){
 async function savePrefs(){
   try{
     await window.storage.set('lumen-prefs', JSON.stringify({
-      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN
+      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, prayerXp: PRAYER_XP, prayerXpLevelSeen: PRAYER_XP_LEVEL_SEEN, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN
     }), false);
   }catch(e){}
 }
@@ -5080,6 +5103,8 @@ let ACTIVITY_LOG = [];
 let LAST_WEEKLY_RECAP_SEEN = '';
 let PREV_OPEN_DATE_FOR_RECAP = '';
 let QUIZ_XP = 0;
+let PRAYER_XP = 0;
+let PRAYER_XP_LEVEL_SEEN = 0;
 let QUIZ_CATEGORY_BEST = {};
 let HOME_LAYOUT = null;
 /* Binôme de prière : un accompagnement à deux, plus intime qu'un groupe
@@ -5697,6 +5722,7 @@ function homePage1HTML(){
 
   return `
     <div class="home-plain-header">
+      ${xpBadgeHTML()}
       ${CURRENT_USER ? `<div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
         <button class="btn btn-ghost btn-sm" id="home-quick-logout-btn" title="Se déconnecter">🚪 Déconnexion</button>
       </div>` : ''}
@@ -5819,6 +5845,7 @@ function wireHomePage1(){
   loadHomeEvangileCard();
   wireHomeInstallBanner();
   wireHomeUsageBanner();
+  wireXpBadge();
 
   const quickLogoutBtn = document.getElementById('home-quick-logout-btn');
   if(quickLogoutBtn) quickLogoutBtn.onclick = async ()=>{ await fbAuth.signOut(); window.location.reload(); };
@@ -11027,6 +11054,20 @@ function logActivity(type, label){
 
 /* ================= streak ================= */
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+/* ---------- XP de prière (voir PRAYER_XP_LEVELS) : chaque prière complétée
+   rapporte +10 XP, avec un bonus +20 XP (soit +30 au total) pour la toute
+   première prière de la journée — pour valoriser la régularité quotidienne
+   sans jamais faire dépendre la valeur d'une prière de sa longueur. ---------- */
+async function awardPrayerXp(amount){
+  const prevLevel = prayerLevelFor(PRAYER_XP);
+  PRAYER_XP += amount;
+  const newLevel = prayerLevelFor(PRAYER_XP);
+  if(newLevel.min > prevLevel.min && newLevel.min > PRAYER_XP_LEVEL_SEEN){
+    PRAYER_XP_LEVEL_SEEN = newLevel.min;
+    showToast(`${newLevel.icon} Nouveau niveau : ${newLevel.title} !`);
+    fireCelebration();
+  }
+}
 async function markPrayedToday(type, label){
   const t = todayISO();
   logActivity(type || 'priere', label || 'Prière');
@@ -11036,6 +11077,9 @@ async function markPrayedToday(type, label){
   setTimeout(()=> showVerseAfterPrayer(), 550);
   if(STREAK.lastDate === t){
     if(!PRAYED_DATES.includes(t)){ PRAYED_DATES.push(t); await savePrayedDates(PRAYED_DATES); }
+    await awardPrayerXp(10);
+    await savePrefs();
+    checkBadges();
     notifyUsageMomentum();
     return;
   }
@@ -11045,11 +11089,55 @@ async function markPrayedToday(type, label){
   STREAK.lastDate = t;
   if(!PRAYED_DATES.includes(t)) PRAYED_DATES.push(t);
   PRAYED_DATES = PRAYED_DATES.slice(-370);
+  await awardPrayerXp(30);
   await savePrefs();
   await savePrayedDates(PRAYED_DATES);
   checkStreakMilestone();
   checkBadges();
   notifyUsageMomentum();
+}
+/* ---------- badge XP, coin de la page d'accueil ---------- */
+function xpBadgeHTML(){
+  const level = prayerLevelFor(PRAYER_XP);
+  return `<button type="button" class="xp-badge" id="xp-badge-btn" title="Votre progression de prière">
+    <span class="xp-badge-icon">${level.icon}</span>
+    <span class="xp-badge-text">
+      <span class="xp-badge-num">${PRAYER_XP}</span><span class="xp-badge-unit"> XP</span>
+    </span>
+  </button>`;
+}
+function wireXpBadge(){
+  const btn = document.getElementById('xp-badge-btn');
+  if(btn) btn.onclick = showXpOverlay;
+}
+function showXpOverlay(){
+  try{
+    const level = prayerLevelFor(PRAYER_XP);
+    const next = prayerNextLevel(PRAYER_XP);
+    const prevMin = level.min;
+    const span = next ? (next.min - prevMin) : 1;
+    const done = next ? (PRAYER_XP - prevMin) : span;
+    const pct = Math.max(4, Math.min(100, Math.round((done/span)*100)));
+    document.getElementById('xp-overlay-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'xp-overlay-backdrop';
+    backdrop.className = 'xp-overlay-backdrop';
+    backdrop.innerHTML = `
+      <div class="xp-overlay-card">
+        <span class="xp-overlay-icon">${level.icon}</span>
+        <p class="xp-overlay-level">${level.title}</p>
+        <p class="xp-overlay-xp">${PRAYER_XP} XP</p>
+        <div class="xp-overlay-bar"><div class="xp-overlay-bar-fill" style="width:${pct}%;"></div></div>
+        <p class="xp-overlay-next">${next ? `${next.min - PRAYER_XP} XP pour devenir ${next.icon} ${next.title}` : 'Niveau maximum atteint — votre fidélité parle plus que n’importe quel chiffre.'}</p>
+        <p class="xp-overlay-note">Chaque prière compte, quelle que soit sa longueur — les XP ne sont qu'un petit encouragement, pas une mesure de votre foi.</p>
+        <button class="btn btn-ghost btn-sm" id="xp-overlay-close">Fermer</button>
+      </div>`;
+    (document.getElementById('app') || document.body).appendChild(backdrop);
+    const hide = ()=>{ backdrop.classList.remove('show'); setTimeout(()=> backdrop.remove(), 400); };
+    backdrop.onclick = (e)=>{ if(e.target===backdrop) hide(); };
+    document.getElementById('xp-overlay-close').onclick = hide;
+    requestAnimationFrame(()=> backdrop.classList.add('show'));
+  }catch(e){}
 }
 function streakCardHTML(){
   const prayedToday = STREAK.lastDate === todayISO();
@@ -18078,6 +18166,8 @@ async function startApp(){
   LAST_WEEKLY_RECAP_SEEN = prefs.lastWeeklyRecapSeen || '';
   QUIZ_XP = prefs.quizXp || 0;
   QUIZ_CATEGORY_BEST = prefs.quizCategoryBest || {};
+  PRAYER_XP = prefs.prayerXp || 0;
+  PRAYER_XP_LEVEL_SEEN = prefs.prayerXpLevelSeen || 0;
   USER_NAME = prefs.userName || (CURRENT_USER && CURRENT_USER.displayName ? CURRENT_USER.displayName.split(' ')[0] : '');
   const prevOpenDate = prefs.lastOpenDate || '';
   PREV_OPEN_DATE_FOR_RECAP = prevOpenDate;
