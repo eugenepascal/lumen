@@ -8439,8 +8439,8 @@ function renderSaintsCatalogue(groups, compKey, sectionLabel){
     const activeId = GROUP_SEL[compKey] || groups[0].id;
     GROUP_SEL[compKey] = activeId;
     const group = groups.find(g=>g.id===activeId) || groups[0];
-    html += `<div class="chip-row">${groups.map(g=>
-      `<button class="chip saint-theme-chip ${g.id===group.id?'active':''}" data-group="${g.id}">${g.title}</button>`
+    html += `<div class="subnav-list">${groups.map(g=>
+      `<button class="subnav-item chip saint-theme-chip ${g.id===group.id?'active':''}" data-group="${g.id}"><span>${g.title}</span><span class="subnav-chevron">›</span></button>`
     ).join('')}</div>
     <p class="section-desc">${group.desc||''}</p>`;
     const entries = group.entries
@@ -9052,7 +9052,7 @@ function renderGenericSection(groups, compKey, sectionLabel){
         ).join('')}</div>
       </div>`;
     }).join('')}</div>`;
-  } else if(groups.length > 1 && compKey.startsWith('ecritures:')){
+  } else if(groups.length > 1 && (compKey.startsWith('ecritures:') || compKey.startsWith('eglise:'))){
     html += `<div class="subnav-list">${groups.map(g=>
       `<button class="subnav-item chip ${g.id===group.id?'active':''}" data-group="${g.id}"><span>${(SECTION_ICONS[g.id]||'')} ${g.title}</span><span class="subnav-chevron">›</span></button>`
     ).join('')}</div>`;
