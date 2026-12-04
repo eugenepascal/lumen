@@ -14218,6 +14218,12 @@ function renderTextesDuJour(){
     </div>
     <div id="textes-jour-messe-body"><p class="studio-note" style="text-align:center;">Chargement des lectures…</p></div>
 
+    <div class="card" style="border-left:4px solid var(--wine-dark); margin-top:12px; text-align:center;">
+      <p class="eyebrow" style="color:var(--wine-dark);">🎙️ Homélie du jour</p>
+      <p class="studio-note" style="margin:2px 0 10px;">Une courte méditation sur l'évangile du jour (et du dimanche), par des frères et sœurs dominicains — gratuite, en audio et par écrit. Un site extérieur à Lumen, que je ne peux pas reproduire ici.</p>
+      <a href="https://www.prierdanslaville.org/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">🎧 Écouter l'homélie du jour ↗</a>
+    </div>
+
     <div class="card" style="border-left:4px solid var(--wine); margin-top:12px;">
       <p class="eyebrow" style="color:var(--wine);">📜 Psaume du jour</p>
       <p class="day-title" style="font-size:16px;">${psEntry.name}</p>
