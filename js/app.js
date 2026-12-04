@@ -14183,6 +14183,7 @@ function aelfReadingCardHTML(json){
     <p class="studio-note" style="text-align:center; margin-top:8px;">Source : <a href="https://www.aelf.org/${todayISO()}/romain/messe" target="_blank" rel="noopener">AELF</a>, fournisseur officiel des textes liturgiques.</p>`;
 }
 function renderTextesDuJour(){
+  const isSunday = new Date().getDay() === 0;
   const v = VERSET_SHUFFLE_IDX !== null ? VERSETS_DU_JOUR[VERSET_SHUFFLE_IDX] : VERSETS_DU_JOUR[dayOfYear() % VERSETS_DU_JOUR.length];
   const themeIdx = dayOfYear() % PSALM_GROUPS.length;
   const psGroup = PSALM_GROUPS[themeIdx];
@@ -14222,6 +14223,17 @@ function renderTextesDuJour(){
       <p class="eyebrow" style="color:var(--wine-dark);">🎙️ Homélie du jour</p>
       <p class="studio-note" style="margin:2px 0 10px;">Une courte méditation sur l'évangile du jour (et du dimanche), par des frères et sœurs dominicains — gratuite, en audio et par écrit. Un site extérieur à Lumen, que je ne peux pas reproduire ici.</p>
       <a href="https://www.prierdanslaville.org/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">🎧 Écouter l'homélie du jour ↗</a>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--wine-dark); margin-top:12px; text-align:center;">
+      <p class="eyebrow" style="color:var(--wine-dark);">📺 Homélie en vidéo (KTO)</p>
+      <p class="studio-note" style="margin:2px 0 10px;">${isSunday
+        ? "La messe du dimanche, homélie comprise, retransmise gratuitement en direct depuis Notre-Dame de Paris, sur la chaîne catholique KTO."
+        : "KTO retransmet chaque jour une messe avec homélie, et propose gratuitement en replay ses émissions sur les lectures du dimanche."}</p>
+      <div class="entry-link-row" style="gap:8px; flex-wrap:wrap; justify-content:center;">
+        ${isSunday ? `<a href="https://www.ktotv.com/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">📡 Suivre la messe en direct ↗</a>` : ''}
+        <a href="https://www.ktotv.com/page/podcasts-accueil" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Revoir des émissions du dimanche ↗</a>
+      </div>
     </div>
 
     <div class="card" style="border-left:4px solid var(--wine); margin-top:12px;">
