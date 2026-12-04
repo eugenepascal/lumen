@@ -2697,18 +2697,46 @@ const SPIRITUALITE = [
   }
 ];
 
+/* 04/12/2026 : généalogie complétée au complet (plus aucune génération
+   « omise » cachée derrière un ⋮) à la demande de l'utilisateur — chaque
+   ancêtre entre Seth et Noé (Genèse 5), entre Sem et Abraham (Genèse 11),
+   entre Juda et Boaz (Ruth 4:18-22) et entre Zorobabel et Joseph
+   (Matthieu 1:13-16) est désormais nommé individuellement, avec sa
+   référence biblique précise. Les noms suivent l'orthographe de la Bible
+   Louis Segond, déjà utilisée ailleurs dans l'application. */
 const GENEALOGY = [
   {era:"Les origines"},
   {label:"Adam", note:"Genèse 2 à 3"},
-  {label:"Seth", note:"Genèse 4 à 5", gap:"6 générations omises"},
+  {label:"Seth", note:"Genèse 4 à 5"},
+  {label:"Énosch", note:"Genèse 5:6-11"},
+  {label:"Kénan", note:"Genèse 5:9-14"},
+  {label:"Mahalaleel", note:"Genèse 5:12-17"},
+  {label:"Jéred", note:"Genèse 5:15-20"},
+  {label:"Hénoc", note:"Genèse 5:18-24 — « marcha avec Dieu »"},
+  {label:"Metuschélah", note:"Genèse 5:21-27"},
+  {label:"Lémec", note:"Genèse 5:25-31"},
   {label:"Noé", note:"Genèse 6 à 9"},
-  {label:"Sem", note:"Genèse 10 à 11", branch:"Cham et Japhet, ses frères", gap:"10 générations omises (Genèse 11)"},
+  {label:"Sem", note:"Genèse 10 à 11", branch:"Cham et Japhet, ses frères"},
+  {label:"Arpacschad", note:"Genèse 11:10-13"},
+  {label:"Schélach", note:"Genèse 11:12-15"},
+  {label:"Héber", note:"Genèse 11:14-17"},
+  {label:"Péleg", note:"Genèse 11:16-19"},
+  {label:"Rehu", note:"Genèse 11:18-21"},
+  {label:"Serug", note:"Genèse 11:20-23"},
+  {label:"Nachor", note:"Genèse 11:22-25"},
+  {label:"Térach", note:"Genèse 11:24-26 — père d'Abram", gap:"Généalogie établie à partir de Genèse 5 et 11 (Louis Segond)"},
   {era:"Les patriarches"},
   {label:"Abraham", note:"Genèse 12 à 25", branch:"Ismaël, par Agar"},
   {label:"Isaac", note:"Genèse 21 à 35", branch:"Ésaü, son frère"},
   {label:"Jacob (Israël)", note:"Genèse 25 à 49", branch:"11 autres fils — les 12 tribus"},
   {era:"La lignée royale"},
-  {label:"Juda", note:"un des douze fils", gap:"Pérets, Hetsron... (Ruth 4:18-22)"},
+  {label:"Juda", note:"un des douze fils"},
+  {label:"Pérets", note:"Ruth 4:18 ; né de Juda et Tamar (Genèse 38)"},
+  {label:"Hetsron", note:"Ruth 4:19"},
+  {label:"Ram", note:"Ruth 4:19"},
+  {label:"Amminadab", note:"Ruth 4:19-20"},
+  {label:"Nachschon", note:"Ruth 4:20 ; chef de la tribu de Juda (Nombres 1:7)"},
+  {label:"Salmon", note:"Ruth 4:20-21 ; époux de Rahab (Matthieu 1:5)", gap:"Généalogie établie à partir de Ruth 4:18-22 (Louis Segond)"},
   {label:"Boaz", note:"Ruth 2 à 4", branch:"Ruth la Moabite, son épouse"},
   {label:"Obed", note:"Ruth 4:21-22"},
   {label:"Isaï", note:"1 Samuel 16"},
@@ -2718,7 +2746,16 @@ const GENEALOGY = [
   {label:"Yehoyakîn (Yekonia)", note:"dernier roi déporté"},
   {divider:true, note:"Exil à Babylone — Jérusalem détruite en 586 av. J.-C."},
   {label:"Shealtiel", note:"1 Chroniques 3:17"},
-  {label:"Zorobabel", note:"conduit le retour d'exil", gap:"générations intermédiaires (Matthieu 1 ; Luc 3)"},
+  {label:"Zorobabel", note:"conduit le retour d'exil (Esdras 2 à 3)"},
+  {label:"Abiud", note:"Matthieu 1:13"},
+  {label:"Éliakim", note:"Matthieu 1:13"},
+  {label:"Azor", note:"Matthieu 1:13-14"},
+  {label:"Sadok", note:"Matthieu 1:14"},
+  {label:"Achim", note:"Matthieu 1:14"},
+  {label:"Éliud", note:"Matthieu 1:14-15"},
+  {label:"Éléazar", note:"Matthieu 1:15"},
+  {label:"Matthan", note:"Matthieu 1:15"},
+  {label:"Jacob", note:"Matthieu 1:15-16, père de Joseph", gap:"Généalogie établie à partir de Matthieu 1:13-16 (Louis Segond). L'évangile de Luc (3:23-31) donne, pour cette période, une liste de noms différente en remontant par un autre fils de David, Nathan, plutôt que par Salomon — une divergence connue entre les deux généalogies évangéliques, chacune ayant sa propre visée théologique."},
   {era:"Le Nouveau Testament"},
   {label:"Joseph, époux de Marie", note:"Matthieu 1 ; Luc 2 à 3", branch:"Marie, mère de Jésus"},
   {label:"Jésus-Christ", note:"né v. 6-4 av. J.-C.", final:true}
@@ -3214,7 +3251,7 @@ const JESUS = [
       {name:"Des patriarches à Israël", dates:"", tag:"Lignée", avatar:"👨‍👦‍👦", ref:"Genèse", summary:"Abraham → Isaac → Jacob, renommé Israël → Juda. Isaac et Jacob sont tous deux considérés comme des patriarches ; Jacob est associé à plusieurs songes et visions marquantes dans le récit de la Genèse."},
       {name:"De Juda à David — la lignée royale", dates:"", tag:"Lignée", avatar:"👑", ref:"Ruth 4", summary:"Juda → Pérets → Hetsron → Ram → Amminadab → Nachshon → Salmon → Boaz → Obed → David. Cette lignée, en partie racontée dans le livre de Ruth, aboutit à David, lui-même reconnu comme prophète (Actes 2, 30) autant que roi."},
       {name:"De David à l'Exil", dates:"", tag:"Lignée", avatar:"⚖️", ref:"1 Chroniques 3", summary:"David → Salomon → Roboam → Abija → Asa → Josaphat → Joram → Ozias → Joatham → Achaz → Ézéchias → Manassé → Amon → Josias. Durant cette longue période royale, de grands prophètes agissent en dehors de cette lignée directe : Ésaïe, Michée, Jérémie, Sophonie, Habacuc, entre autres."},
-      {name:"De l'Exil à Jésus", dates:"", tag:"Lignée", avatar:"⛓️", ref:"Matthieu 1 ; Luc 3", summary:"Josias → Jéchonias → Shealtiel → Zorobabel → (plusieurs générations) → Joseph → Jésus-Christ. Les évangiles de Matthieu et de Luc rapportent chacun cette généalogie jusqu'à Joseph, l'époux de Marie."},
+      {name:"De l'Exil à Jésus", dates:"", tag:"Lignée", avatar:"⛓️", ref:"Matthieu 1:12-16", summary:"Josias → Jéchonias → Shealtiel → Zorobabel → Abiud → Éliakim → Azor → Sadok → Achim → Éliud → Éléazar → Matthan → Jacob → Joseph → Jésus-Christ, selon la généalogie rapportée par l'évangile de Matthieu. L'évangile de Luc (3, 23-31) donne pour cette même période une liste de noms différente, en remontant par un autre fils de David, Nathan, plutôt que par Salomon — une divergence connue entre les deux généalogies évangéliques, chacune ayant sa propre visée théologique."},
       {name:"Les grands prophètes hors de la lignée", dates:"", tag:"Repère", avatar:"🔥", ref:"À travers tout l'Ancien Testament", summary:"De nombreux prophètes majeurs n'appartiennent pas à la lignée généalogique directe menant à Jésus, mais restent essentiels dans le dessein biblique : Moïse (tribu de Lévi), Samuel, Élie, Élisée, Ésaïe, Jérémie, Ézéchiel, Daniel, Osée, Amos, Jonas, Zacharie, Malachie, et enfin Jean-Baptiste, considéré comme le dernier prophète avant Jésus. La tradition biblique retient que la prophétie ne se transmet pas par le sang, mais par l'appel de Dieu."},
       {name:"Jésus, l'aboutissement", dates:"", tag:null, avatar:"✝️", ref:"Hébreux 1, 1-2", summary:"Descendant légal de David par Joseph, Jésus est présenté par le Nouveau Testament comme l'accomplissement de la promesse faite à Abraham, de la royauté davidique, et de l'annonce d'un prophète semblable à Moïse (Deutéronome 18, 15). La lettre aux Hébreux résume ce passage : « Après avoir autrefois parlé par les prophètes, Dieu nous a parlé par le Fils »."}
     ]
