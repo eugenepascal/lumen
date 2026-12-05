@@ -1828,6 +1828,17 @@
   .home-guide-sub{ font-family:'Inter',sans-serif; font-size:12px; color:var(--ink-soft); }
   .home-guide-chevron{ font-size:20px; color:var(--ink-soft); flex:none; }
 
+  /* Bannière Marie, page d'accueil */
+  .marie-home-banner{
+    display:flex; align-items:center; gap:14px; cursor:pointer; text-align:left;
+    background:linear-gradient(135deg, #7C1F2E, #4A1420); color:#fff; margin:14px 0 18px;
+  }
+  .marie-home-banner-icon{ font-size:30px; flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+  .marie-home-banner-body{ flex:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .marie-home-banner-title{ font-family:'Fraunces',serif; font-weight:700; font-size:15.5px; color:#F8E9C8; }
+  .marie-home-banner-quote{ font-family:'Inter',sans-serif; font-size:12px; font-style:italic; color:rgba(255,255,255,0.85); line-height:1.4; }
+  .marie-home-banner-cta{ font-family:'Inter',sans-serif; font-size:12px; font-weight:700; color:#F0C06A; margin-top:2px; }
+
   /* Bandeau de clôture avec verset */
   .home-verse-banner{ text-align:center; background:linear-gradient(160deg, var(--wine-dark,#3F1530), var(--wine,#6B2545)); color:#fff; padding:22px 18px; }
   .home-verse-banner-text{ font-family:'Fraunces',serif; font-style:italic; font-size:15px; line-height:1.5; margin:0 0 6px; }

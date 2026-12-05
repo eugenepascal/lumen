@@ -2942,6 +2942,56 @@ const PRIERES = [
 }
 ];
 
+/* ================= espace « Marie » =================
+   Rassemble en un seul lieu visible le contenu marial déjà présent dans
+   l'application (dispersé jusqu'ici entre Prier > Prières, Église et les
+   pèlerinages virtuels) : les prières mariales classiques, les grandes
+   fêtes de Marie, et des raccourcis vers le chapelet et les apparitions.
+   marieCuratedPrayers() référence les entrées existantes de PRIERES par
+   leur nom exact plutôt que de dupliquer leur texte, pour n'avoir qu'une
+   seule source de vérité. */
+function marieCuratedPrayers(){
+  const wanted = [
+    "Je vous salue Marie (Ave Maria)",
+    "L'Angélus",
+    "Salve Regina",
+    "Regina Coeli",
+    "Sub tuum praesidium",
+    "Memorare",
+    "Litanies de Lorette (texte complet)",
+    "Consécration à Jésus par Marie (formule brève de saint Louis-Marie Grignion de Montfort)",
+    "Le chapelet (structure)"
+  ];
+  const out = [];
+  wanted.forEach(name=>{
+    for(const g of PRIERES){
+      const e = g.entries.find(x=>x.name===name);
+      if(e){ out.push(e); break; }
+    }
+  });
+  return out;
+}
+const MARIE_FETES = [
+  {name:"L'Annonciation du Seigneur", dates:"25 mars", tag:"Solennité", avatar:"🕊️", ref:"Luc 1, 26-38", summary:"Le jour où l'ange Gabriel propose à Marie de porter Dieu, et où le monde a tenu, un instant, dans une réponse libre : « Qu'il me soit fait selon ta parole. »"},
+  {name:"Visitation de la Vierge Marie", dates:"31 mai", tag:"Fête", avatar:"🤰", ref:"Luc 1, 39-56", summary:"Marie se hâte vers sa cousine Élisabeth pour partager sa joie — la foi qui se reçoit se donne aussitôt à son tour. C'est là qu'elle prononce le Magnificat."},
+  {name:"L'Assomption de Marie", dates:"15 août", tag:"Solennité", avatar:"👑", ref:"Dogme proclamé en 1950", summary:"Marie élevée corps et âme auprès de Dieu — promesse que rien de ce qui est aimé et fidèle ne se perd."},
+  {name:"La Nativité de Marie", dates:"8 septembre", tag:"Fête", avatar:"⭐", ref:"", summary:"On fête la naissance de celle par qui la lumière allait entrer dans le monde. Un commencement discret, plein de promesse."},
+  {name:"Notre-Dame du Rosaire", dates:"7 octobre", tag:"Fête", avatar:"📿", ref:"", summary:"Fête qui honore la prière du chapelet, méditation simple et répétée des grands mystères de la vie du Christ avec Marie."},
+  {name:"L'Immaculée Conception", dates:"8 décembre", tag:"Solennité", avatar:"✨", ref:"Dogme proclamé en 1854", summary:"Marie préservée du péché dès sa conception — un signe que la grâce de Dieu précède toujours nos mérites."},
+  {name:"Marie, Mère de Dieu", dates:"1er janvier", tag:"Solennité", avatar:"🌟", ref:"Ouvre l'année civile", summary:"Solennité mariale ouvrant l'année civile, célébrant la maternité divine de Marie."},
+  {name:"Le mois de mai, mois de Marie", dates:"Tout le mois de mai", tag:"Tradition", avatar:"🌹", ref:"Dévotion populaire", summary:"Tradition qui invite à fleurir les statues de Marie et à prier le chapelet en famille ou en paroisse tout au long du mois."}
+];
+const MARIE_HUB_CATEGORIES = [
+  {label:'Prières mariales', desc:'Ave Maria, Angélus, Salve Regina, Memorare, litanies...', icon:'🌹', goto:'prieres-marie', color:'#B8863B'},
+  {label:'Le chapelet', desc:'Les mystères de la vie du Christ, médités avec Marie', icon:'📿', cross:{primary:'devotions', sub:'chapelet'}, color:'#6B2545'},
+  {label:'Fêtes & mois de Marie', desc:"L'Annonciation, l'Assomption, le mois de mai...", icon:'📅', goto:'fetes-marie', color:'#7C1F2E'},
+  {label:'Apparitions & pèlerinages', desc:'Lourdes, Fatima, et les pèlerinages virtuels', icon:'🧳', cross:{primary:'eglise', sub:'pelerinages-virtuels'}, color:'#4A3D6B'},
+  {label:'Neuvaines à Notre-Dame', desc:'Confiance et paix intérieure, délivrance...', icon:'🕯️', cross:{primary:'prier', sub:'neuvaines'}, color:'#5C6E58'}
+];
+function renderMarieHub(){
+  renderCategoryHubGeneric('🌹 Marie', "Mère de Dieu, Mère de l'Église, modèle de foi et de confiance — un espace entièrement dédié à la Vierge Marie.", MARIE_HUB_CATEGORIES, (goto)=>{ SUBTAB.marie = goto; render(); }, '🌹', HUB_HERO_IMAGES.marie, HUB_HERO_POS.marie);
+}
+
 const SAINTS_LIBRARY = [
   {
     id:"figures-evangiles",
@@ -5212,7 +5262,7 @@ const PRIMARY_TABS = [
 /* quelles anciennes rubriques comptent comme "actives" pour chaque onglet visible */
 const TAB_GROUP_MEMBERS = {
   prier: ['prier','devotions'],
-  explorer: ['explorer','jesus','eglise','sagesse']
+  explorer: ['explorer','jesus','eglise','sagesse','marie']
 };
 function primaryToTabKey(primary){
   for(const [tabKey, members] of Object.entries(TAB_GROUP_MEMBERS)){
@@ -5761,6 +5811,15 @@ function homePage1HTML(){
         <div style="text-align:right;"><button class="btn btn-primary btn-sm" id="home-evangile-cta">Lire et méditer →</button></div>
       </figcaption>
     </figure>
+
+    <div class="card marie-home-banner" data-goto-primary="marie" data-goto-sub="accueil-marie">
+      <span class="marie-home-banner-icon">🌹</span>
+      <span class="marie-home-banner-body">
+        <span class="marie-home-banner-title">Marie, Mère de Dieu</span>
+        <span class="marie-home-banner-quote">« Je vous salue Marie, pleine de grâce, le Seigneur est avec vous. »</span>
+        <span class="marie-home-banner-cta">Découvrir l'espace Marie →</span>
+      </span>
+    </div>
 
     ${homeTitleRowHTML('🔥','Mes raccourcis','linear-gradient(160deg, #D9A35C, #B8863B)', 'Personnaliser ⊞', 'home-personalize-btn')}
     <div class="home-shortcuts-grid">${HOME_SHORTCUTS.map(s=>`
@@ -6474,6 +6533,7 @@ const HUB_HERO_IMAGES = {
   jesus: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/SacredHeartBatoni.jpg?width=900',
   sagesse: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Thomas%20Aquinas%20by%20Sandro%20Botticelli.jpg?width=900',
   ecritures: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/KellsFol032vChristEnthroned.jpg?width=900',
+  marie: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Sassoferrato%20-%20Jungfrun%20i%20b%C3%B6n.jpg?width=900',
   espace: null
 };
 /* position verticale du recadrage, pour que l'élément clé de l'image (visage, cœur, scène)
@@ -6484,7 +6544,8 @@ const HUB_HERO_POS = {
   devotions: '25%',
   jesus: '58%',
   sagesse: '20%',
-  ecritures: '35%'
+  ecritures: '35%',
+  marie: '20%'
 };
 const PRIER_HUB_CATEGORIES = [
   {label:'Textes du jour', desc:'Le verset, le psaume et la lecture de la Bible proposés aujourd’hui', icon:'📖', goto:'textes-du-jour', color:'#B8863B', group:'jour'},
@@ -6813,6 +6874,7 @@ function renderSagesseHub(){
 const EXPLORER_HUB_CATEGORIES = [
   {label:'La vie de Jésus', desc:"De l'Annonciation à l'Assomption, avec Marie et Joseph, et les grandes méditations", icon:'✝️', cross:{primary:'jesus', resetJesusHub:true}, color:'#7C1F2E'},
   {label:'Église', desc:'Saints, vie liturgique, calendrier, pèlerinages', icon:'⛪', cross:{primary:'eglise', sub:'accueil-eglise'}, color:'#4A3D6B'},
+  {label:'Marie', desc:'Prières, fêtes et apparitions mariales, en un seul lieu', icon:'🌹', cross:{primary:'marie', sub:'accueil-marie'}, color:'#B8863B'},
   {label:'Sagesse & enseignements', desc:'Vie spirituelle, sacrements, enseignements, lexique', icon:'🌿', cross:{primary:'sagesse', sub:'accueil-sagesse'}, color:'#5C6E58'}
 ];
 function renderExplorerHub(){
@@ -7823,7 +7885,7 @@ const REPEATABLE_PRAYER_COMPKEYS = ['prier:prieres', 'prier:famille', 'combat:pr
    fondateurs, repères), ce suivi n'a pas lieu d'être — on garde
    seulement l'écoute à voix haute. */
 const NO_PRAYED_TRACKING_COMPKEYS = ['ecritures:recits', 'ecritures:reperes'];
-const NO_PRAYED_TRACKING_PRIMARIES = ['explorer', 'jesus', 'eglise', 'sagesse'];
+const NO_PRAYED_TRACKING_PRIMARIES = ['explorer', 'jesus', 'eglise', 'sagesse', 'marie'];
 function entryDetailHTML(entry, idx, total, halo, favMeta){
   const locName = loc(entry,'name'), locDates = loc(entry,'dates'), locRef = loc(entry,'ref'), locSummary = loc(entry,'summary');
   const fav = favMeta ? {type:'entry', primary:favMeta.primary, sub:favMeta.sub, compKey:favMeta.compKey, groupId:favMeta.groupId, idx, name:locName, avatar:entry.avatar, summary:(locSummary||'').slice(0,90)} : null;
@@ -17204,6 +17266,7 @@ function buildSearchIndex(){
   addGroups(SPIRITUALITE, 'sagesse','spiritualite','sagesse:spiritualite',null,true);
   addGroups(ENSEIGNEMENTS_ALL, 'sagesse','enseignements','sagesse:enseignements',null,true);
   addGroups(PRIERES, 'prier','prieres','prier:prieres','prieres',true);
+  addGroups([{id:'marie-fetes', entries:MARIE_FETES}], 'marie','fetes-marie','marie:fetes-marie',null,true);
   SAINTS.forEach(s=> idx.push({name:s.name, summary:s.bio, avatar:'🕊️', primary:'eglise', sub:'calendrier', isCalSaint:true, cat:'saints', hasAudio:false}));
   (NOVENAS||[]).forEach(n=>{
     idx.push({name:n.title, summary:n.sub||'', avatar:'🕯️', isNovena:true, novenaId:n.id, cat:'neuvaines', hasAudio:true});
@@ -17888,6 +17951,12 @@ function renderScreen(){
     if(sub === 'pelerinages') return renderPelerinages();
     if(sub === 'avent-careme') return renderAventCareme();
   }
+  if(PRIMARY === 'marie'){
+    const sub = SUBTAB.marie || 'accueil-marie';
+    if(sub === 'accueil-marie') return renderMarieHub();
+    if(sub === 'prieres-marie') return renderGenericSection([{id:'marie-prieres', title:'Prières mariales', desc:"Les prières traditionnellement adressées à la Vierge Marie, avec leur texte complet.", entries: marieCuratedPrayers()}], 'marie:prieres-marie', 'Prières mariales');
+    if(sub === 'fetes-marie') return renderGenericSection([{id:'marie-fetes', title:'Fêtes & mois de Marie', desc:"Les grandes fêtes mariales de l'année liturgique, et le mois de mai qui lui est traditionnellement consacré.", entries: MARIE_FETES}], 'marie:fetes-marie', 'Fêtes & mois de Marie');
+  }
   if(PRIMARY === 'sagesse'){
     const sub = SUBTAB.sagesse || 'accueil-sagesse';
     if(sub === 'accueil-sagesse') return renderSagesseHub();
@@ -17935,7 +18004,7 @@ function renderScreen(){
    entrée précise...) restent couvertes par leur propre description. */
 const PRIMARY_DEFAULT_SUB = {
   prier:'accueil-prier', devotions:'accueil-devotions', ecritures:'accueil-ecritures',
-  eglise:'accueil-eglise', sagesse:'accueil-sagesse', espace:'accueil-espace'
+  eglise:'accueil-eglise', sagesse:'accueil-sagesse', espace:'accueil-espace', marie:'accueil-marie'
 };
 const PAGE_HELP = {
   'accueil': "Votre page d'accueil : le verset du jour, votre série de prière 🔥, un résumé de votre journée spirituelle et les actualités de l'Église. Touchez un raccourci pour aller directement à une prière, ou faites glisser pour voir la deuxième page.",
@@ -18011,6 +18080,10 @@ const PAGE_HELP = {
   'sagesse:lexique': "Un lexique des termes catholiques (dogme, grâce, eschatologie...) expliqués simplement.",
   'sagesse:quiz': "Un quiz pour tester et approfondir vos connaissances sur la foi catholique, question après question.",
   'sagesse:meditations-audio': "Des méditations à écouter, pour prier autrement, les yeux fermés.",
+
+  'marie:accueil-marie': "Un espace entièrement dédié à la Vierge Marie : ses prières, ses fêtes, le chapelet, les apparitions et les neuvaines qui lui sont adressées. Touchez une carte pour l'explorer.",
+  'marie:prieres-marie': "Les prières mariales classiques — Ave Maria, Angélus, Salve Regina, Memorare, litanies de Lorette... — avec leur texte complet.",
+  'marie:fetes-marie': "Les grandes fêtes mariales de l'année liturgique, et le mois de mai qui lui est traditionnellement consacré.",
 
   'espace:accueil-espace': "Votre espace personnel : journal, favoris, série de prière, objectifs spirituels et réglages de l'application.",
   'espace:compte': "Vos informations de compte et de connexion.",
