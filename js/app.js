@@ -5722,10 +5722,10 @@ function homePage1HTML(){
 
   return `
     <div class="home-plain-header">
-      ${xpBadgeHTML()}
-      ${CURRENT_USER ? `<div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
-        <button class="btn btn-ghost btn-sm" id="home-quick-logout-btn" title="Se déconnecter">🚪 Déconnexion</button>
-      </div>` : ''}
+      <div class="home-plain-topbar">
+        ${xpBadgeHTML()}
+        ${CURRENT_USER ? `<button class="btn btn-ghost btn-sm" id="home-quick-logout-btn" title="Se déconnecter">🚪 Déconnexion</button>` : '<span></span>'}
+      </div>
       ${dayIsFeast ? `<p class="home-plain-date">✦ Fête de ${dayFeastSaint.name}</p>` : ''}
       <h1 class="home-plain-greet">${saluTime}${USER_NAME ? ', '+escapeHtml(USER_NAME) : ''},<br>${LANG==='en' ? 'peace be with you.' : 'que la paix soit avec vous.'}</h1>
       <p class="home-plain-sub">${t('homeSubtitle')}.</p>
