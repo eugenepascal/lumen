@@ -5848,21 +5848,18 @@ function homePage1HTML(){
       </figcaption>
     </figure>
 
-    <div class="card marie-home-banner" data-goto-primary="marie" data-goto-sub="accueil-marie">
-      <span class="marie-home-banner-icon">🌹</span>
-      <span class="marie-home-banner-body">
-        <span class="marie-home-banner-title">Marie, Mère de Dieu</span>
-        <span class="marie-home-banner-quote">« Je vous salue Marie, pleine de grâce, le Seigneur est avec vous. »</span>
-        <span class="marie-home-banner-cta">Découvrir l'espace Marie →</span>
-      </span>
-    </div>
-    <div class="card marie-home-banner joseph-home-banner" data-goto-primary="joseph" data-goto-sub="accueil-joseph">
-      <span class="marie-home-banner-icon">🪵</span>
-      <span class="marie-home-banner-body">
-        <span class="marie-home-banner-title">Saint Joseph, gardien silencieux</span>
-        <span class="marie-home-banner-quote">« Ô bienheureux Joseph, montre-toi aussi un père pour nous. »</span>
-        <span class="marie-home-banner-cta">Découvrir l'espace Saint Joseph →</span>
-      </span>
+    ${homeTitleRowHTML('🌹','Marie & saint Joseph','linear-gradient(160deg, #C98A9A, #8A4A5E)')}
+    <div class="home-progress-scroll" style="margin-bottom:18px;">
+      <div class="home-progress-item">${homeProgressCardHTML({
+        img: HUB_HERO_IMAGES.marie, icon:'🌹', bg:'#7C1F2E',
+        title:'Marie, Mère de Dieu', sub:'Prières, fêtes et apparitions mariales',
+        ctaLabel:'Découvrir →', attrs:'data-goto-primary="marie" data-goto-sub="accueil-marie"'
+      })}</div>
+      <div class="home-progress-item">${homeProgressCardHTML({
+        img: HUB_HERO_IMAGES.joseph, icon:'🪵', bg:'#5C4328',
+        title:'Saint Joseph', sub:'Prières, neuvaines et fêtes de saint Joseph',
+        ctaLabel:'Découvrir →', attrs:'data-goto-primary="joseph" data-goto-sub="accueil-joseph"'
+      })}</div>
     </div>
 
     ${homeTitleRowHTML('🔥','Mes raccourcis','linear-gradient(160deg, #D9A35C, #B8863B)', 'Personnaliser ⊞', 'home-personalize-btn')}
