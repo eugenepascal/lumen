@@ -453,6 +453,30 @@ function wireHomeUsageBanner(){
   if(!toggle || !banner) return;
   toggle.onclick = ()=> banner.classList.toggle('open');
 }
+
+/* ---------- Petites boîtes "Le saviez-vous ?" repliables, réutilisables
+   n'importe où (groupe de prière, binôme...) : un bandeau replié par défaut,
+   qui s'ouvre sur une courte liste expliquant ce que l'on peut faire. Même
+   mécanique que le bandeau de statistiques d'usage ci-dessus, mais avec un
+   contenu fixe plutôt qu'un chiffre. ---------- */
+function knowBoxHTML(id, title, itemsHtml){
+  return `<div class="card home-usage-banner know-box" id="${id}">
+    <button type="button" class="home-usage-banner-toggle" data-know-toggle="${id}">
+      <span class="home-usage-banner-icon">💡</span>
+      <span class="entry-detail-text" style="margin:0;">${title}</span>
+      <span class="home-usage-banner-chevron">⌄</span>
+    </button>
+    <div class="home-usage-banner-detail know-box-detail">${itemsHtml}</div>
+  </div>`;
+}
+function wireKnowBoxes(root){
+  (root||document).querySelectorAll('[data-know-toggle]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const box = document.getElementById(btn.dataset.knowToggle);
+      if(box) box.classList.toggle('open');
+    };
+  });
+}
 /* Message de renforcement après une prière terminée (toute prière confondue,
    via markPrayedToday) : montre que d'autres personnes prient aussi
    aujourd'hui. Au plus une fois par jour civil par appareil, avec un léger
@@ -4943,6 +4967,8 @@ async function switchToGroup(code){
   GROUP_PRESENCE_REGISTERED_CODE = '';
   GROUP_TAB = 'accueil';
   GROUP_ADDING_NEW = false;
+  const dirMeta = await loadGroupDirMeta(code);
+  GROUP_DIR_ID = dirMeta ? dirMeta.dirId : ''; GROUP_DIR_NAME = dirMeta ? dirMeta.name : ''; GROUP_DIR_DESC = dirMeta ? dirMeta.desc : '';
   startGroupListeners(code);
   ensureGroupPresence(code);
   const idx = MY_GROUP_CODES.findIndex(g=>g.code===code);
@@ -5135,8 +5161,53 @@ async function saveGroupTemplate(code, key){
 function groupTemplateInfo(key){
   return GROUP_TEMPLATES.find(t=>t.key===key) || null;
 }
+
+/* ================= annuaire des groupes de prière =================
+   Un seul document partagé contient la liste de toutes les fiches publiques
+   (lecture-ajout-réécriture, comme le reste du stockage partagé léger de
+   l'appli) — chaque fiche ne contient jamais le code réel du groupe, pour
+   que "demander à rejoindre" garde un sens : le code n'est transmis qu'au
+   moment où la demande est acceptée (voir plus loin). */
+async function loadGroupsDirectory(){
+  try{ const d = await sharedGet('groups-directory'); return (d && d.value) ? JSON.parse(d.value) : []; }catch(e){ return []; }
+}
+async function addToGroupsDirectory(entry){
+  const list = await loadGroupsDirectory();
+  list.push(entry);
+  await sharedSet('groups-directory', JSON.stringify(list));
+  return list;
+}
+async function removeFromGroupsDirectory(dirId){
+  const list = await loadGroupsDirectory();
+  const next = list.filter(e=>e.dirId!==dirId);
+  await sharedSet('groups-directory', JSON.stringify(next));
+  return next;
+}
+/* Fiche d'annuaire liée à MON groupe (par code), pour la retrouver quand je
+   rejoins ce groupe depuis un autre appareil ou après avoir rouvert l'appli. */
+async function loadGroupDirMeta(code){
+  try{ const d = await sharedGet('group-dirmeta:'+code); return (d && d.value) ? JSON.parse(d.value) : null; }catch(e){ return null; }
+}
+async function saveGroupDirMeta(code, meta){
+  return await sharedSet('group-dirmeta:'+code, meta ? JSON.stringify(meta) : '');
+}
+async function loadGroupJoinRequests(dirId){
+  try{ const d = await sharedGet('group-join-requests:'+dirId); return (d && d.value) ? JSON.parse(d.value) : []; }catch(e){ return []; }
+}
+async function saveGroupJoinRequests(dirId, list){
+  return await sharedSet('group-join-requests:'+dirId, JSON.stringify(list));
+}
+/* Réponse à une demande précise, dans son propre petit document — la
+   personne qui a demandé à rejoindre est seule à l'écouter, et y trouve le
+   code réel une fois la demande acceptée. */
+async function saveGroupJoinResult(reqId, result){
+  return await sharedSet('group-join-result:'+reqId, JSON.stringify(result));
+}
+async function loadGroupJoinResult(reqId){
+  try{ const d = await sharedGet('group-join-result:'+reqId); return (d && d.value) ? JSON.parse(d.value) : null; }catch(e){ return null; }
+}
 async function loadPrefsAndData(){
-  const defaults = { favorites:[], recent:[], streak:{count:0,lastDate:null}, theme:'light', themeMode:'auto', fontSize:'md', onboardingSeen:false, seenMilestones:[], lastSummarySeen:'', userName:'', dyslexicFont:false, tutoSeen:{} };
+  const defaults = { favorites:[], recent:[], streak:{count:0,lastDate:null}, theme:'light', themeMode:'auto', fontSize:'md', onboardingSeen:false, seenMilestones:[], lastSummarySeen:'', userName:'', dyslexicFont:false, tutoSeen:{}, myJoinRequests:[] };
   try{
     const r = await window.storage.get('lumen-prefs', false);
     if(!r) return defaults;
@@ -5146,7 +5217,7 @@ async function loadPrefsAndData(){
 async function savePrefs(){
   try{
     await window.storage.set('lumen-prefs', JSON.stringify({
-      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, prayerXp: PRAYER_XP, prayerXpLevelSeen: PRAYER_XP_LEVEL_SEEN, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN
+      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, prayerXp: PRAYER_XP, prayerXpLevelSeen: PRAYER_XP_LEVEL_SEEN, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN, myJoinRequests: MY_JOIN_REQUESTS
     }), false);
   }catch(e){}
 }
@@ -5209,6 +5280,25 @@ let PRAYER_GROUP_CODE = '';
    jamais avoir à "quitter" un groupe juste pour en découvrir un autre. */
 let MY_GROUP_CODES = []; // [{code, templateKey}]
 let GROUP_ADDING_NEW = false;
+/* Annuaire des groupes de prière : un groupe reste privé par défaut (code
+   uniquement) ; son créateur peut choisir de le rendre visible dans un petit
+   annuaire public, avec un identifiant dédié (GROUP_DIR_ID) distinct du code
+   réel — pour que les personnes intéressées puissent repérer le type de
+   groupe et sa description sans obtenir directement le code, et doivent
+   "demander à le rejoindre" : le code ne leur est transmis qu'une fois la
+   demande acceptée par un membre déjà présent. */
+let GROUP_DIR_ID = '';
+let GROUP_DIR_NAME = '';
+let GROUP_DIR_DESC = '';
+let GROUP_DISCOVER_MODE = false;
+let DISCOVER_FILTER_KEY = 'tous';
+let GROUPS_DIRECTORY_CACHE = null;
+/* Mes demandes envoyées pour rejoindre un groupe de l'annuaire (persistées
+   dans les préférences, pour pouvoir en suivre le statut même après avoir
+   fermé puis rouvert l'appli) : [{reqId, dirId, groupName, status, createdAt}]
+   — status : 'pending' (en attente), 'approved' (acceptée — déjà rejointe),
+   'declined' (déclinée). */
+let MY_JOIN_REQUESTS = [];
 let GROUP_INTENTIONS = [];
 let GROUP_TESTIMONIES = [];
 /* Programme du groupe : des ressources textuelles partagées (plan de
@@ -9565,7 +9655,194 @@ function renderGroupMomentCard(){
     wireGroupMomentCard();
   });
 }
+/* ================= rendre un groupe public / privé ================= */
+async function toggleGroupPublic(){
+  if(GROUP_DIR_ID){
+    if(!confirm("Retirer ce groupe de l'annuaire ? Il redevient accessible uniquement par son code.")) return;
+    await removeFromGroupsDirectory(GROUP_DIR_ID);
+    await saveGroupDirMeta(PRAYER_GROUP_CODE, null);
+    GROUP_DIR_ID = ''; GROUP_DIR_NAME = ''; GROUP_DIR_DESC = '';
+    showToast('Groupe retiré de l\'annuaire');
+    renderPrayerGroup();
+    return;
+  }
+  const name = prompt("Nom de votre groupe, tel qu'il apparaîtra dans l'annuaire :", groupTemplateInfo(GROUP_TEMPLATE_KEY) ? groupTemplateInfo(GROUP_TEMPLATE_KEY).label : 'Notre groupe de prière');
+  if(name === null || !name.trim()) return;
+  const desc = prompt("Une courte description pour donner envie de le rejoindre (optionnel) :", '');
+  if(desc === null) return;
+  const dirId = generateGroupCode();
+  const entry = {dirId, name:name.trim(), desc:(desc||'').trim(), templateKey:GROUP_TEMPLATE_KEY||'', createdAt:Date.now()};
+  await addToGroupsDirectory(entry);
+  await saveGroupDirMeta(PRAYER_GROUP_CODE, {dirId, name:entry.name, desc:entry.desc});
+  GROUP_DIR_ID = dirId; GROUP_DIR_NAME = entry.name; GROUP_DIR_DESC = entry.desc;
+  showToast('Groupe visible dans l\'annuaire ✦');
+  renderPrayerGroup();
+}
+
+/* ================= demandes pour rejoindre (côté groupe) =================
+   Affichées uniquement si ce groupe est public (GROUP_DIR_ID défini) ;
+   n'importe quel membre déjà présent peut accepter ou refuser, comme pour
+   le reste du contenu du groupe (pas de notion d'administrateur distinct). */
+function renderGroupJoinRequestsCard(){
+  const card = document.getElementById('group-join-requests-card');
+  if(!card || !GROUP_DIR_ID) return;
+  loadGroupJoinRequests(GROUP_DIR_ID).then(list=>{
+    if(!document.body.contains(card)) return;
+    const pending = list.filter(r=>r.status==='pending');
+    if(!pending.length){
+      card.innerHTML = `<p class="day-title" style="font-size:15px;">📨 Demandes pour rejoindre</p><p class="section-desc" style="margin:2px 0 0;">Aucune demande en attente pour l'instant.</p>`;
+      return;
+    }
+    card.innerHTML = `<p class="day-title" style="font-size:15px;">📨 Demandes pour rejoindre (${pending.length})</p>` +
+      pending.map(r=>`
+        <div class="join-request-row" data-req-row="${r.reqId}">
+          <div class="join-request-body">
+            <p class="join-request-name">${escapeHtml(r.name||'Anonyme')}</p>
+            ${r.message ? `<p class="join-request-msg">${escapeHtml(r.message)}</p>` : ''}
+          </div>
+          <div class="join-request-actions">
+            <button class="btn btn-gold btn-sm" data-accept-req="${r.reqId}">✓ Accepter</button>
+            <button class="btn btn-ghost btn-sm" data-decline-req="${r.reqId}">✕</button>
+          </div>
+        </div>`).join('');
+    card.querySelectorAll('[data-accept-req]').forEach(btn=>{
+      btn.onclick = ()=> respondToJoinRequest(btn.dataset.acceptReq, true);
+    });
+    card.querySelectorAll('[data-decline-req]').forEach(btn=>{
+      btn.onclick = ()=> respondToJoinRequest(btn.dataset.declineReq, false);
+    });
+  });
+}
+async function respondToJoinRequest(reqId, approve){
+  const list = await loadGroupJoinRequests(GROUP_DIR_ID);
+  const req = list.find(r=>r.reqId===reqId);
+  if(!req) return;
+  req.status = approve ? 'approved' : 'declined';
+  await saveGroupJoinRequests(GROUP_DIR_ID, list);
+  await saveGroupJoinResult(reqId, approve ? {approved:true, code:PRAYER_GROUP_CODE, groupName:GROUP_DIR_NAME} : {approved:false});
+  showToast(approve ? 'Demande acceptée ✦' : 'Demande déclinée');
+  renderGroupJoinRequestsCard();
+}
+
+/* ================= annuaire : parcourir et demander à rejoindre ================= */
+function renderGroupsDiscover(){
+  let html = `<div style="display:flex; align-items:center; gap:8px;">
+    <button class="btn btn-ghost btn-sm" id="discover-back-btn" style="padding:6px 11px;">←</button>
+    <h2 class="section-title" style="margin:0;">🧭 Découvrir des groupes</h2>
+  </div>`;
+  html += `<p class="section-desc">Des groupes de prière rendus publics par leurs membres : repérez un type qui vous parle, puis demandez à le rejoindre — un membre déjà présent devra accepter votre demande avant que vous n'y ayez accès.</p>`;
+  html += `<div id="discover-list-card"><p class="studio-note" style="text-align:center;">Chargement…</p></div>`;
+  document.getElementById('screen').innerHTML = html;
+  document.getElementById('discover-back-btn').onclick = ()=>{ GROUP_DISCOVER_MODE = false; renderPrayerGroup(); };
+  loadGroupsDirectory().then(list=>{
+    GROUPS_DIRECTORY_CACHE = list;
+    renderDiscoverList();
+  });
+}
+function renderDiscoverList(){
+  const card = document.getElementById('discover-list-card');
+  if(!card) return;
+  const list = GROUPS_DIRECTORY_CACHE || [];
+  const typesPresent = GROUP_TEMPLATES.filter(t=>list.some(e=>e.templateKey===t.key));
+  let html = '';
+  if(typesPresent.length > 1){
+    html += `<div class="chip-row">
+      <button type="button" class="chip ${DISCOVER_FILTER_KEY==='tous'?'active':''}" data-discover-filter="tous">Tous</button>
+      ${typesPresent.map(t=>`<button type="button" class="chip ${DISCOVER_FILTER_KEY===t.key?'active':''}" data-discover-filter="${t.key}">${t.icon} ${escapeHtml(t.label)}</button>`).join('')}
+    </div>`;
+  }
+  const filtered = DISCOVER_FILTER_KEY==='tous' ? list : list.filter(e=>e.templateKey===DISCOVER_FILTER_KEY);
+  if(!filtered.length){
+    html += `<div class="card empty-state">${list.length ? "Aucun groupe de ce type pour l'instant." : "Aucun groupe public pour l'instant — soyez le premier à rendre le vôtre visible, depuis sa page d'accueil !"}</div>`;
+  } else {
+    html += filtered.slice().sort((a,b)=>b.createdAt-a.createdAt).map(entry=>{
+      const tpl = groupTemplateInfo(entry.templateKey);
+      const myReq = MY_JOIN_REQUESTS.find(r=>r.dirId===entry.dirId && r.status==='pending');
+      return `<div class="card discover-group-card">
+        <div class="discover-group-head">
+          <span class="discover-group-icon">${tpl?tpl.icon:'👥'}</span>
+          <div>
+            <p class="discover-group-name">${escapeHtml(entry.name)}</p>
+            <p class="discover-group-type">${tpl?escapeHtml(tpl.label):'Groupe de prière'}</p>
+          </div>
+        </div>
+        ${entry.desc ? `<p class="discover-group-desc">${escapeHtml(entry.desc)}</p>` : ''}
+        <button class="btn ${myReq?'btn-ghost':'btn-gold'} btn-sm" data-discover-join="${entry.dirId}" ${myReq?'disabled':''}>${myReq?'⏳ Demande envoyée':'Demander à rejoindre'}</button>
+      </div>`;
+    }).join('');
+  }
+  card.innerHTML = html;
+  card.querySelectorAll('[data-discover-filter]').forEach(btn=>{
+    btn.onclick = ()=>{ DISCOVER_FILTER_KEY = btn.dataset.discoverFilter; renderDiscoverList(); };
+  });
+  card.querySelectorAll('[data-discover-join]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const entry = (GROUPS_DIRECTORY_CACHE||[]).find(e=>e.dirId===btn.dataset.discoverJoin);
+      if(entry) sendJoinRequest(entry);
+    };
+  });
+}
+async function sendJoinRequest(entry){
+  const msg = prompt(`Un petit mot pour les membres de « ${entry.name} » ? (optionnel)`, '');
+  if(msg === null) return;
+  const reqId = 'jr-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const reqEntry = {reqId, uid:getDeviceId(), name:USER_NAME||'Anonyme', message:(msg||'').trim(), status:'pending', createdAt:Date.now()};
+  const list = await loadGroupJoinRequests(entry.dirId);
+  list.push(reqEntry);
+  await saveGroupJoinRequests(entry.dirId, list);
+  MY_JOIN_REQUESTS.push({reqId, dirId:entry.dirId, groupName:entry.name, templateKey:entry.templateKey, status:'pending', createdAt:Date.now()});
+  await savePrefs();
+  showToast('Demande envoyée ✦ — vous serez prévenu(e) si elle est acceptée');
+  renderDiscoverList();
+}
+
+/* ================= suivi de mes demandes en attente ================= */
+async function checkMyJoinRequests(){
+  const pending = MY_JOIN_REQUESTS.filter(r=>r.status==='pending');
+  if(!pending.length) return false;
+  let changed = false;
+  for(const req of pending){
+    const result = await loadGroupJoinResult(req.reqId);
+    if(!result) continue;
+    changed = true;
+    if(result.approved){
+      req.status = 'approved';
+      const code = result.code;
+      stopGroupListeners();
+      PRAYER_GROUP_CODE = code;
+      await savePrayerGroupCode(code);
+      GROUP_INTENTIONS = await loadGroupIntentions(code);
+      GROUP_TESTIMONIES = await loadGroupTestimonies(code);
+      GROUP_TEMPLATE_KEY = await loadGroupTemplate(code);
+      GROUP_PROGRAMS = await loadGroupPrograms(code);
+      GROUP_MESSAGES = await loadGroupMessages(code);
+      GROUP_MEMBERS = await loadGroupMembers(code);
+      GROUP_MOMENT = await loadGroupMoment(code);
+      const dirMeta = await loadGroupDirMeta(code);
+      GROUP_DIR_ID = dirMeta ? dirMeta.dirId : ''; GROUP_DIR_NAME = dirMeta ? dirMeta.name : ''; GROUP_DIR_DESC = dirMeta ? dirMeta.desc : '';
+      GROUP_TAB = 'accueil';
+      if(!MY_GROUP_CODES.some(g=>g.code===code)){
+        MY_GROUP_CODES = [...MY_GROUP_CODES, {code, templateKey: GROUP_TEMPLATE_KEY||''}];
+        await saveMyGroupCodes(MY_GROUP_CODES);
+      }
+      GROUP_ADDING_NEW = false;
+      GROUP_DISCOVER_MODE = false;
+      startGroupListeners(code);
+      ensureGroupPresence(code);
+      showToast(`Demande acceptée — bienvenue dans « ${result.groupName||req.groupName||'ce groupe'} » 🕯️`);
+    } else {
+      req.status = 'declined';
+      showToast(`Votre demande pour rejoindre « ${req.groupName||'ce groupe'} » a été déclinée.`);
+    }
+  }
+  if(changed){
+    MY_JOIN_REQUESTS = MY_JOIN_REQUESTS.filter(r=>r.status==='pending');
+    await savePrefs();
+  }
+  return changed;
+}
 function renderPrayerGroup(){
+  if(GROUP_DISCOVER_MODE){ renderGroupsDiscover(); return; }
   maybeAutoOpenMiniTuto('groupe');
   let html = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
     <h2 class="section-title" style="margin:0;">👥 Groupe de prière</h2>
@@ -9574,7 +9851,21 @@ function renderPrayerGroup(){
   const hasExistingGroups = MY_GROUP_CODES.length > 0;
   if(hasExistingGroups) html += groupSwitcherRowHTML();
   if(!PRAYER_GROUP_CODE || GROUP_ADDING_NEW){
-    html += `<p class="section-desc">${hasExistingGroups ? "Créez un nouveau groupe, ou rejoignez celui de vos proches avec leur code — vous garderez aussi accès à vos groupes actuels, et pourrez passer de l'un à l'autre avec les onglets ci-dessus." : "Créez un petit groupe de prière privé, ou rejoignez celui de vos proches avec leur code : intentions, témoignages, messages d'encouragement et documents partagés — tout ce qu'il faut pour prier ensemble, même à distance."}</p>
+    html += knowBoxHTML('groupe-know-box', 'Le saviez-vous ? Ce que permet un groupe de prière', `<ul class="know-box-list">
+      <li><span class="know-box-bullet">🕯️</span> Partager des <strong>intentions</strong> et voir, chaque jour, combien de personnes ont prié pour chacune.</li>
+      <li><span class="know-box-bullet">🕊️</span> Publier des <strong>témoignages</strong> — une grâce reçue, une prière exaucée — pour encourager les autres membres.</li>
+      <li><span class="know-box-bullet">💬</span> Échanger des <strong>messages</strong> courts, ou une prière récitée à partager avec tous.</li>
+      <li><span class="know-box-bullet">📁</span> Déposer des <strong>documents</strong> : plan de lecture, chant, vidéo ou lien utile au groupe.</li>
+      <li><span class="know-box-bullet">📿</span> Fixer un <strong>moment de prière commun</strong> (ex. un chapelet à 20h) et suivre qui l'a déjà prié aujourd'hui.</li>
+      <li><span class="know-box-bullet">🧭</span> Rendre votre groupe <strong>visible dans l'annuaire</strong> pour que des personnes intéressées puissent demander à le rejoindre — vous restez libre d'accepter ou non chaque demande.</li>
+      <li><span class="know-box-bullet">👥</span> Rejoindre <strong>plusieurs groupes</strong> à la fois, et passer de l'un à l'autre sans jamais avoir à en quitter un.</li>
+    </ul>`);
+    if(MY_JOIN_REQUESTS.some(r=>r.status==='pending')){
+      html += `<div class="card" id="my-join-requests-card">${MY_JOIN_REQUESTS.filter(r=>r.status==='pending').map(r=>`
+        <p class="section-desc" style="margin:2px 0;">⏳ Demande envoyée pour rejoindre « <strong>${escapeHtml(r.groupName||'un groupe')}</strong> » — en attente de réponse.</p>
+      `).join('')}</div>`;
+    }
+    html += `<p class="section-desc">${hasExistingGroups ? "Créez un nouveau groupe, rejoignez celui de vos proches avec leur code, ou découvrez des groupes publics — vous garderez aussi accès à vos groupes actuels, et pourrez passer de l'un à l'autre avec les onglets ci-dessus." : "Créez un petit groupe de prière privé, rejoignez celui de vos proches avec leur code, ou découvrez des groupes publics à rejoindre : intentions, témoignages, messages d'encouragement et documents partagés — tout ce qu'il faut pour prier ensemble, même à distance."}</p>
       <div class="card">
         <p class="day-title" style="font-size:15px;">Créer un groupe</p>
         <p class="section-desc" style="margin:2px 0 10px;">Choisissez ce qui ressemble le plus à votre groupe : un moment de prière commun vous sera déjà suggéré, à ajuster librement — le reste démarre vide, à vous de le remplir.</p>
@@ -9589,9 +9880,17 @@ function renderPrayerGroup(){
         <input type="text" id="join-group-input" placeholder="Code du groupe (ex. AB12CD)" style="text-transform:uppercase;">
         <button class="btn btn-gold btn-sm" id="join-group-btn" style="margin-top:8px;">Rejoindre</button>
       </div>
+      <div class="card" style="margin-top:12px; text-align:center;">
+        <p class="day-title" style="font-size:15px;">Vous ne connaissez pas de groupe ?</p>
+        <p class="section-desc" style="margin:2px 0 10px;">Parcourez les groupes rendus publics par leurs membres, selon leur type, et demandez à les rejoindre.</p>
+        <button class="btn btn-ghost btn-sm" id="discover-groups-btn" style="width:100%;">🧭 Découvrir des groupes publics</button>
+      </div>
       ${hasExistingGroups ? `<div style="text-align:center; margin-top:10px;"><button class="btn btn-ghost btn-sm" id="cancel-add-group-btn">← Annuler</button></div>` : ''}`;
     document.getElementById('screen').innerHTML = html;
     document.getElementById('groupe-tuto-btn').onclick = ()=> openMiniTuto('groupe');
+    wireKnowBoxes();
+    document.getElementById('discover-groups-btn').onclick = ()=>{ GROUP_DISCOVER_MODE = true; renderPrayerGroup(); };
+    checkMyJoinRequests().then(changed=>{ if(changed) renderPrayerGroup(); });
     document.querySelectorAll('[data-switch-group]').forEach(btn=>{
       btn.onclick = ()=> switchToGroup(btn.dataset.switchGroup);
     });
@@ -9618,6 +9917,7 @@ function renderPrayerGroup(){
           GROUP_MOMENT = null;
         }
         GROUP_TESTIMONIES = [];
+        GROUP_DIR_ID = ''; GROUP_DIR_NAME = ''; GROUP_DIR_DESC = '';
         MY_GROUP_CODES = [...MY_GROUP_CODES, {code: PRAYER_GROUP_CODE, templateKey: GROUP_TEMPLATE_KEY}];
         await saveMyGroupCodes(MY_GROUP_CODES);
         GROUP_ADDING_NEW = false;
@@ -9639,6 +9939,8 @@ function renderPrayerGroup(){
       GROUP_MESSAGES = await loadGroupMessages(code);
       GROUP_MEMBERS = await loadGroupMembers(code);
       GROUP_TAB = 'accueil';
+      const dirMeta = await loadGroupDirMeta(code);
+      GROUP_DIR_ID = dirMeta ? dirMeta.dirId : ''; GROUP_DIR_NAME = dirMeta ? dirMeta.name : ''; GROUP_DIR_DESC = dirMeta ? dirMeta.desc : '';
       if(!MY_GROUP_CODES.some(g=>g.code===code)){
         MY_GROUP_CODES = [...MY_GROUP_CODES, {code, templateKey: GROUP_TEMPLATE_KEY||''}];
         await saveMyGroupCodes(MY_GROUP_CODES);
@@ -9672,6 +9974,7 @@ function renderPrayerGroup(){
       <p class="group-member-count">👥 ${memberTotal} membre${memberTotal===1?'':'s'}</p>` : ''}
       <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
         <button class="btn btn-ghost btn-sm" id="copy-group-code-btn">📋 Copier le code</button>
+        <button class="btn btn-ghost btn-sm" id="toggle-group-public-btn">${GROUP_DIR_ID ? '🙈 Retirer de l\'annuaire' : '📣 Rendre visible dans l\'annuaire'}</button>
         <button class="btn btn-ghost btn-sm" id="leave-group-btn">Quitter le groupe</button>
       </div>
       <div class="${memberTotal<2?'group-invite-highlight':''}" style="display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap; border-radius:999px; padding:${memberTotal<2?'6px':'0'};">
@@ -9692,6 +9995,17 @@ function renderPrayerGroup(){
 
   if(GROUP_TAB === 'accueil'){
     html += `<img class="group-tab-banner" src="./images/group-accueil.svg" alt="">`;
+    html += knowBoxHTML('groupe-know-box', 'Le saviez-vous ? Ce que permet ce groupe', `<ul class="know-box-list">
+      <li><span class="know-box-bullet">🕯️</span> Partager des <strong>intentions</strong> et voir, chaque jour, combien de membres ont prié pour chacune.</li>
+      <li><span class="know-box-bullet">🕊️</span> Publier des <strong>témoignages</strong> pour encourager les autres.</li>
+      <li><span class="know-box-bullet">💬</span> Échanger des <strong>messages</strong> courts, ou une prière récitée à partager avec tous.</li>
+      <li><span class="know-box-bullet">📁</span> Déposer des <strong>documents</strong> : plan de lecture, chant, vidéo ou lien utile.</li>
+      <li><span class="know-box-bullet">📿</span> Suivre le <strong>moment de prière commun</strong> ci-dessous, et qui l'a déjà prié aujourd'hui.</li>
+      <li><span class="know-box-bullet">${GROUP_DIR_ID?'📣':'🧭'}</span> ${GROUP_DIR_ID ? "Ce groupe est <strong>visible dans l'annuaire</strong> : les demandes pour le rejoindre apparaissent juste en dessous." : "Rendez ce groupe <strong>visible dans l'annuaire</strong> (bouton en haut) pour que d'autres puissent demander à le rejoindre."}</li>
+    </ul>`);
+    if(GROUP_DIR_ID){
+      html += `<div class="card" id="group-join-requests-card"><p class="studio-note">Chargement des demandes…</p></div>`;
+    }
     html += `<div class="card" id="group-moment-card" style="text-align:center;"><p class="studio-note">Chargement…</p></div>`;
     if(GROUP_MOMENT && memberTotal){
       html += `<div class="group-progress-wrap">
@@ -9877,7 +10191,11 @@ function renderPrayerGroup(){
   document.getElementById('screen').innerHTML = html;
   document.getElementById('groupe-tuto-btn').onclick = ()=> openMiniTuto('groupe');
   wireShareInviteButtons();
-  if(GROUP_TAB === 'accueil') renderGroupMomentCard();
+  wireKnowBoxes();
+  if(GROUP_TAB === 'accueil'){
+    renderGroupMomentCard();
+    if(GROUP_DIR_ID) renderGroupJoinRequestsCard();
+  }
 
   document.querySelectorAll('[data-switch-group]').forEach(btn=>{
     btn.onclick = ()=> switchToGroup(btn.dataset.switchGroup);
@@ -9891,6 +10209,7 @@ function renderPrayerGroup(){
   document.getElementById('copy-group-code-btn').onclick = ()=>{
     navigator.clipboard.writeText(PRAYER_GROUP_CODE).then(()=> showToast('Code copié 📋'));
   };
+  document.getElementById('toggle-group-public-btn').onclick = ()=> toggleGroupPublic();
   document.getElementById('leave-group-btn').onclick = async ()=>{
     stopGroupListeners();
     const leavingCode = PRAYER_GROUP_CODE;
@@ -9910,6 +10229,7 @@ function renderPrayerGroup(){
     GROUP_MESSAGES = [];
     GROUP_MEMBERS = [];
     GROUP_PRESENCE_REGISTERED_CODE = '';
+    GROUP_DIR_ID = ''; GROUP_DIR_NAME = ''; GROUP_DIR_DESC = '';
     GROUP_TAB = 'accueil';
     await savePrayerGroupCode('');
     renderPrayerGroup();
@@ -15054,6 +15374,13 @@ function closeMemorialIgnite(){
 /* ================= binôme de prière ================= */
 function renderPrayerBuddy(){
   let html = `<h2 class="section-title">🤝 Binôme de prière</h2>`;
+  html += knowBoxHTML('binome-know-box', 'Le saviez-vous ? Ce que permet un binôme de prière', `<ul class="know-box-list">
+    <li><span class="know-box-bullet">🤝</span> Vous engager à deux à <strong>prier l'un pour l'autre</strong> pendant une semaine, avec un code partagé entre vous seulement.</li>
+    <li><span class="know-box-bullet">🕯️</span> Confirmer chaque jour d'un simple bouton que vous avez <strong>prié pour votre binôme</strong>, et voir s'il a prié pour vous.</li>
+    <li><span class="know-box-bullet">📅</span> Suivre le <strong>nombre de jours restants</strong> sur votre semaine d'engagement.</li>
+    <li><span class="know-box-bullet">🔄</span> <strong>Renouveler</strong> l'engagement pour une nouvelle semaine une fois celle-ci terminée, sans avoir à recréer un binôme.</li>
+    <li><span class="know-box-bullet">🔒</span> Un accompagnement plus <strong>intime et privé</strong> qu'un groupe entier — pensé pour deux personnes seulement.</li>
+  </ul>`);
   if(!PRAYER_BUDDY_CODE){
     html += `<p class="section-desc">Formez un binôme avec un proche : pendant une semaine, chacun s'engage à prier pour l'autre, avec un petit rappel mutuel — un accompagnement plus intime qu'un groupe entier.</p>
       <div class="card">
@@ -15067,6 +15394,7 @@ function renderPrayerBuddy(){
         <button class="btn btn-ghost btn-sm" id="join-buddy-btn" style="margin-top:8px;">Rejoindre</button>
       </div>`;
     document.getElementById('screen').innerHTML = html;
+    wireKnowBoxes();
     document.getElementById('create-buddy-btn').onclick = async ()=>{
       const code = generateGroupCode();
       PRAYER_BUDDY_CODE = code;
@@ -15154,6 +15482,7 @@ function renderPrayerBuddy(){
 
   document.getElementById('screen').innerHTML = html;
   wireShareInviteButtons();
+  wireKnowBoxes();
   const prayBtn = document.getElementById('buddy-pray-btn');
   if(prayBtn) prayBtn.onclick = async ()=>{
     BUDDY_DATA.prayed = BUDDY_DATA.prayed || {};
@@ -16860,7 +17189,8 @@ const MINI_TUTOS = {
     steps: [
       {title:'Créez ou rejoignez un groupe', text:"En créant un groupe, choisissez un gabarit qui vous ressemble — « Chorale paroissiale », « Mouvement de jeunes », « Prière en famille »… — et tout démarre déjà prêt. Ou rejoignez un groupe existant avec son code à 6 caractères (par exemple AB12CD)."},
       {title:'Partagez le code', text:"Envoyez le code, ou le lien d'invitation juste en dessous, à vos proches — par SMS, WhatsApp ou e-mail. C'est un groupe privé : seules les personnes qui ont le code peuvent le rejoindre."},
-      {title:'Priez ensemble', text:"Fixez un moment de prière commun (ex. « Chapelet du soir à 20h ») et suivez chaque jour combien de membres ont déjà prié. Quatre onglets organisent le reste : 🕯️ Intentions, 🕊️ Témoignages, 💬 Messages (pour un mot d'encouragement ou une prière partagée) et 📁 Documents (plans de lecture, chants, vidéos, liens). Réagissez avec 🙏 ❤️ 🕯️ pour vous encourager mutuellement."}
+      {title:'Priez ensemble', text:"Fixez un moment de prière commun (ex. « Chapelet du soir à 20h ») et suivez chaque jour combien de membres ont déjà prié. Quatre onglets organisent le reste : 🕯️ Intentions, 🕊️ Témoignages, 💬 Messages (pour un mot d'encouragement ou une prière partagée) et 📁 Documents (plans de lecture, chants, vidéos, liens). Réagissez avec 🙏 ❤️ 🕯️ pour vous encourager mutuellement."},
+      {title:'🧭 Un annuaire pour être trouvé', text:"Pas de proche à inviter ? Touchez « Découvrir des groupes publics » pour parcourir les groupes rendus visibles par leurs membres, classés par type (chorale, jeunes, quartier…), et demandez à en rejoindre un. Et pour que les autres vous trouvent : dans votre groupe, le bouton « Rendre visible dans l'annuaire » le publie avec un nom et une courte description — vous restez libre d'accepter ou de refuser chaque demande reçue."}
     ]
   },
   reconfort: {
@@ -18079,7 +18409,8 @@ const PAGE_HELP = {
   'prier:mes-prieres': "Vos propres prières personnelles, écrites par vous. Touchez le bouton « + » pour en ajouter une nouvelle.",
   'prier:intentions': "Déposez une intention de prière, pour vous ou pour quelqu'un d'autre, et consultez celles de la communauté Lumen. Vous pouvez marquer une intention comme exaucée une fois la grâce reçue.",
   'prier:carnet-familial': "Un carnet d'intentions partagé en famille : chacun peut y ajouter une intention que les autres membres pourront prier.",
-  'prier:groupe': "Créez ou rejoignez un groupe de prière avec un code partagé, et fixez une heure commune pour prier ensemble, chacun à son rythme et à distance.",
+  'prier:groupe': "Créez ou rejoignez un groupe de prière avec un code partagé, et fixez une heure commune pour prier ensemble, chacun à son rythme et à distance. Pas de proche à inviter ? Parcourez l'annuaire des groupes rendus publics par leurs membres et demandez à en rejoindre un.",
+  'prier:binome': "Formez un binôme de prière avec un proche : pendant une semaine, chacun s'engage à prier pour l'autre, avec un rappel mutuel — un accompagnement à deux, plus intime qu'un groupe entier.",
   'prier:selon-etat': "Dites comment vous vous sentez en ce moment (anxieux, triste, reconnaissant...) pour recevoir une prière adaptée à cet état précis.",
   'prier:angelus': "La prière de l'Angélus, traditionnellement récitée le matin, à midi et le soir, en mémoire de l'Annonciation.",
   'prier:examen': "L'examen du soir : une relecture guidée de votre journée en présence de Dieu, pour repérer ce qui a été bon et ce qui mérite d'être confié à lui, avant de dormir en paix.",
@@ -18294,6 +18625,8 @@ async function startApp(){
   MY_GROUP_CODES = await loadMyGroupCodes();
   if(PRAYER_GROUP_CODE){
     GROUP_INTENTIONS = await loadGroupIntentions(PRAYER_GROUP_CODE); GROUP_TESTIMONIES = await loadGroupTestimonies(PRAYER_GROUP_CODE); GROUP_MOMENT = await loadGroupMoment(PRAYER_GROUP_CODE); GROUP_TEMPLATE_KEY = await loadGroupTemplate(PRAYER_GROUP_CODE); GROUP_PROGRAMS = await loadGroupPrograms(PRAYER_GROUP_CODE); GROUP_MESSAGES = await loadGroupMessages(PRAYER_GROUP_CODE); GROUP_MEMBERS = await loadGroupMembers(PRAYER_GROUP_CODE); startGroupListeners(PRAYER_GROUP_CODE); ensureGroupPresence(PRAYER_GROUP_CODE);
+    const dirMeta = await loadGroupDirMeta(PRAYER_GROUP_CODE);
+    GROUP_DIR_ID = dirMeta ? dirMeta.dirId : ''; GROUP_DIR_NAME = dirMeta ? dirMeta.name : ''; GROUP_DIR_DESC = dirMeta ? dirMeta.desc : '';
     // Migration en douceur : si ce groupe existait déjà (avant l'ajout de la
     // liste multi-groupes) mais n'y figure pas encore, on l'y ajoute.
     if(!MY_GROUP_CODES.some(g=>g.code===PRAYER_GROUP_CODE)){
@@ -18337,6 +18670,7 @@ async function startApp(){
   TAB_ORDER = prefs.tabOrder || [];
   ONBOARDING_SEEN = !!prefs.onboardingSeen;
   TUTO_SEEN = prefs.tutoSeen || {};
+  MY_JOIN_REQUESTS = prefs.myJoinRequests || [];
   WELCOME_DEMO_LAST_SEEN_VERSION = prefs.welcomeDemoVersion || 0;
   SEEN_MILESTONES = prefs.seenMilestones || [];
   LAST_SUMMARY_SEEN = prefs.lastSummarySeen || '';
