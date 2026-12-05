@@ -1838,6 +1838,9 @@
   .marie-home-banner-title{ font-family:'Fraunces',serif; font-weight:700; font-size:15.5px; color:#F8E9C8; }
   .marie-home-banner-quote{ font-family:'Inter',sans-serif; font-size:12px; font-style:italic; color:rgba(255,255,255,0.85); line-height:1.4; }
   .marie-home-banner-cta{ font-family:'Inter',sans-serif; font-size:12px; font-weight:700; color:#F0C06A; margin-top:2px; }
+  .joseph-home-banner{ background:linear-gradient(135deg, #5C4328, #3A2A18); margin-top:0; }
+  .joseph-home-banner .marie-home-banner-title{ color:#F2E2C4; }
+  .joseph-home-banner .marie-home-banner-cta{ color:#B7D1A8; }
 
   /* Bandeau de clôture avec verset */
   .home-verse-banner{ text-align:center; background:linear-gradient(160deg, var(--wine-dark,#3F1530), var(--wine,#6B2545)); color:#fff; padding:22px 18px; }

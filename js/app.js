@@ -2825,7 +2825,8 @@ const PRIERES = [
       {name:"Litanies de Lorette (texte complet)", dates:"", tag:null, ref:"L'une des cinq litanies reconnues comme prière liturgique officielle de l'Église, pratiquée depuis le XVIe siècle au sanctuaire de Lorette (Italie)", avatar:"👑", summary:"Seigneur, ayez pitié de nous. Jésus-Christ, ayez pitié de nous. Seigneur, ayez pitié de nous. Jésus-Christ, écoutez-nous. Jésus-Christ, exaucez-nous. Père céleste qui êtes Dieu, ayez pitié de nous. Fils, qui êtes Dieu, Rédempteur du monde, ayez pitié de nous. Esprit Saint qui êtes Dieu, ayez pitié de nous. Trinité Sainte qui êtes un seul Dieu, ayez pitié de nous. Sainte Marie, priez pour nous. Sainte Mère de Dieu, priez pour nous. Sainte Vierge des vierges, priez pour nous. Mère du Christ, priez pour nous. Mère de l'Église, priez pour nous. Mère de la divine grâce, priez pour nous. Mère très pure, priez pour nous. Mère très chaste, priez pour nous. Mère sans tache, priez pour nous. Mère sans corruption, priez pour nous. Mère aimable, priez pour nous. Mère admirable, priez pour nous. Mère du bon conseil, priez pour nous. Mère du Créateur, priez pour nous. Mère du Sauveur, priez pour nous. Vierge très prudente, priez pour nous. Vierge digne de vénération, priez pour nous. Vierge digne de louange, priez pour nous. Vierge puissante, priez pour nous. Vierge clémente, priez pour nous. Vierge fidèle, priez pour nous. Miroir de justice, priez pour nous. Siège de la Sagesse, priez pour nous. Cause de notre joie, priez pour nous. Vase spirituel, priez pour nous. Vase d'honneur, priez pour nous. Vase insigne de dévotion, priez pour nous. Rose mystique, priez pour nous. Tour de David, priez pour nous. Tour d'ivoire, priez pour nous. Maison d'or, priez pour nous. Arche d'alliance, priez pour nous. Porte du ciel, priez pour nous. Étoile du matin, priez pour nous. Salut des infirmes, priez pour nous. Refuge des pécheurs, priez pour nous. Consolatrice des affligés, priez pour nous. Secours des chrétiens, priez pour nous. Reine des Anges, priez pour nous. Reine des Patriarches, priez pour nous. Reine des Prophètes, priez pour nous. Reine des Apôtres, priez pour nous. Reine des Martyrs, priez pour nous. Reine des Confesseurs, priez pour nous. Reine des Vierges, priez pour nous. Reine de tous les Saints, priez pour nous. Reine conçue sans péché originel, priez pour nous. Reine élevée au ciel, priez pour nous. Reine du très saint Rosaire, priez pour nous. Reine de la famille, priez pour nous. Reine de la paix, priez pour nous. Agneau de Dieu, qui effacez les péchés du monde, pardonnez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, exaucez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, ayez pitié de nous. V. Priez pour nous, sainte Mère de Dieu. R. Afin que nous devenions dignes des promesses de Jésus-Christ. Prions : Seigneur notre Dieu, accordez à vos serviteurs de jouir constamment de la santé de l'âme et du corps, et par l'intercession glorieuse de la bienheureuse Marie toujours Vierge, délivrez-nous des tristesses de cette vie présente et faites-nous parvenir aux joies éternelles. Par le Christ notre Seigneur. Amen.\n\n(En 2020, le pape François a demandé l'ajout de trois invocations supplémentaires, à la suite de « Mère du Sauveur » : « Mère de miséricorde », « Mère de l'espérance » et « Secours des migrants ».)"},
       {name:"Consécration à Jésus par Marie (formule brève de saint Louis-Marie Grignion de Montfort)", dates:"", tag:null, ref:"D'après le Traité de la Vraie Dévotion à la Sainte Vierge de saint Louis-Marie Grignion de Montfort (XVIIIe siècle)", avatar:"🤍", summary:"Je vous choisis aujourd'hui, ô Marie, en présence de toute la cour céleste, pour ma Mère et ma Reine. Je vous livre et consacre, en qualité d'esclave, mon corps et mon âme, mes biens intérieurs et extérieurs, et la valeur même de mes bonnes actions passées, présentes et futures, vous laissant le droit entier de disposer de moi et de tout ce qui m'appartient, sans exception, selon votre bon plaisir, pour la plus grande gloire de Dieu, dans le temps et dans l'éternité.\n\nJe suis tout à vous, et tout ce que j'ai vous appartient, ô mon aimable Jésus, par Marie, votre sainte Mère. Amen."},
       {name:"Prière à saint Joseph — « À vous, bienheureux Joseph » (pape Léon XIII)", dates:"", tag:null, ref:"Composée par le pape Léon XIII, encyclique Quamquam pluries (15 août 1889) — traditionnellement récitée après le chapelet, surtout au mois d'octobre", avatar:"🪵", summary:"Salut, gardien du Rédempteur, époux de la Vierge Marie. À toi Dieu a confié son Fils ; en toi Marie a remis sa confiance ; avec toi le Christ est devenu homme. Ô bienheureux Joseph, montre-toi aussi un père pour nous, et conduis-nous sur le chemin de la vie. Obtiens-nous grâce, miséricorde et courage, et défends-nous de tout mal. Amen."},
-      {name:"Mémorare à saint Joseph", dates:"", tag:null, ref:"Sur le modèle du Mémorare à la Vierge Marie, attribué à saint Bernard de Clairvaux", avatar:"🕯️", summary:"Souvenez-vous, ô très chaste époux de la Vierge Marie, ô mon aimable protecteur, saint Joseph, que l'on n'a jamais entendu dire que quelqu'un ait sollicité votre protection et imploré votre secours sans avoir été consolé. Plein de cette confiance, je viens à vous, et malgré le poids de mes fautes, je me prosterne humblement devant vous. Gardien du Rédempteur, ne rejetez pas ma prière, mais daignez l'accueillir avec bonté et l'exaucer. Amen."}
+      {name:"Mémorare à saint Joseph", dates:"", tag:null, ref:"Sur le modèle du Mémorare à la Vierge Marie, attribué à saint Bernard de Clairvaux", avatar:"🕯️", summary:"Souvenez-vous, ô très chaste époux de la Vierge Marie, ô mon aimable protecteur, saint Joseph, que l'on n'a jamais entendu dire que quelqu'un ait sollicité votre protection et imploré votre secours sans avoir été consolé. Plein de cette confiance, je viens à vous, et malgré le poids de mes fautes, je me prosterne humblement devant vous. Gardien du Rédempteur, ne rejetez pas ma prière, mais daignez l'accueillir avec bonté et l'exaucer. Amen."},
+      {name:"Litanies de saint Joseph (texte complet)", dates:"", tag:null, ref:"Litanie approuvée par le pape saint Pie X en 1909 pour un usage public dans l'Église", avatar:"🔨", summary:"Seigneur, ayez pitié de nous. Christ, ayez pitié de nous. Seigneur, ayez pitié de nous. Jésus, écoutez-nous. Jésus, exaucez-nous. Père céleste qui êtes Dieu, ayez pitié de nous. Fils, Rédempteur du monde, qui êtes Dieu, ayez pitié de nous. Esprit-Saint qui êtes Dieu, ayez pitié de nous. Trinité Sainte, qui êtes un seul Dieu, ayez pitié de nous. Sainte Marie, priez pour nous. Saint Joseph, priez pour nous. Illustre rejeton de David, priez pour nous. Lumière des patriarches, priez pour nous. Époux de la Mère de Dieu, priez pour nous. Chaste gardien de la Vierge, priez pour nous. Nourricier du Fils de Dieu, priez pour nous. Protecteur vigilant du Christ, priez pour nous. Chef de la Sainte Famille, priez pour nous. Joseph très juste, priez pour nous. Joseph très chaste, priez pour nous. Joseph très prudent, priez pour nous. Joseph très fort, priez pour nous. Joseph très obéissant, priez pour nous. Joseph très fidèle, priez pour nous. Miroir de patience, priez pour nous. Ami de la pauvreté, priez pour nous. Modèle des travailleurs, priez pour nous. Ornement de la vie domestique, priez pour nous. Gardien des vierges, priez pour nous. Soutien des familles, priez pour nous. Consolation des malheureux, priez pour nous. Espérance des malades, priez pour nous. Patron des mourants, priez pour nous. Terreur des démons, priez pour nous. Protecteur de la sainte Église, priez pour nous. Agneau de Dieu, qui effacez les péchés du monde, pardonnez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, exaucez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, ayez pitié de nous. Il l'a établi chef de sa maison. Et prince de tout ce qu'il possède. Prions : Dieu, qui dans votre ineffable providence avez daigné choisir le bienheureux Joseph pour être l'époux de votre très sainte Mère, faites, nous vous en prions, que celui que nous vénérons sur la terre comme protecteur, nous l'ayons pour intercesseur dans le ciel. Vous qui vivez et régnez dans les siècles des siècles. Amen."}
     ]
   },
   {
@@ -2990,6 +2991,41 @@ const MARIE_HUB_CATEGORIES = [
 ];
 function renderMarieHub(){
   renderCategoryHubGeneric('🌹 Marie', "Mère de Dieu, Mère de l'Église, modèle de foi et de confiance — un espace entièrement dédié à la Vierge Marie.", MARIE_HUB_CATEGORIES, (goto)=>{ SUBTAB.marie = goto; render(); }, '🌹', HUB_HERO_IMAGES.marie, HUB_HERO_POS.marie);
+}
+
+/* ================= espace « Saint Joseph » =================
+   Même principe que l'espace Marie : rassembler en un seul lieu le
+   contenu déjà présent sur saint Joseph (prières, neuvaines, fêtes),
+   plutôt que de le dupliquer. */
+function josephCuratedPrayers(){
+  const wanted = [
+    "Prière à saint Joseph — « À vous, bienheureux Joseph » (pape Léon XIII)",
+    "Mémorare à saint Joseph",
+    "Litanies de saint Joseph (texte complet)",
+    "Neuvaine à saint Joseph"
+  ];
+  const out = [];
+  wanted.forEach(name=>{
+    for(const g of PRIERES){
+      const e = g.entries.find(x=>x.name===name);
+      if(e){ out.push(e); break; }
+    }
+  });
+  return out;
+}
+const JOSEPH_FETES = [
+  {name:"Saint Joseph, époux de Marie", dates:"19 mars", tag:"Solennité", avatar:"🪵", ref:"Patron de l'Église universelle", summary:"Charpentier silencieux, il a protégé sans jamais chercher à paraître. L'Évangile ne rapporte aucune de ses paroles — seulement ses gestes fidèles. Proclamé patron de l'Église universelle en 1870 par le pape Pie IX."},
+  {name:"Saint Joseph travailleur", dates:"1er mai", tag:"Fête", avatar:"🔨", ref:"Instituée par le pape Pie XII en 1955", summary:"Cette fête associe le charpentier de Nazareth à la dignité de tout travail manuel, souvent invisible et pourtant essentiel."},
+  {name:"Le mois de mars, mois de saint Joseph", dates:"Tout le mois de mars", tag:"Tradition", avatar:"🌿", ref:"Dévotion populaire", summary:"Mars est traditionnellement consacré à saint Joseph, gardien silencieux de la Sainte Famille et patron des travailleurs, des familles et de la bonne mort."}
+];
+const JOSEPH_HUB_CATEGORIES = [
+  {label:'Prières à saint Joseph', desc:"« À vous, bienheureux Joseph », Mémorare, litanies...", icon:'🪵', goto:'prieres-joseph', color:'#5C6E58'},
+  {label:'Neuvaines à saint Joseph', desc:'Pour les soucis du quotidien et pour la famille', icon:'🕯️', cross:{primary:'prier', sub:'neuvaines'}, color:'#8A4A1F'},
+  {label:'Fêtes & mois de saint Joseph', desc:'19 mars, 1er mai, et le mois de mars', icon:'📅', goto:'fetes-joseph', color:'#7C1F2E'},
+  {label:'La Sainte Famille', desc:'Jésus, Marie et Joseph, de Nazareth à Bethléem', icon:'✝️', cross:{primary:'jesus', resetJesusHub:true}, color:'#4A3D6B'}
+];
+function renderJosephHub(){
+  renderCategoryHubGeneric('🪵 Saint Joseph', "Gardien du Rédempteur, époux de la Vierge Marie, patron des familles et des travailleurs — un espace entièrement dédié à saint Joseph.", JOSEPH_HUB_CATEGORIES, (goto)=>{ SUBTAB.joseph = goto; render(); }, '🪵', HUB_HERO_IMAGES.joseph, HUB_HERO_POS.joseph);
 }
 
 const SAINTS_LIBRARY = [
@@ -5262,7 +5298,7 @@ const PRIMARY_TABS = [
 /* quelles anciennes rubriques comptent comme "actives" pour chaque onglet visible */
 const TAB_GROUP_MEMBERS = {
   prier: ['prier','devotions'],
-  explorer: ['explorer','jesus','eglise','sagesse','marie']
+  explorer: ['explorer','jesus','eglise','sagesse','marie','joseph']
 };
 function primaryToTabKey(primary){
   for(const [tabKey, members] of Object.entries(TAB_GROUP_MEMBERS)){
@@ -5818,6 +5854,14 @@ function homePage1HTML(){
         <span class="marie-home-banner-title">Marie, Mère de Dieu</span>
         <span class="marie-home-banner-quote">« Je vous salue Marie, pleine de grâce, le Seigneur est avec vous. »</span>
         <span class="marie-home-banner-cta">Découvrir l'espace Marie →</span>
+      </span>
+    </div>
+    <div class="card marie-home-banner joseph-home-banner" data-goto-primary="joseph" data-goto-sub="accueil-joseph">
+      <span class="marie-home-banner-icon">🪵</span>
+      <span class="marie-home-banner-body">
+        <span class="marie-home-banner-title">Saint Joseph, gardien silencieux</span>
+        <span class="marie-home-banner-quote">« Ô bienheureux Joseph, montre-toi aussi un père pour nous. »</span>
+        <span class="marie-home-banner-cta">Découvrir l'espace Saint Joseph →</span>
       </span>
     </div>
 
@@ -6534,6 +6578,7 @@ const HUB_HERO_IMAGES = {
   sagesse: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Thomas%20Aquinas%20by%20Sandro%20Botticelli.jpg?width=900',
   ecritures: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/KellsFol032vChristEnthroned.jpg?width=900',
   marie: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Sassoferrato%20-%20Jungfrun%20i%20b%C3%B6n.jpg?width=900',
+  joseph: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Saint%20Joseph%20with%20the%20Infant%20Jesus%20by%20Guido%20Reni%2C%20c%201635.jpg?width=900',
   espace: null
 };
 /* position verticale du recadrage, pour que l'élément clé de l'image (visage, cœur, scène)
@@ -6545,7 +6590,8 @@ const HUB_HERO_POS = {
   jesus: '58%',
   sagesse: '20%',
   ecritures: '35%',
-  marie: '20%'
+  marie: '20%',
+  joseph: '25%'
 };
 const PRIER_HUB_CATEGORIES = [
   {label:'Textes du jour', desc:'Le verset, le psaume et la lecture de la Bible proposés aujourd’hui', icon:'📖', goto:'textes-du-jour', color:'#B8863B', group:'jour'},
@@ -6875,6 +6921,7 @@ const EXPLORER_HUB_CATEGORIES = [
   {label:'La vie de Jésus', desc:"De l'Annonciation à l'Assomption, avec Marie et Joseph, et les grandes méditations", icon:'✝️', cross:{primary:'jesus', resetJesusHub:true}, color:'#7C1F2E'},
   {label:'Église', desc:'Saints, vie liturgique, calendrier, pèlerinages', icon:'⛪', cross:{primary:'eglise', sub:'accueil-eglise'}, color:'#4A3D6B'},
   {label:'Marie', desc:'Prières, fêtes et apparitions mariales, en un seul lieu', icon:'🌹', cross:{primary:'marie', sub:'accueil-marie'}, color:'#B8863B'},
+  {label:'Saint Joseph', desc:'Prières, neuvaines et fêtes de saint Joseph, en un seul lieu', icon:'🪵', cross:{primary:'joseph', sub:'accueil-joseph'}, color:'#8A4A1F'},
   {label:'Sagesse & enseignements', desc:'Vie spirituelle, sacrements, enseignements, lexique', icon:'🌿', cross:{primary:'sagesse', sub:'accueil-sagesse'}, color:'#5C6E58'}
 ];
 function renderExplorerHub(){
@@ -7885,7 +7932,7 @@ const REPEATABLE_PRAYER_COMPKEYS = ['prier:prieres', 'prier:famille', 'combat:pr
    fondateurs, repères), ce suivi n'a pas lieu d'être — on garde
    seulement l'écoute à voix haute. */
 const NO_PRAYED_TRACKING_COMPKEYS = ['ecritures:recits', 'ecritures:reperes'];
-const NO_PRAYED_TRACKING_PRIMARIES = ['explorer', 'jesus', 'eglise', 'sagesse', 'marie'];
+const NO_PRAYED_TRACKING_PRIMARIES = ['explorer', 'jesus', 'eglise', 'sagesse', 'marie', 'joseph'];
 function entryDetailHTML(entry, idx, total, halo, favMeta){
   const locName = loc(entry,'name'), locDates = loc(entry,'dates'), locRef = loc(entry,'ref'), locSummary = loc(entry,'summary');
   const fav = favMeta ? {type:'entry', primary:favMeta.primary, sub:favMeta.sub, compKey:favMeta.compKey, groupId:favMeta.groupId, idx, name:locName, avatar:entry.avatar, summary:(locSummary||'').slice(0,90)} : null;
@@ -17267,6 +17314,7 @@ function buildSearchIndex(){
   addGroups(ENSEIGNEMENTS_ALL, 'sagesse','enseignements','sagesse:enseignements',null,true);
   addGroups(PRIERES, 'prier','prieres','prier:prieres','prieres',true);
   addGroups([{id:'marie-fetes', entries:MARIE_FETES}], 'marie','fetes-marie','marie:fetes-marie',null,true);
+  addGroups([{id:'joseph-fetes', entries:JOSEPH_FETES}], 'joseph','fetes-joseph','joseph:fetes-joseph',null,true);
   SAINTS.forEach(s=> idx.push({name:s.name, summary:s.bio, avatar:'🕊️', primary:'eglise', sub:'calendrier', isCalSaint:true, cat:'saints', hasAudio:false}));
   (NOVENAS||[]).forEach(n=>{
     idx.push({name:n.title, summary:n.sub||'', avatar:'🕯️', isNovena:true, novenaId:n.id, cat:'neuvaines', hasAudio:true});
@@ -17957,6 +18005,12 @@ function renderScreen(){
     if(sub === 'prieres-marie') return renderGenericSection([{id:'marie-prieres', title:'Prières mariales', desc:"Les prières traditionnellement adressées à la Vierge Marie, avec leur texte complet.", entries: marieCuratedPrayers()}], 'marie:prieres-marie', 'Prières mariales');
     if(sub === 'fetes-marie') return renderGenericSection([{id:'marie-fetes', title:'Fêtes & mois de Marie', desc:"Les grandes fêtes mariales de l'année liturgique, et le mois de mai qui lui est traditionnellement consacré.", entries: MARIE_FETES}], 'marie:fetes-marie', 'Fêtes & mois de Marie');
   }
+  if(PRIMARY === 'joseph'){
+    const sub = SUBTAB.joseph || 'accueil-joseph';
+    if(sub === 'accueil-joseph') return renderJosephHub();
+    if(sub === 'prieres-joseph') return renderGenericSection([{id:'joseph-prieres', title:'Prières à saint Joseph', desc:"Les prières traditionnellement adressées à saint Joseph, avec leur texte complet.", entries: josephCuratedPrayers()}], 'joseph:prieres-joseph', 'Prières à saint Joseph');
+    if(sub === 'fetes-joseph') return renderGenericSection([{id:'joseph-fetes', title:'Fêtes & mois de saint Joseph', desc:"Les fêtes de saint Joseph dans l'année liturgique, et le mois de mars qui lui est traditionnellement consacré.", entries: JOSEPH_FETES}], 'joseph:fetes-joseph', 'Fêtes & mois de saint Joseph');
+  }
   if(PRIMARY === 'sagesse'){
     const sub = SUBTAB.sagesse || 'accueil-sagesse';
     if(sub === 'accueil-sagesse') return renderSagesseHub();
@@ -18004,7 +18058,7 @@ function renderScreen(){
    entrée précise...) restent couvertes par leur propre description. */
 const PRIMARY_DEFAULT_SUB = {
   prier:'accueil-prier', devotions:'accueil-devotions', ecritures:'accueil-ecritures',
-  eglise:'accueil-eglise', sagesse:'accueil-sagesse', espace:'accueil-espace', marie:'accueil-marie'
+  eglise:'accueil-eglise', sagesse:'accueil-sagesse', espace:'accueil-espace', marie:'accueil-marie', joseph:'accueil-joseph'
 };
 const PAGE_HELP = {
   'accueil': "Votre page d'accueil : le verset du jour, votre série de prière 🔥, un résumé de votre journée spirituelle et les actualités de l'Église. Touchez un raccourci pour aller directement à une prière, ou faites glisser pour voir la deuxième page.",
@@ -18084,6 +18138,10 @@ const PAGE_HELP = {
   'marie:accueil-marie': "Un espace entièrement dédié à la Vierge Marie : ses prières, ses fêtes, le chapelet, les apparitions et les neuvaines qui lui sont adressées. Touchez une carte pour l'explorer.",
   'marie:prieres-marie': "Les prières mariales classiques — Ave Maria, Angélus, Salve Regina, Memorare, litanies de Lorette... — avec leur texte complet.",
   'marie:fetes-marie': "Les grandes fêtes mariales de l'année liturgique, et le mois de mai qui lui est traditionnellement consacré.",
+
+  'joseph:accueil-joseph': "Un espace entièrement dédié à saint Joseph : ses prières, ses fêtes, ses neuvaines et la Sainte Famille. Touchez une carte pour l'explorer.",
+  'joseph:prieres-joseph': "Les prières traditionnellement adressées à saint Joseph — « À vous, bienheureux Joseph », Mémorare, litanies... — avec leur texte complet.",
+  'joseph:fetes-joseph': "Les fêtes de saint Joseph dans l'année liturgique, et le mois de mars qui lui est traditionnellement consacré.",
 
   'espace:accueil-espace': "Votre espace personnel : journal, favoris, série de prière, objectifs spirituels et réglages de l'application.",
   'espace:compte': "Vos informations de compte et de connexion.",
