@@ -1029,8 +1029,19 @@ const AUTH_ERROR_MESSAGES = {
   'auth/email-already-in-use': "Un compte existe déjà avec cet email.",
   'auth/weak-password': "Le mot de passe doit faire au moins 6 caractères.",
   'auth/unauthorized-domain': "Ce domaine n'est pas autorisé côté Firebase (à ajouter dans Authentication → Paramètres → Domaines autorisés).",
-  'auth/network-request-failed': "Problème réseau — vérifiez votre connexion."
+  'auth/network-request-failed': "Problème réseau — vérifiez votre connexion.",
+  'auth/expired-action-code': "Ce lien a expiré.",
+  'auth/invalid-action-code': "Ce lien n'est plus valide — il a peut-être déjà été utilisé."
 };
+/* Réglage commun aux emails envoyés par Firebase (réinitialisation de mot de
+   passe, confirmation d'adresse) : au lieu d'ouvrir la page générique
+   Firebase (domaine xxx.firebaseapp.com, habillage et langue par défaut), le
+   lien ramène directement sur Lumen avec mode= et oobCode= en paramètres —
+   c'est handleAuthActionLink() ci-dessous qui les détecte au chargement et
+   affiche l'écran dédié, dans l'habillage de l'appli. */
+function authActionCodeSettings(){
+  return { url: window.location.origin + window.location.pathname, handleCodeInApp: true };
+}
 function friendlyAuthError(err){
   const raw = err.message || String(err);
   if(/database|indexeddb/i.test(raw)){
@@ -1046,6 +1057,120 @@ function friendlyAuthError(err){
     return "La connexion a été interrompue par la protection anti-pistage de votre navigateur. Revenez à Lumen et réessayez — la connexion sans pop-up ni redirection sera utilisée automatiquement.";
   }
   return AUTH_ERROR_MESSAGES[err.code] || raw || "Une erreur est survenue.";
+}
+
+/* ================= liens d'action reçus par email (réinitialisation /
+   confirmation d'adresse) =================
+   Détecte mode=resetPassword ou mode=verifyEmail + oobCode=... dans l'URL
+   (posés là par authActionCodeSettings() ci-dessus) et affiche l'écran
+   Lumen dédié à la place du formulaire de connexion habituel. Retourne true
+   si un tel lien a été traité (auquel cas startAuthFlow() ne doit PAS
+   continuer son déroulé normal), false sinon. */
+async function handleAuthActionLink(){
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode');
+  const oobCode = params.get('oobCode');
+  if(!mode || !oobCode) return false;
+  // Nettoie tout de suite l'adresse (le code ne doit pas traîner dans
+  // l'historique du navigateur une fois l'écran affiché).
+  try{ window.history.replaceState({}, '', window.location.origin + window.location.pathname); }catch(e){}
+  if(mode === 'resetPassword'){ await showPasswordResetScreen(oobCode); return true; }
+  if(mode === 'verifyEmail'){ await showEmailVerifyScreen(oobCode); return true; }
+  return false;
+}
+function backToLoginFromActionScreen(wrapId){
+  document.getElementById(wrapId).style.display = 'none';
+  document.getElementById('auth-form-wrap').style.display = 'block';
+}
+async function showPasswordResetScreen(oobCode){
+  document.getElementById('auth-loading').style.display = 'none';
+  document.getElementById('auth-form-wrap').style.display = 'none';
+  const wrap = document.getElementById('auth-reset-wrap');
+  wrap.style.display = 'block';
+  wrap.innerHTML = `<p class="auth-loading" style="flex-direction:row; justify-content:center;"><span class="auth-spinner"></span> Vérification du lien…</p>`;
+  let email = '';
+  try{
+    email = await fbAuth.verifyPasswordResetCode(oobCode);
+  }catch(e){
+    wrap.innerHTML = `
+      <p class="auth-reset-title">🔑 Lien non valide</p>
+      <p class="auth-reset-desc">${friendlyAuthError(e)} Redemandez un email depuis l'écran de connexion, avec « Mot de passe oublié ? ».</p>
+      <button class="btn btn-primary btn-sm" id="auth-reset-back-btn" style="width:100%; padding:11px;">Retour à la connexion</button>`;
+    document.getElementById('auth-reset-back-btn').onclick = ()=> backToLoginFromActionScreen('auth-reset-wrap');
+    return;
+  }
+  wrap.innerHTML = `
+    <p class="auth-reset-title">🔑 Nouveau mot de passe</p>
+    <p class="auth-reset-desc">Choisissez un nouveau mot de passe pour <strong>${escapeHtml(email)}</strong>.</p>
+    <div class="auth-field">
+      <label for="auth-reset-password">Nouveau mot de passe</label>
+      <div class="auth-input-wrap auth-password-wrap">
+        <span class="auth-input-icon">🔒</span>
+        <input type="password" id="auth-reset-password" placeholder="6 caractères minimum" autocomplete="new-password">
+        <button type="button" class="auth-password-toggle" id="auth-reset-password-toggle">👁️</button>
+      </div>
+    </div>
+    <div class="auth-field">
+      <label for="auth-reset-password-confirm">Confirmer le mot de passe</label>
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">🔒</span>
+        <input type="password" id="auth-reset-password-confirm" placeholder="Retapez le mot de passe" autocomplete="new-password">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" id="auth-reset-submit-btn" style="width:100%; padding:11px;">Valider ce mot de passe</button>
+    <div class="auth-error" id="auth-reset-error"></div>`;
+  const pwdInput = document.getElementById('auth-reset-password');
+  document.getElementById('auth-reset-password-toggle').onclick = ()=>{
+    pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+  };
+  document.getElementById('auth-reset-submit-btn').onclick = async ()=>{
+    const errEl = document.getElementById('auth-reset-error');
+    errEl.classList.remove('show');
+    const pwd = pwdInput.value;
+    const pwd2 = document.getElementById('auth-reset-password-confirm').value;
+    if(pwd.length < 6){ errEl.textContent = 'Le mot de passe doit faire au moins 6 caractères.'; errEl.classList.add('show'); return; }
+    if(pwd !== pwd2){ errEl.textContent = 'Les deux mots de passe ne correspondent pas.'; errEl.classList.add('show'); return; }
+    const btn = document.getElementById('auth-reset-submit-btn');
+    btn.disabled = true; btn.textContent = 'Un instant…';
+    try{
+      await fbAuth.confirmPasswordReset(oobCode, pwd);
+      rememberLastAuthEmail(email);
+      wrap.innerHTML = `
+        <p class="auth-reset-title">✅ Mot de passe mis à jour</p>
+        <p class="auth-reset-desc">Vous pouvez maintenant vous connecter avec ce nouveau mot de passe.</p>
+        <button class="btn btn-primary btn-sm" id="auth-reset-goto-login-btn" style="width:100%; padding:11px;">Se connecter</button>`;
+      document.getElementById('auth-reset-goto-login-btn').onclick = ()=>{
+        backToLoginFromActionScreen('auth-reset-wrap');
+        document.getElementById('auth-email').value = email;
+        document.getElementById('auth-password').focus();
+      };
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Valider ce mot de passe';
+      errEl.textContent = friendlyAuthError(e);
+      errEl.classList.add('show');
+    }
+  };
+}
+async function showEmailVerifyScreen(oobCode){
+  document.getElementById('auth-loading').style.display = 'none';
+  document.getElementById('auth-form-wrap').style.display = 'none';
+  const wrap = document.getElementById('auth-verify-wrap');
+  wrap.style.display = 'block';
+  wrap.innerHTML = `<p class="auth-loading" style="flex-direction:row; justify-content:center;"><span class="auth-spinner"></span> Vérification en cours…</p>`;
+  try{
+    await fbAuth.applyActionCode(oobCode);
+    wrap.innerHTML = `
+      <p class="auth-reset-title">✅ Adresse confirmée</p>
+      <p class="auth-reset-desc">Votre adresse email est confirmée — merci !</p>
+      <button class="btn btn-primary btn-sm" id="auth-verify-continue-btn" style="width:100%; padding:11px;">Continuer vers Lumen</button>`;
+    document.getElementById('auth-verify-continue-btn').onclick = ()=> backToLoginFromActionScreen('auth-verify-wrap');
+  }catch(e){
+    wrap.innerHTML = `
+      <p class="auth-reset-title">✉️ Lien non valide</p>
+      <p class="auth-reset-desc">${friendlyAuthError(e)} Vous pouvez renvoyer un email de confirmation depuis « Mon espace » une fois connecté·e.</p>
+      <button class="btn btn-primary btn-sm" id="auth-verify-back-btn" style="width:100%; padding:11px;">Retour à la connexion</button>`;
+    document.getElementById('auth-verify-back-btn').onclick = ()=> backToLoginFromActionScreen('auth-verify-wrap');
+  }
 }
 
 let AUTH_MODE_TAB = 'login';
@@ -1276,7 +1401,7 @@ function wireAuthScreen(){
         await fbAuth.createUserWithEmailAndPassword(email, password);
         PENDING_WELCOME_PROVIDER = 'email';
         if(fbAuth.currentUser && !fbAuth.currentUser.emailVerified){
-          fbAuth.currentUser.sendEmailVerification().catch(()=>{});
+          fbAuth.currentUser.sendEmailVerification(authActionCodeSettings()).catch(()=>{});
         }
       }
     }catch(e){
@@ -1304,7 +1429,7 @@ function wireAuthScreen(){
     if(!email){ authError("Renseignez d'abord votre adresse email ci-dessus, puis touchez à nouveau ce lien."); return; }
     if(!FIREBASE_READY){ authError("La connexion à Firebase n'est pas disponible dans cet environnement."); return; }
     try{
-      await fbAuth.sendPasswordResetEmail(email);
+      await fbAuth.sendPasswordResetEmail(email, authActionCodeSettings());
       authSuccess("✅ Email envoyé à "+email+" — vérifiez votre boîte de réception (et vos spams).");
     }catch(e){ authError(friendlyAuthError(e)); showAuthResetOption(); }
   };
@@ -1348,6 +1473,11 @@ async function startAuthFlow(){
     revealGuestFallback();
     return;
   }
+  /* Lien reçu par email (réinitialisation de mot de passe, confirmation
+     d'adresse) : si c'est le cas, on affiche l'écran dédié correspondant et
+     on s'arrête là — pas de connexion automatique ni d'écran habituel tant
+     que cette action n'est pas traitée. */
+  if(await handleAuthActionLink()) return;
   /* Repère de confiance sur l'écran de connexion lui-même : ce bandeau
      s'appuie sur l'app Firebase "partagée" (authentification anonyme,
      indépendante du compte principal), donc il peut s'afficher avant même
@@ -7040,7 +7170,7 @@ function renderEspaceHub(){
       if(vbtn) vbtn.onclick = async ()=>{
         vbtn.disabled = true; vbtn.textContent = 'Envoi…';
         try{
-          await CURRENT_USER.sendEmailVerification();
+          await CURRENT_USER.sendEmailVerification(authActionCodeSettings());
           vbtn.textContent = '✅ Email envoyé';
         }catch(e){
           vbtn.disabled = false; vbtn.textContent = "Renvoyer l'email";

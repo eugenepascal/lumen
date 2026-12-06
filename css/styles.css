@@ -3575,6 +3575,8 @@
     margin-top:8px; padding:9px 12px; border-radius:10px; background:var(--gold-pale); line-height:1.4;
   }
   .auth-method-result.hidden{ display:none; }
+  .auth-reset-title{ font-family:'Fraunces',serif; font-size:18px; font-weight:600; color:var(--wine); text-align:center; margin:0 0 8px; }
+  .auth-reset-desc{ font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink-soft); text-align:center; margin:0 0 16px; line-height:1.5; }
   .auth-loading{ font-family:'Inter',sans-serif; font-size:13px; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:14px; }
   .theme-swatch-btn{ padding:14px 8px; transition: box-shadow 0.15s ease, transform 0.1s ease; }
   .theme-swatch-btn:active{ transform: scale(0.96); }

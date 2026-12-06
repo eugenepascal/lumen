@@ -157,6 +157,14 @@
       <div class="auth-divider hidden" id="auth-guest-divider"></div>
       <button class="btn btn-ghost btn-sm hidden" id="auth-guest-btn" style="width:100%; padding:11px;">Continuer sans compte</button>
     </div>
+    <!-- Écrans affichés uniquement en arrivant depuis le lien d'un email
+         Lumen (réinitialisation de mot de passe ou confirmation d'adresse) —
+         remplis dynamiquement par showPasswordResetScreen()/
+         showEmailVerifyScreen() dans js/app.js, à la place du formulaire de
+         connexion habituel, pour rester dans l'habillage de Lumen plutôt que
+         la page générique de Firebase. -->
+    <div id="auth-reset-wrap" style="display:none;"></div>
+    <div id="auth-verify-wrap" style="display:none;"></div>
   </div>
   <div class="auth-legal-links">
     <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>
