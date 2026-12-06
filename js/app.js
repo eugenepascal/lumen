@@ -14877,10 +14877,10 @@ function renderTextesDuJour(){
       <p class="eyebrow" style="color:var(--wine-dark);">📺 Homélie en vidéo (KTO)</p>
       <p class="studio-note" style="margin:2px 0 10px;">${isSunday
         ? "La messe du dimanche, homélie comprise, retransmise gratuitement en direct depuis Notre-Dame de Paris, sur la chaîne catholique KTO."
-        : "KTO retransmet chaque jour une messe avec homélie, et propose gratuitement en replay ses émissions sur les lectures du dimanche."}</p>
+        : "KTO retransmet chaque jour la messe (homélie comprise) depuis Notre-Dame de Paris, et en garde gratuitement le replay en ligne — y compris celle d'aujourd'hui."}</p>
       <div class="entry-link-row" style="gap:8px; flex-wrap:wrap; justify-content:center;">
         ${isSunday ? `<a href="https://www.ktotv.com/" target="_blank" rel="noopener" class="btn btn-gold btn-sm">📡 Suivre la messe en direct ↗</a>` : ''}
-        <a href="https://www.ktotv.com/page/podcasts-accueil" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Revoir des émissions du dimanche ↗</a>
+        <a href="https://www.ktotv.com/emissions/messe-a-notre-dame-de-paris" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🎬 Revoir la messe du jour (homélie) ↗</a>
       </div>
     </div>
 
