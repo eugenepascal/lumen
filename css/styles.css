@@ -3567,6 +3567,14 @@
     text-decoration:underline; cursor:pointer; margin-top:12px; padding:4px;
   }
   .auth-forgot-link:hover{ color:var(--wine); }
+  .auth-helper-links{ display:flex; flex-direction:column; align-items:center; }
+  .auth-helper-links .auth-forgot-link{ margin-top:6px; }
+  .auth-helper-links .auth-forgot-link:first-child{ margin-top:12px; }
+  .auth-method-result{
+    font-family:'Inter',sans-serif; font-size:12.5px; color:var(--ink-soft); text-align:center;
+    margin-top:8px; padding:9px 12px; border-radius:10px; background:var(--gold-pale); line-height:1.4;
+  }
+  .auth-method-result.hidden{ display:none; }
   .auth-loading{ font-family:'Inter',sans-serif; font-size:13px; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:14px; }
   .theme-swatch-btn{ padding:14px 8px; transition: box-shadow 0.15s ease, transform 0.1s ease; }
   .theme-swatch-btn:active{ transform: scale(0.96); }

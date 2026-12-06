@@ -973,6 +973,54 @@ function clearAuthError(){
   const el = document.getElementById('auth-error');
   el.classList.remove('show', 'success');
 }
+/* Mémorise localement (sur cet appareil uniquement) le dernier email utilisé
+   pour se connecter, afin de pré-remplir le champ la prochaine fois — un
+   simple confort pour aider à s'en souvenir, jamais de mot de passe. */
+function rememberLastAuthEmail(email){
+  if(!email) return;
+  try{ localStorage.setItem('lumen_last_auth_email', email); }catch(e){}
+}
+function showAuthMethodResult(html){
+  const el = document.getElementById('auth-method-result');
+  if(!el) return;
+  el.innerHTML = html;
+  el.classList.remove('hidden');
+}
+function hideAuthMethodResult(){
+  const el = document.getElementById('auth-method-result');
+  if(el) el.classList.add('hidden');
+}
+const SIGN_IN_METHOD_LABELS = {
+  'password': '🔒 un email et un mot de passe',
+  'google.com': '🔵 Google ("Continuer avec Google")',
+  'facebook.com': '🔷 Facebook ("Continuer avec Facebook")'
+};
+/* « Je ne sais plus comment je me suis connecté·e » : à partir du seul
+   email saisi, indique la ou les méthodes déjà utilisées pour ce compte
+   (mot de passe / Google / Facebook), sans jamais révéler le mot de passe
+   lui-même — juste de quoi cliquer sur le bon bouton. */
+async function checkAuthMethods(){
+  clearAuthError();
+  const email = document.getElementById('auth-email').value.trim();
+  if(!email){ authError("Renseignez d'abord votre adresse email ci-dessus, puis touchez à nouveau ce lien."); return; }
+  if(!FIREBASE_READY){ authError("La connexion à Firebase n'est pas disponible dans cet environnement."); return; }
+  const btn = document.getElementById('auth-method-btn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Un instant…';
+  try{
+    const methods = await fbAuth.fetchSignInMethodsForEmail(email);
+    if(!methods.length){
+      showAuthMethodResult(`Aucun compte Lumen n'est associé à <strong>${escapeHtml(email)}</strong> — vérifiez l'orthographe, ou touchez « Créer un compte » ci-dessus si c'est normal.`);
+    } else if(methods.length === 1){
+      showAuthMethodResult(`Pour <strong>${escapeHtml(email)}</strong>, ce compte se connecte avec ${SIGN_IN_METHOD_LABELS[methods[0]] || methods[0]}.`);
+    } else {
+      showAuthMethodResult(`Pour <strong>${escapeHtml(email)}</strong>, ce compte peut se connecter avec : ${methods.map(m=>SIGN_IN_METHOD_LABELS[m]||m).join(' ou ')}.`);
+    }
+  }catch(e){
+    authError(friendlyAuthError(e));
+  }
+  btn.disabled = false; btn.textContent = originalLabel;
+}
 const AUTH_ERROR_MESSAGES = {
   'auth/invalid-email': "Adresse email invalide.",
   'auth/user-not-found': "Aucun compte avec cet email.",
@@ -1173,21 +1221,33 @@ function wireAuthScreen(){
     input.autocomplete = isSignup ? 'new-password' : 'current-password';
     hint.classList.toggle('hidden', !isSignup);
   }
+  document.getElementById('auth-method-btn').onclick = checkAuthMethods;
+  document.getElementById('auth-email').addEventListener('input', hideAuthMethodResult);
   document.getElementById('auth-tab-login').onclick = ()=>{
-    AUTH_MODE_TAB='login'; clearAuthError();
+    AUTH_MODE_TAB='login'; clearAuthError(); hideAuthMethodResult();
     document.getElementById('auth-tab-login').classList.add('active');
     document.getElementById('auth-tab-signup').classList.remove('active');
     document.getElementById('auth-submit-btn').textContent = 'Se connecter';
     syncPasswordFieldMode();
   };
   document.getElementById('auth-tab-signup').onclick = ()=>{
-    AUTH_MODE_TAB='signup'; clearAuthError();
+    AUTH_MODE_TAB='signup'; clearAuthError(); hideAuthMethodResult();
     document.getElementById('auth-tab-signup').classList.add('active');
     document.getElementById('auth-tab-login').classList.remove('active');
     document.getElementById('auth-submit-btn').textContent = 'Créer mon compte';
     syncPasswordFieldMode();
   };
   syncPasswordFieldMode();
+  /* Se souvenir du dernier email utilisé sur CET appareil (simple confort —
+     rien de sensible n'est stocké, seule l'adresse) : ça évite de devoir s'en
+     souvenir ou de le retaper après une déconnexion volontaire. Un nouvel
+     appareil ou un navigateur en navigation privée repart naturellement
+     sans valeur mémorisée. */
+  try{
+    const lastEmail = localStorage.getItem('lumen_last_auth_email');
+    const emailInput = document.getElementById('auth-email');
+    if(lastEmail && emailInput && !emailInput.value) emailInput.value = lastEmail;
+  }catch(e){}
   const welcomeLangSelect = document.getElementById('auth-welcome-lang-select');
   if(welcomeLangSelect){
     welcomeLangSelect.value = WELCOME_EMAIL_LANG;
@@ -1239,7 +1299,7 @@ function wireAuthScreen(){
     new firebase.auth.FacebookAuthProvider(), 'auth-facebook-btn', 'Facebook'
   );
   document.getElementById('auth-forgot-btn').onclick = async ()=>{
-    clearAuthError();
+    clearAuthError(); hideAuthMethodResult();
     const email = document.getElementById('auth-email').value.trim();
     if(!email){ authError("Renseignez d'abord votre adresse email ci-dessus, puis touchez à nouveau ce lien."); return; }
     if(!FIREBASE_READY){ authError("La connexion à Firebase n'est pas disponible dans cet environnement."); return; }
@@ -1354,6 +1414,7 @@ async function startAuthFlow(){
           CURRENT_USER = user;
           window.storage = makeFirestoreShim(user.uid);
           document.getElementById('auth-screen').classList.add('hidden');
+          if(user.email) rememberLastAuthEmail(user.email);
           /* Détection "nouveau compte" fiable : on se base sur les métadonnées
              du compte Firebase lui-même (creationTime === lastSignInTime),
              pas sur PENDING_WELCOME_PROVIDER tout seul. Ce repère est posé
