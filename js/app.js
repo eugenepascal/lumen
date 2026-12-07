@@ -10948,7 +10948,7 @@ function renderFAQ(){
   `;
   document.getElementById('screen').innerHTML = html;
 }
-let MP_VIEW = {folder:null, composing:false, imageData:null, displayMode:'liste', cardIdx:0};
+let MP_VIEW = {folder:null, composing:false, imageData:null, displayMode:'liste', cardIdx:0, open:null};
 /* Le mode d'affichage (liste/carte) est mémorisé d'une visite à l'autre,
    comme les autres petites préférences d'affichage de l'application. */
 async function saveMpDisplayMode(){
@@ -10965,8 +10965,45 @@ function renderMesPrieres(){
     }
   }
   if(MP_VIEW.composing) return renderMesPrieresCompose();
+  if(MP_VIEW.open) return renderMesPrieresDetail(MP_VIEW.open);
   if(MP_VIEW.folder) return renderMesPrieresFolder(MP_VIEW.folder);
   return renderMesPrieresFolders();
+}
+/* Vue détail d'une prière personnelle, calquée sur entryDetailHTML (même
+   gabarit que toutes les autres prières de l'application : avatar-photo,
+   titre, texte), pour que « Mes prières » se lise comme le reste de
+   l'appli plutôt que comme un bloc à part. */
+function renderMesPrieresDetail(id){
+  const p = MES_PRIERES.find(x=>x.id===id);
+  if(!p){ MP_VIEW.open = null; return renderMesPrieresFolders(); }
+  const cat = MES_PRIERES_CATEGORIES.find(c=>c.key===p.category) || MES_PRIERES_CATEGORIES[0];
+  const thumb = p.image ? `<img src="${p.image}" alt="">` : cat.icon;
+  const dateStr = new Date(p.createdAt).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  const html = `<button class="back-link" id="mp-detail-back">← ${cat.label}</button>
+    <div class="reading-card">
+      <div class="entry-detail-head">
+        <div class="entry-avatar-lg entry-avatar-photo">${thumb}</div>
+        <div style="flex:1;">
+          <p class="entry-detail-name">${escapeHtml(p.title || 'Sans titre')}</p>
+          <p class="entry-detail-dates">${cat.icon} ${cat.label} · ${dateStr}</p>
+        </div>
+      </div>
+      ${p.image ? `<img src="${p.image}" alt="" style="width:100%; border-radius:14px; margin:4px 0 14px; display:block;">` : ''}
+      ${p.text ? `<p class="entry-detail-text" style="white-space:pre-wrap;">${escapeHtml(p.text)}</p>` : ''}
+      <div class="entry-link-row" style="margin-top:14px;">
+        ${p.text ? `<button class="btn btn-ghost btn-sm speak-btn" data-text="${p.text.replace(/"/g,'&quot;')}">🔊 Écouter</button>` : ''}
+        <button class="btn btn-ghost btn-sm" id="mp-detail-del">🗑 Supprimer</button>
+      </div>
+    </div>`;
+  document.getElementById('screen').innerHTML = html;
+  wireSpeakShare();
+  document.getElementById('mp-detail-back').onclick = ()=>{ MP_VIEW.open = null; renderMesPrieres(); };
+  document.getElementById('mp-detail-del').onclick = async ()=>{
+    MES_PRIERES = MES_PRIERES.filter(x=>x.id!==id);
+    await saveMesPrieres(MES_PRIERES);
+    MP_VIEW.open = null;
+    renderMesPrieres();
+  };
 }
 function renderMesPrieresFolders(){
   maybeAutoOpenMiniTuto('mes-prieres');
@@ -11031,19 +11068,23 @@ function renderMesPrieresFolder(catKey){
   } else if(!items.length){
     html += `<div class="card empty-state">Aucune prière dans ce thème pour l'instant.</div>`;
   } else {
-    /* Une prière par ligne, sur toute la largeur (26/11/2026) : dans la grille
-       générique (jusqu'à 4 colonnes sur ordinateur), les textes personnels
-       devenaient de longues colonnes étroites, pénibles à relire. */
-    html += `<div class="mp-list">${items.map(p=>`
-      <div class="card mp-card" style="background:${cat.bg}; border-left:4px solid ${cat.color};">
-        ${p.image ? `<img src="${p.image}" alt="" class="mp-card-image">` : ''}
-        <p class="day-title" style="font-size:16px; margin:4px 0 8px;">${p.title || 'Sans titre'}</p>
-        ${p.text ? `<p class="entry-detail-text" style="white-space:pre-wrap;">${p.text}</p>` : ''}
-        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          ${p.text ? `<button class="btn btn-ghost btn-sm speak-btn" data-text="${p.text.replace(/"/g,'&quot;')}">🔊 Écouter</button>` : ''}
-          <button class="btn btn-ghost btn-sm" data-del-mp="${p.id}">🗑 Supprimer</button>
+    /* Même gabarit de ligne que partout ailleurs dans l'application
+       (rubric-row / entry-avatar-photo) : vignette (la photo jointe si
+       il y en a une, sinon l'icône du thème), titre, aperçu du texte,
+       chevron — on ouvre le détail en entier au lieu de tout afficher
+       en ligne. */
+    html += `<div class="rubric-list">${items.map(p=>{
+      const thumb = p.image ? `<img src="${p.image}" alt="" loading="lazy">` : cat.icon;
+      const preview = p.text ? escapeHtml(p.text.length>84 ? p.text.slice(0,84)+'…' : p.text) : (p.image ? '🖼️ Image' : '');
+      return `<div class="rubric-row entry-card" data-open-mp="${p.id}">
+        <div class="entry-avatar entry-avatar-photo rubric-row-photo-icon">${thumb}</div>
+        <div class="rubric-row-text">
+          <span class="rubric-row-title">${escapeHtml(p.title || 'Sans titre')}</span>
+          ${preview ? `<span class="rubric-row-desc">${preview}</span>` : ''}
         </div>
-      </div>`).join('')}</div>`;
+        <span class="rubric-row-chevron">›</span>
+      </div>`;
+    }).join('')}</div>`;
   }
   html += `<button class="btn btn-primary" id="mp-new-btn" style="width:100%; margin-top:16px;">✦ Nouvelle prière dans ce thème</button>`;
   document.getElementById('screen').innerHTML = html;
@@ -11058,6 +11099,9 @@ function renderMesPrieresFolder(catKey){
   wireSimpleBeadCounters();
   document.getElementById('mp-back-btn').onclick = ()=>{ MP_VIEW.folder = null; renderMesPrieres(); };
   document.getElementById('mp-new-btn').onclick = ()=>{ MP_VIEW.composing = true; MP_VIEW.imageData = null; renderMesPrieres(); };
+  document.querySelectorAll('[data-open-mp]').forEach(row=>{
+    row.onclick = ()=>{ MP_VIEW.open = row.dataset.openMp; renderMesPrieres(); };
+  });
   document.querySelectorAll('[data-del-mp]').forEach(btn=>{
     btn.onclick = async ()=>{
       MES_PRIERES = MES_PRIERES.filter(p=>p.id!==btn.dataset.delMp);
@@ -11070,37 +11114,27 @@ function renderMesPrieresCompose(){
   const defaultCat = MP_VIEW.folder || MES_PRIERES_CATEGORIES[0].key;
   const html = `<button class="back-link" id="mp-cancel-btn">← Annuler</button>
     <h2 class="section-title">✦ Nouvelle prière</h2>
-    <p class="section-desc">Écrivez-la avec vos mots, ou prenez simplement une photo (une prière manuscrite, une image qui vous inspire…).</p>
+    <p class="section-desc">Écrivez-la avec vos mots, et/ou ajoutez une image (une prière manuscrite, une photo, une image qui vous inspire…). Vous pouvez aussi coller une image copiée (Ctrl+V / ⌘V), ou la glisser-déposer ici.</p>
     <div class="card add-intention-box">
       <input type="text" id="mp-title" placeholder="Un titre pour cette prière">
       <select id="mp-category" style="margin-top:8px;">${MES_PRIERES_CATEGORIES.map(c=>`<option value="${c.key}" ${c.key===defaultCat?'selected':''}>${c.icon} ${c.label}</option>`).join('')}</select>
-      <div class="mp-type-toggle" style="margin-top:10px;">
-        <button type="button" class="btn btn-ghost btn-sm mp-type-btn active" data-mp-type="text">✍️ Texte</button>
-        <button type="button" class="btn btn-ghost btn-sm mp-type-btn" data-mp-type="image">🖼️ Image</button>
-      </div>
-      <textarea id="mp-text" rows="5" placeholder="Écrivez votre prière ici, avec vos propres mots…" style="margin-top:8px;"></textarea>
-      <div id="mp-image-zone" class="hidden" style="margin-top:8px;">
+      <textarea id="mp-text" rows="5" placeholder="Écrivez votre prière ici, avec vos propres mots… (facultatif si vous ajoutez une image)" style="margin-top:8px;"></textarea>
+      <div id="mp-image-drop" style="margin-top:10px; padding:14px; border:1.5px dashed var(--hairline); border-radius:12px; text-align:center;">
         <input type="file" id="mp-image-input" accept="image/*" style="display:none;">
-        <button type="button" class="btn btn-ghost btn-sm" id="mp-image-pick-btn">📷 Choisir une image</button>
         <div id="mp-image-preview"></div>
+        <p id="mp-image-hint" class="studio-note" style="margin:0 0 8px;">📎 Glissez une image ici, collez-la (Ctrl+V), ou choisissez-en une</p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" id="mp-image-pick-btn">📷 Choisir une image</button>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="mp-image-remove-btn">🗑 Retirer l'image</button>
+        </div>
       </div>
       <button class="btn btn-primary btn-sm" id="add-mp-btn" style="margin-top:10px;">✦ Créer ma carte de prière</button>
     </div>`;
   document.getElementById('screen').innerHTML = html;
-  document.getElementById('mp-cancel-btn').onclick = ()=>{ MP_VIEW.composing = false; renderMesPrieres(); };
-  let mpMode = 'text';
-  document.querySelectorAll('.mp-type-btn').forEach(btn=>{
-    btn.onclick = ()=>{
-      mpMode = btn.dataset.mpType;
-      document.querySelectorAll('.mp-type-btn').forEach(b=>b.classList.toggle('active', b===btn));
-      document.getElementById('mp-text').classList.toggle('hidden', mpMode==='image');
-      document.getElementById('mp-image-zone').classList.toggle('hidden', mpMode==='text');
-    };
-  });
-  document.getElementById('mp-image-pick-btn').onclick = ()=> document.getElementById('mp-image-input').click();
-  document.getElementById('mp-image-input').onchange = (e)=>{
-    const file = e.target.files[0];
-    if(!file) return;
+  document.getElementById('mp-cancel-btn').onclick = ()=>{ stopMpPasteListening(); MP_VIEW.composing = false; renderMesPrieres(); };
+
+  function applyImageFile(file){
+    if(!file || !file.type || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = (ev)=>{
       const img = new Image();
@@ -11111,26 +11145,72 @@ function renderMesPrieresCompose(){
         canvas.width = img.width*scale; canvas.height = img.height*scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         MP_VIEW.imageData = canvas.toDataURL('image/jpeg', 0.75);
-        document.getElementById('mp-image-preview').innerHTML = `<img src="${MP_VIEW.imageData}" alt="" style="max-width:100%; border-radius:10px; margin-top:8px;">`;
+        document.getElementById('mp-image-preview').innerHTML = `<img src="${MP_VIEW.imageData}" alt="" style="max-width:100%; border-radius:10px; margin-bottom:8px;">`;
+        document.getElementById('mp-image-hint').classList.add('hidden');
+        document.getElementById('mp-image-remove-btn').classList.remove('hidden');
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+  }
+  document.getElementById('mp-image-pick-btn').onclick = ()=> document.getElementById('mp-image-input').click();
+  document.getElementById('mp-image-input').onchange = (e)=> applyImageFile(e.target.files[0]);
+  document.getElementById('mp-image-remove-btn').onclick = ()=>{
+    MP_VIEW.imageData = null;
+    document.getElementById('mp-image-preview').innerHTML = '';
+    document.getElementById('mp-image-hint').classList.remove('hidden');
+    document.getElementById('mp-image-remove-btn').classList.add('hidden');
   };
+  const dropZone = document.getElementById('mp-image-drop');
+  dropZone.ondragover = (e)=>{ e.preventDefault(); dropZone.style.borderColor = 'var(--wine)'; };
+  dropZone.ondragleave = ()=>{ dropZone.style.borderColor = ''; };
+  dropZone.ondrop = (e)=>{
+    e.preventDefault();
+    dropZone.style.borderColor = '';
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(file) applyImageFile(file);
+  };
+  /* Coller une image copiée (Ctrl+V) : écoute sur tout le document tant
+     que l'écran de composition est ouvert, retirée à la sortie pour ne
+     pas s'accumuler d'une prière à l'autre. */
+  startMpPasteListening(applyImageFile);
+
   document.getElementById('add-mp-btn').onclick = async ()=>{
     const titleEl = document.getElementById('mp-title');
     const textEl = document.getElementById('mp-text');
     const catEl = document.getElementById('mp-category');
-    if(mpMode==='text' && !textEl.value.trim()){ textEl.focus(); return; }
-    if(mpMode==='image' && !MP_VIEW.imageData){ showToast('Choisissez une image'); return; }
-    MES_PRIERES.unshift({id:'mp-'+Date.now(), title:titleEl.value.trim(), category:catEl.value, text: mpMode==='text' ? textEl.value.trim() : '', image: mpMode==='image' ? MP_VIEW.imageData : null, createdAt:Date.now()});
+    if(!textEl.value.trim() && !MP_VIEW.imageData){ showToast('Écrivez une prière ou ajoutez une image'); textEl.focus(); return; }
+    MES_PRIERES.unshift({id:'mp-'+Date.now(), title:titleEl.value.trim(), category:catEl.value, text: textEl.value.trim(), image: MP_VIEW.imageData || null, createdAt:Date.now()});
     await saveMesPrieres(MES_PRIERES);
     await markPrayedToday('creation', 'Carte de prière créée');
     showToast('✦ Votre carte de prière a été créée');
     fireCelebration();
+    stopMpPasteListening();
     MP_VIEW.composing = false; MP_VIEW.folder = catEl.value; MP_VIEW.imageData = null;
     renderMesPrieres();
   };
+}
+/* Écoute globale du collage d'image (Ctrl+V / ⌘V) pendant la composition
+   d'une prière personnelle. Une seule à la fois : on retire l'ancienne
+   avant d'en poser une nouvelle pour éviter les doublons si l'écran de
+   composition est rouvert plusieurs fois. */
+let MP_PASTE_HANDLER = null;
+function startMpPasteListening(onImage){
+  stopMpPasteListening();
+  MP_PASTE_HANDLER = (e)=>{
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for(const item of items){
+      if(item.kind === 'file' && item.type && item.type.startsWith('image/')){
+        const file = item.getAsFile();
+        if(file){ onImage(file); e.preventDefault(); }
+        break;
+      }
+    }
+  };
+  document.addEventListener('paste', MP_PASTE_HANDLER);
+}
+function stopMpPasteListening(){
+  if(MP_PASTE_HANDLER){ document.removeEventListener('paste', MP_PASTE_HANDLER); MP_PASTE_HANDLER = null; }
 }
 function renderHistoire(){
   const promptOfDay = HISTOIRE_PROMPTS[dayOfYear() % HISTOIRE_PROMPTS.length];
@@ -18773,6 +18853,11 @@ function initKeyboardAccessibility(){
   KBD_A11Y_OBSERVER.observe(document.body, {childList:true, subtree:true});
 }
 function render(){
+  /* Filet de sécurité : si on quitte « Mes prières » en composition par un
+     autre chemin que les boutons dédiés (ex. un onglet de la barre du bas),
+     on retire quand même l'écoute globale du collage d'image pour ne pas
+     la laisser active ailleurs dans l'application. */
+  if(MP_PASTE_HANDLER && !(PRIMARY==='prier' && SUBTAB.prier==='mes-prieres' && MP_VIEW.composing)) stopMpPasteListening();
   document.body.dataset.section = PRIMARY;
   document.getElementById('date-line').textContent = frenchDate();
   renderTabbar();
