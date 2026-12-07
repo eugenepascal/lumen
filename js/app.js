@@ -3011,9 +3011,9 @@ const PRIERES = [
     desc:"Les prières catholiques les plus universelles, avec leur texte complet.",
     descEn:"The most universal Catholic prayers, with their full text.",
     entries:[
-      {name:"Notre Père (Pater Noster)", nameEn:"The Lord's Prayer (Our Father)", dates:"", tag:null, ref:"Matthieu 6:9-13 ; Luc 11:2-4", refEn:"Matthew 6:9-13; Luke 11:2-4", avatar:"🙏", summary:"Notre Père, qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel. Donne-nous aujourd'hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal. Amen.", summaryEn:"Our Father, who art in heaven, hallowed be thy name; thy kingdom come, thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen."},
-      {name:"Je vous salue Marie (Ave Maria)", nameEn:"Hail Mary (Ave Maria)", dates:"", tag:null, ref:"D'après Luc 1:28 et 1:42", refEn:"After Luke 1:28 and 1:42", avatar:"🌹", summary:"Je vous salue Marie, pleine de grâce ; le Seigneur est avec vous. Vous êtes bénie entre toutes les femmes, et Jésus, le fruit de vos entrailles, est béni. Sainte Marie, Mère de Dieu, priez pour nous, pauvres pécheurs, maintenant et à l'heure de notre mort. Amen.", summaryEn:"Hail Mary, full of grace, the Lord is with thee; blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."},
-      {name:"Gloire au Père (Doxologie)", nameEn:"Glory Be (Doxology)", dates:"", tag:null, ref:"Formule liturgique traditionnelle", refEn:"Traditional liturgical formula", avatar:"✨", summary:"Gloire au Père, et au Fils, et au Saint-Esprit, comme il était au commencement, maintenant et toujours, et dans les siècles des siècles. Amen.", summaryEn:"Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen."},
+      {name:"Notre Père (Pater Noster)", nameEn:"The Lord's Prayer (Our Father)", nameWo:"Sunu Baay bi", dates:"", tag:null, ref:"Matthieu 6:9-13 ; Luc 11:2-4", refEn:"Matthew 6:9-13; Luke 11:2-4", avatar:"🙏", summary:"Notre Père, qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel. Donne-nous aujourd'hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal. Amen.", summaryEn:"Our Father, who art in heaven, hallowed be thy name; thy kingdom come, thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen.", summaryWo:"Sunu Baay bi nekk ci asamaan, na sa tur sell, na sa nguur ñëw, na sa coobare am ci suuf si, ni mu existee ci asamaan. May nu tey sunu mburu, mu nekk ci bépp bés. Baal nu sunu bàkkaar, ni nu it baale ñi nu bàkkaarloo. Bul nu dugël ci nattu, waaye musal nu ci bon bi. Amin."},
+      {name:"Je vous salue Marie (Ave Maria)", nameEn:"Hail Mary (Ave Maria)", nameWo:"Maryaama, nu la nuyu", dates:"", tag:null, ref:"D'après Luc 1:28 et 1:42", refEn:"After Luke 1:28 and 1:42", avatar:"🌹", summary:"Je vous salue Marie, pleine de grâce ; le Seigneur est avec vous. Vous êtes bénie entre toutes les femmes, et Jésus, le fruit de vos entrailles, est béni. Sainte Marie, Mère de Dieu, priez pour nous, pauvres pécheurs, maintenant et à l'heure de notre mort. Amen.", summaryEn:"Hail Mary, full of grace, the Lord is with thee; blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.", summaryWo:"Maryaama, nu la nuyu, yaw a fees ak barke; Boroom bi nekk ak yaw. Yaw a bokk ci jigéen ñi barkeel, te Yeesu, doom ji nekk ci sa biir, barkeel na. Maryaama Sell gi, Yaayu Yàlla, ñaanal nu, nun bàkkaarkat yi, tey te ba fakkatu dee. Amin."},
+      {name:"Gloire au Père (Doxologie)", nameEn:"Glory Be (Doxology)", nameWo:"Ndam nekk ci Baay bi", dates:"", tag:null, ref:"Formule liturgique traditionnelle", refEn:"Traditional liturgical formula", avatar:"✨", summary:"Gloire au Père, et au Fils, et au Saint-Esprit, comme il était au commencement, maintenant et toujours, et dans les siècles des siècles. Amen.", summaryEn:"Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen.", summaryWo:"Ndam nekk ci Baay bi, ak ci Doom ji, ak ci Xel mu Sell mi, ni mu nekke ca njàlbéen, tey, ba fawu. Amin."},
       {name:"Je crois en Dieu (Symbole des Apôtres)", nameEn:"The Apostles' Creed", dates:"", tag:null, ref:"Formulé dès les premiers siècles du christianisme", refEn:"Formulated in the earliest centuries of Christianity", avatar:"📜", summary:"Je crois en Dieu, le Père tout-puissant, Créateur du ciel et de la terre. Et en Jésus-Christ, son Fils unique, notre Seigneur, qui a été conçu du Saint-Esprit, est né de la Vierge Marie, a souffert sous Ponce Pilate, a été crucifié, est mort et a été enseveli, est descendu aux enfers, le troisième jour est ressuscité des morts, est monté aux cieux, est assis à la droite de Dieu le Père tout-puissant, d'où il viendra juger les vivants et les morts. Je crois en l'Esprit Saint, à la sainte Église catholique, à la communion des saints, à la rémission des péchés, à la résurrection de la chair, à la vie éternelle. Amen.", summaryEn:"I believe in God, the Father almighty, Creator of heaven and earth. And in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried; he descended into hell; on the third day he rose again from the dead; he ascended into heaven, and is seated at the right hand of God the Father almighty; from there he will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."},
       {name:"Acte de contrition", nameEn:"Act of Contrition", dates:"", tag:null, ref:"Prière de repentance", refEn:"Prayer of repentance", avatar:"💧", summary:"Mon Dieu, j'ai un très grand regret de vous avoir offensé, parce que vous êtes infiniment bon et que le péché vous déplaît. Je prends la ferme résolution, avec le secours de votre sainte grâce, de ne plus vous offenser et de faire pénitence. Amen.", summaryEn:"My God, I am sorry for my sins with all my heart, because they offend you, who are infinitely good, and because they deserve your just punishment. I firmly intend, with the help of your grace, to sin no more and to avoid whatever leads me to sin. Amen."},
       {name:"L'Angélus", nameEn:"The Angelus", dates:"", tag:null, ref:"Prière traditionnellement dite matin, midi et soir", refEn:"Traditionally prayed morning, noon and evening", avatar:"🔔", summary:"L'ange du Seigneur apporta l'annonce à Marie, et elle conçut du Saint-Esprit. Je vous salue Marie... Voici la servante du Seigneur, qu'il me soit fait selon votre parole. Je vous salue Marie... Et le Verbe s'est fait chair, et il a habité parmi nous. Je vous salue Marie... Priez pour nous, sainte Mère de Dieu, afin que nous soyons rendus dignes des promesses de Jésus-Christ. Prions : que votre grâce, Seigneur, se répande en nos âmes ; vous qui, par le message de l'ange, nous avez fait connaître l'incarnation de votre Fils bien-aimé, conduisez-nous par sa passion et par sa croix jusqu'à la gloire de la résurrection. Par le même Jésus-Christ notre Seigneur. Amen.", summaryEn:"The Angel of the Lord declared unto Mary, and she conceived of the Holy Spirit. Hail Mary... Behold the handmaid of the Lord, be it done unto me according to thy word. Hail Mary... And the Word was made flesh, and dwelt among us. Hail Mary... Pray for us, O holy Mother of God, that we may be made worthy of the promises of Christ. Let us pray: pour forth, we beseech thee, O Lord, thy grace into our hearts, that we to whom the incarnation of Christ, thy Son, was made known by the message of an angel, may by his passion and cross be brought to the glory of his resurrection. Through the same Christ our Lord. Amen."},
@@ -8163,6 +8163,37 @@ function loc(entry, field){
   if(LANG === 'en' && entry && entry[field+'En']) return entry[field+'En'];
   return entry ? entry[field] : undefined;
 }
+
+/* ---------- Lecture d'une prière en langue locale (wolof, sérère, diola) ----------
+   Volontairement indépendant de LANG/I18N (qui ne traduit que l'interface) :
+   il s'agit ici d'une bascule PAR PRIÈRE consultée, pas d'un réglage global
+   de l'appli — cohérent avec le fait qu'on ne traduit qu'un petit nombre de
+   prières-clés, pas tout le contenu. ENTRY_LOCAL_LANG se réinitialise sur
+   'fr' dès qu'on ouvre une prière différente (voir entryDetailHTML).
+   Pour ajouter une langue : l'ajouter à LOCAL_LANGS et LOCAL_LANG_SUFFIX, puis
+   ajouter sur l'entrée concernée des champs "<field><Suffixe>" (ex. summaryWo). */
+let ENTRY_LOCAL_LANG = 'fr';
+let ENTRY_LOCAL_LANG_KEY = null;
+const LOCAL_LANG_SUFFIX = {wo:'Wo', sr:'Sr', dj:'Dj'};
+const LOCAL_LANGS = [
+  {code:'fr', label:'Français'},
+  {code:'wo', label:'Wolof'},
+  {code:'sr', label:'Sérère'},
+  {code:'dj', label:'Diola'}
+];
+function localizedField(entry, field){
+  if(!entry) return undefined;
+  const suf = LOCAL_LANG_SUFFIX[ENTRY_LOCAL_LANG];
+  if(suf && entry[field+suf]) return entry[field+suf];
+  return loc(entry, field);
+}
+function entryLocalLangsHTML(entry){
+  const avail = LOCAL_LANGS.filter(l=>l.code==='fr' || entry['summary'+LOCAL_LANG_SUFFIX[l.code]]);
+  if(avail.length<2) return '';
+  return `<div class="entry-link-row" style="gap:6px; flex-wrap:wrap; margin:10px 0;">
+    ${avail.map(l=>`<button class="btn btn-sm ${ENTRY_LOCAL_LANG===l.code?'btn-gold':'btn-ghost'}" data-entry-lang="${l.code}">${l.label}</button>`).join('')}
+  </div>${ENTRY_LOCAL_LANG!=='fr' ? `<p class="studio-note" style="margin:-4px 0 10px;">🌍 Traduction proposée par l'application, pas encore relue par un locuteur natif — à confirmer avant un usage communautaire ou liturgique.</p>` : ''}`;
+}
 function entryRowHTML(entry, idx){
   const art = lumenSacredArtFor(entry);
   const imgUrl = entry.img || (art ? art.url : null);
@@ -8212,7 +8243,9 @@ const REPEATABLE_PRAYER_COMPKEYS = ['prier:prieres', 'prier:famille', 'combat:pr
 const NO_PRAYED_TRACKING_COMPKEYS = ['ecritures:recits', 'ecritures:reperes'];
 const NO_PRAYED_TRACKING_PRIMARIES = ['explorer', 'jesus', 'eglise', 'sagesse', 'marie', 'joseph'];
 function entryDetailHTML(entry, idx, total, halo, favMeta){
-  const locName = loc(entry,'name'), locDates = loc(entry,'dates'), locRef = loc(entry,'ref'), locSummary = loc(entry,'summary');
+  const entryKey = favMeta ? `${favMeta.compKey}:${favMeta.groupId}:${idx}` : `idx-${idx}`;
+  if(ENTRY_LOCAL_LANG_KEY !== entryKey){ ENTRY_LOCAL_LANG = 'fr'; ENTRY_LOCAL_LANG_KEY = entryKey; }
+  const locName = localizedField(entry,'name'), locDates = localizedField(entry,'dates'), locRef = localizedField(entry,'ref'), locSummary = localizedField(entry,'summary');
   const fav = favMeta ? {type:'entry', primary:favMeta.primary, sub:favMeta.sub, compKey:favMeta.compKey, groupId:favMeta.groupId, idx, name:locName, avatar:entry.avatar, summary:(locSummary||'').slice(0,90)} : null;
   const trackPractice = favMeta && !NO_PRAYED_TRACKING_COMPKEYS.includes(favMeta.compKey) && !NO_PRAYED_TRACKING_PRIMARIES.includes(favMeta.primary);
   const usageKey = trackPractice ? `${favMeta.compKey}:${favMeta.groupId}:${idx}` : null;
@@ -8232,6 +8265,7 @@ function entryDetailHTML(entry, idx, total, halo, favMeta){
       ${fav ? favStarHTML(fav) : ''}
     </div>
     ${locRef ? `<p class="saint-prayer" style="margin-bottom:12px;">${locRef}</p>` : ''}
+    ${entryLocalLangsHTML(entry)}
     ${carnetBoxesHTML(locSummary, 'reading')}
     ${textActionsRowHTML('candle', locName, locDates||'', locSummary, locRef||'', detailArt ? [detailArt.url] : [])}
     ${(()=>{
@@ -8381,6 +8415,9 @@ function openReciteMode(name, text){
   };
 }
 function wireEntryDetailExtras(entry, usageKey){
+  document.querySelectorAll('[data-entry-lang]').forEach(btn=>{
+    btn.onclick = ()=>{ ENTRY_LOCAL_LANG = btn.dataset.entryLang; render(); };
+  });
   const markBtn = document.getElementById('mark-prayed-btn');
   if(markBtn && usageKey){
     markBtn.onclick = async ()=>{
