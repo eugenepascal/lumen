@@ -10988,7 +10988,7 @@ function renderMesPrieresDetail(id){
           <p class="entry-detail-dates">${cat.icon} ${cat.label} · ${dateStr}</p>
         </div>
       </div>
-      ${p.image ? `<img src="${p.image}" alt="" style="width:100%; border-radius:14px; margin:4px 0 14px; display:block;">` : ''}
+      ${p.image ? `<img src="${p.image}" alt="" style="width:100%; max-height:420px; object-fit:cover; border-radius:14px; margin:4px 0 14px; display:block;">` : ''}
       ${p.text ? `<p class="entry-detail-text" style="white-space:pre-wrap;">${escapeHtml(p.text)}</p>` : ''}
       <div class="entry-link-row" style="margin-top:14px;">
         ${p.text ? `<button class="btn btn-ghost btn-sm speak-btn" data-text="${p.text.replace(/"/g,'&quot;')}">🔊 Écouter</button>` : ''}
