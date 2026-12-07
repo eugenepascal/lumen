@@ -658,6 +658,54 @@ function showVerseAfterPrayer(){
    la personne a sous les yeux, on détecte la situation réelle et on
    affiche uniquement les étapes qui s'appliquent, avec une courte
    illustration visuelle (icône + texte) à chaque étape. */
+/* ===== Invite native d'installation (Android, Chrome/Edge desktop) =====
+   Ces navigateurs déclenchent un événement "beforeinstallprompt" qu'on
+   peut intercepter pour proposer un vrai bouton "Installer" déclenchant
+   la boîte de dialogue native du navigateur — plutôt que de compter sur
+   le mini-bandeau automatique du navigateur, facilement manqué ou ignoré.
+   Safari (iOS et Mac) ne déclenche jamais cet événement : sur ces
+   plateformes, le guide pas-à-pas de detectInstallInfo() reste la seule
+   voie, et c'est très bien ainsi — Apple impose "Sur l'écran d'accueil"
+   depuis le bouton Partager. */
+let DEFERRED_INSTALL_PROMPT = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  DEFERRED_INSTALL_PROMPT = e;
+  upgradeInstallUI();
+});
+window.addEventListener('appinstalled', ()=>{
+  DEFERRED_INSTALL_PROMPT = null;
+  localStorage.setItem('lumen_install_banner_dismissed', '1');
+  const banner = document.getElementById('home-install-banner');
+  if(banner) banner.outerHTML = '<div id="home-install-banner"></div>';
+  showToast('Lumen est installée sur cet appareil 🎉');
+});
+async function triggerNativeInstall(){
+  if(!DEFERRED_INSTALL_PROMPT){ openInstallGuide(); return; }
+  const promptEvent = DEFERRED_INSTALL_PROMPT;
+  DEFERRED_INSTALL_PROMPT = null;
+  try{
+    promptEvent.prompt();
+    await promptEvent.userChoice;
+  }catch(e){ /* dialogue annulé ou déjà traité : rien à faire */ }
+  upgradeInstallUI();
+}
+/* beforeinstallprompt peut survenir après le premier affichage du bandeau
+   ou de la page "À propos" : cette fonction bascule les boutons déjà à
+   l'écran vers l'installation directe dès que l'événement est capté, sans
+   attendre un re-rendu complet de l'écran courant. */
+function upgradeInstallUI(){
+  const bannerBtn = document.getElementById('home-install-banner-btn');
+  if(bannerBtn){
+    bannerBtn.textContent = DEFERRED_INSTALL_PROMPT ? 'Installer' : 'Voir comment';
+    bannerBtn.onclick = DEFERRED_INSTALL_PROMPT ? triggerNativeInstall : openInstallGuide;
+  }
+  const aproposBtn = document.getElementById('apropos-install-btn');
+  if(aproposBtn){
+    aproposBtn.textContent = DEFERRED_INSTALL_PROMPT ? '⚡ Installer Lumen en un clic' : '📲 Voir comment installer';
+    aproposBtn.onclick = DEFERRED_INSTALL_PROMPT ? triggerNativeInstall : openInstallGuide;
+  }
+}
 function detectInstallInfo(){
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -730,11 +778,19 @@ function openInstallGuide(){
       <span class="install-guide-step-icon">${s.icon}</span>
       <span class="install-guide-step-text"><b>${i+1}.</b> ${escapeHtml(s.text)}</span>
     </div>`).join('');
+  /* Quand le navigateur a capté beforeinstallprompt (Chrome/Edge/Android),
+     on propose un bouton qui déclenche directement la vraie boîte de
+     dialogue d'installation, au-dessus des étapes manuelles — qui restent
+     affichées en secours si la personne préfère les suivre elle-même. */
+  const nativeBtnHTML = (DEFERRED_INSTALL_PROMPT && info.platform !== 'standalone')
+    ? `<button type="button" class="btn btn-gold" style="display:block; width:100%; margin-bottom:14px;" id="install-guide-native-btn">⚡ Installer en un clic</button>`
+    : '';
   backdrop.innerHTML = `
     <div class="install-guide-card" role="dialog" aria-label="${escapeHtml(info.title)}">
       <button type="button" class="install-guide-close" aria-label="Fermer">✕</button>
       <p class="install-guide-title">${info.title}</p>
       ${info.note ? `<p class="install-guide-note">${escapeHtml(info.note)}</p>` : `
+        ${nativeBtnHTML}
         <div class="install-guide-steps">${stepsHTML}</div>
         ${info.cta ? `<a class="btn btn-primary btn-sm" style="display:block; text-align:center; margin-top:12px;" href="${info.cta.href}" target="_blank" rel="noopener">${info.cta.label}</a>` : ''}
       `}
@@ -743,6 +799,8 @@ function openInstallGuide(){
   const close = ()=>{ backdrop.classList.remove('show'); setTimeout(()=> backdrop.remove(), 250); };
   backdrop.onclick = (e)=>{ if(e.target === backdrop) close(); };
   backdrop.querySelector('.install-guide-close').onclick = close;
+  const nativeBtn = document.getElementById('install-guide-native-btn');
+  if(nativeBtn) nativeBtn.onclick = ()=>{ close(); triggerNativeInstall(); };
   requestAnimationFrame(()=> backdrop.classList.add('show'));
 }
 function homeInstallBannerHTML(){
@@ -767,6 +825,7 @@ function wireHomeInstallBanner(){
     localStorage.setItem('lumen_install_banner_dismissed', '1');
     document.getElementById('home-install-banner').outerHTML = '<div id="home-install-banner"></div>';
   };
+  upgradeInstallUI();
 }
 
 /* Échappement HTML pour tout texte saisi par une personne (intention, prénom,
@@ -10882,6 +10941,7 @@ function renderApropos(){
     <div class="card" style="margin-top:12px;">
       <p class="eyebrow" style="color:var(--wine);">📲 Installer l'application</p>
       <p class="entry-detail-text" style="margin-bottom:10px;">Lumen s'installe directement depuis votre navigateur, sans passer par un App Store — elle apparaît ensuite comme une vraie application, en plein écran et même hors connexion.</p>
+      <button class="btn btn-gold btn-sm" id="apropos-install-btn" style="display:block; width:100%; margin-bottom:12px;">📲 Voir comment installer</button>
       <div class="grid" style="margin-top:6px;">
         <div class="card" style="box-shadow:none; border:1px solid var(--hairline); padding:12px;">
           <p class="day-title" style="font-size:14px; margin-bottom:4px;">💻 Mac</p>
@@ -10956,6 +11016,8 @@ function renderApropos(){
   `;
   document.getElementById('screen').innerHTML = html;
   loadPublicTestimonials().then(renderAproposTestimonials);
+  document.getElementById('apropos-install-btn').onclick = openInstallGuide;
+  upgradeInstallUI();
   document.getElementById('apropos-feedback-btn').onclick = openFeedbackModal;
   document.getElementById('apropos-contact-btn').onclick = ()=>{
     window.open('mailto:pasou1000@gmail.com?subject=' + encodeURIComponent('Remarque sur Lumen') + '&body=' + encodeURIComponent('Bonjour,\n\nJ\u2019utilise l\u2019application Lumen et je voulais partager ceci :\n\n'), '_blank');
