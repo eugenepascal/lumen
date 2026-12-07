@@ -1424,6 +1424,7 @@
   .mp-type-toggle{ display:flex; gap:6px; }
   .mp-type-btn.active, .mp-display-btn.active{ background:var(--wine); color:#fff; border-color:var(--wine); }
   .mp-card-image{ width:100%; border-radius:10px; margin-bottom:8px; display:block; }
+  #mp-image-hint.hidden, #mp-image-remove-btn.hidden{ display:none; }
 
   /* ===== "Mes prières" : mode d'affichage immersif en carte ===== */
   .mp-immersive{
