@@ -15108,6 +15108,9 @@ async function fetchAelfBibleChapter(code, chapter){
 function renderAelfBibleBooks(){
   const html = `<h2 class="section-title">📖 La Bible</h2>
     <p class="section-desc">Traduction liturgique officielle en français, le texte complet de l'AELF — comme sur aelf.org/bible.</p>
+    <div class="entry-link-row" style="gap:8px; flex-wrap:wrap; margin:4px 0 16px;">
+      <a href="https://www.bible.com/fr/versions/3751-srr23-nqaariit-ne-roog" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">🌍 Lire la Bible en sérère (Nqaariit ne Roog) ↗</a>
+    </div>
     <p class="eyebrow" style="color:var(--gold);">Ancien Testament</p>
     <div class="aelf-bible-list">${AELF_BIBLE_AT.map((b,i)=>`<button class="aelf-bible-row" data-aelf-book="${b.code}" data-aelf-name="${b.name.replace(/"/g,'&quot;')}">${i+1}. ${b.name}</button>`).join('')}</div>
     <p class="eyebrow" style="color:var(--gold); margin-top:16px;">Nouveau Testament</p>
