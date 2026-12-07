@@ -2320,6 +2320,59 @@ function buildFetesMobilesEntries(year){
   }));
 }
 
+/* ---------- Bandeau d'accueil : grandes fêtes, préparation, dimanche ----------
+   Sans serveur ni notification push (choix du 07/12/2026) : ce bandeau
+   s'affiche simplement en haut de l'accueil quand on ouvre l'application
+   le bon jour — le jour d'une grande fête, dans les 3 jours qui la
+   précèdent, ou un dimanche. Les dates mobiles sont recalculées à partir
+   de Pâques (comme pour buildFetesMobilesEntries). */
+function getGrandesFetesForYear(year){
+  const easter = getEasterDate(year);
+  return [
+    {key:'epiphanie-'+year, name:"l'Épiphanie", date:new Date(year,0,6), emoji:'⭐', about:"la manifestation de Jésus aux nations, figurée par les mages venus l'adorer"},
+    {key:'paques-'+year, name:"Pâques", date:new Date(easter.getFullYear(), easter.getMonth(), easter.getDate()), emoji:'🌅', about:"la résurrection du Christ, la plus grande fête chrétienne"},
+    {key:'ascension-'+year, name:"l'Ascension", date:addDays(easter,39), emoji:'☁️', about:"l'élévation du Christ ressuscité auprès du Père"},
+    {key:'pentecote-'+year, name:"la Pentecôte", date:addDays(easter,49), emoji:'🔥', about:"le don de l'Esprit Saint aux apôtres"},
+    {key:'assomption-'+year, name:"l'Assomption de Marie", date:new Date(year,7,15), emoji:'🌹', about:"Marie élevée corps et âme auprès de Dieu"},
+    {key:'toussaint-'+year, name:"la Toussaint", date:new Date(year,10,1), emoji:'✨', about:"tous les saints du Ciel, connus et inconnus"},
+    {key:'immaculee-'+year, name:"l'Immaculée Conception", date:new Date(year,11,8), emoji:'🌷', about:"Marie conçue sans péché"},
+    {key:'noel-'+year, name:"Noël", date:new Date(year,11,25), emoji:'⭐', about:"la naissance de Jésus-Christ"}
+  ];
+}
+function homeFetesBannerHTML(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const year = today.getFullYear();
+  const candidates = [year-1, year, year+1].flatMap(y => getGrandesFetesForYear(y).map(f=>{
+    const d = new Date(f.date); d.setHours(0,0,0,0); return {...f, date:d};
+  }));
+  const todayFete = candidates.find(f => f.date.getTime() === today.getTime());
+  if(todayFete){
+    return `<div class="card" style="background:linear-gradient(160deg, rgba(201,162,39,0.16), rgba(201,162,39,0.05)); border-left:4px solid var(--gold); margin-bottom:14px;">
+      <p class="eyebrow" style="color:var(--gold);">${todayFete.emoji} Aujourd'hui</p>
+      <p class="entry-detail-text" style="margin:4px 0 0; font-weight:600;">Joyeuse fête de ${todayFete.name} !</p>
+      <p class="entry-detail-text" style="margin:6px 0 0;">Nous célébrons aujourd'hui ${todayFete.about}. Belle fête à vous — et à tous ceux que vous aimez.</p>
+    </div>`;
+  }
+  const upcoming = candidates
+    .map(f => ({...f, days: Math.round((f.date - today) / 86400000)}))
+    .filter(f => f.days > 0 && f.days <= 3)
+    .sort((a,b) => a.days - b.days)[0];
+  if(upcoming){
+    return `<div class="card" style="background:linear-gradient(160deg, rgba(124,31,46,0.10), rgba(124,31,46,0.03)); border-left:4px solid var(--wine); margin-bottom:14px;">
+      <p class="eyebrow" style="color:var(--wine);">🕯️ Dans ${upcoming.days} jour${upcoming.days>1?'s':''}</p>
+      <p class="entry-detail-text" style="margin:4px 0 0; font-weight:600;">${upcoming.name} approche</p>
+      <p class="entry-detail-text" style="margin:6px 0 0;">Préparons-nous par la prière à célébrer ${upcoming.about}.</p>
+    </div>`;
+  }
+  if(today.getDay() === 0){
+    return `<div class="card" style="background:linear-gradient(160deg, rgba(124,31,46,0.10), rgba(124,31,46,0.03)); border-left:4px solid var(--wine); margin-bottom:14px;">
+      <p class="eyebrow" style="color:var(--wine);">⛪ Dimanche, jour du Seigneur</p>
+      <p class="entry-detail-text" style="margin:4px 0 0;">Pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.</p>
+    </div>`;
+  }
+  return '';
+}
+
 const THEMES = [
   {
     id:"bloque",
@@ -6101,6 +6154,7 @@ function homePage1HTML(){
     ${homeLivePresenceHTML()}
     ${homeUsageBannerHTML()}
     ${homeInstallBannerHTML()}
+    ${homeFetesBannerHTML()}
     ${missedJourneys.length ? `<div class="card home-journey-nudge-card" id="home-journey-nudge-card" style="border-left:4px solid var(--gold); margin-bottom:14px; cursor:pointer;" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
       <p class="eyebrow" style="color:var(--gold);">🕯️ Petit rappel, sans pression</p>
       <p class="entry-detail-text" style="margin:4px 0 0;">Vous n'avez pas encore continué aujourd'hui ${missedJourneys.length>1?'vos parcours en cours':'votre parcours en cours'} (${missedJourneys.map(x=>x.icon+' '+x.label).join(', ')}). Un jour manqué ne remet rien en cause — reprenez simplement quand vous êtes prêt(e).</p>
