@@ -2398,38 +2398,38 @@ function getGrandesFetesForYear(year){
     {key:'noel-'+year, name:"Noël", date:new Date(year,11,25), emoji:'⭐', about:"la naissance de Jésus-Christ"}
   ];
 }
+/* Bandeau compact qui annonce les grandes fêtes et le dimanche : une seule
+   ligne qui défile (façon bandeau d'infos), plutôt qu'une carte complète —
+   pour rester discret sur une page d'accueil déjà chargée, tout en restant
+   lisible (la personne peut la relire en boucle, le défilement recommence). */
 function homeFetesBannerHTML(){
   const today = new Date(); today.setHours(0,0,0,0);
   const year = today.getFullYear();
   const candidates = [year-1, year, year+1].flatMap(y => getGrandesFetesForYear(y).map(f=>{
     const d = new Date(f.date); d.setHours(0,0,0,0); return {...f, date:d};
   }));
+  let text = '', tone = 'gold';
   const todayFete = candidates.find(f => f.date.getTime() === today.getTime());
   if(todayFete){
-    return `<div class="card" style="background:linear-gradient(160deg, rgba(201,162,39,0.16), rgba(201,162,39,0.05)); border-left:4px solid var(--gold); margin-bottom:14px;">
-      <p class="eyebrow" style="color:var(--gold);">${todayFete.emoji} Aujourd'hui</p>
-      <p class="entry-detail-text" style="margin:4px 0 0; font-weight:600;">Joyeuse fête de ${todayFete.name} !</p>
-      <p class="entry-detail-text" style="margin:6px 0 0;">Nous célébrons aujourd'hui ${todayFete.about}. Belle fête à vous — et à tous ceux que vous aimez.</p>
-    </div>`;
+    text = `${todayFete.emoji} Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.`;
+    tone = 'gold';
+  } else {
+    const upcoming = candidates
+      .map(f => ({...f, days: Math.round((f.date - today) / 86400000)}))
+      .filter(f => f.days > 0 && f.days <= 3)
+      .sort((a,b) => a.days - b.days)[0];
+    if(upcoming){
+      text = `🕯️ Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.`;
+      tone = 'wine';
+    } else if(today.getDay() === 0){
+      text = `⛪ Dimanche, jour du Seigneur — pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.`;
+      tone = 'wine';
+    }
   }
-  const upcoming = candidates
-    .map(f => ({...f, days: Math.round((f.date - today) / 86400000)}))
-    .filter(f => f.days > 0 && f.days <= 3)
-    .sort((a,b) => a.days - b.days)[0];
-  if(upcoming){
-    return `<div class="card" style="background:linear-gradient(160deg, rgba(124,31,46,0.10), rgba(124,31,46,0.03)); border-left:4px solid var(--wine); margin-bottom:14px;">
-      <p class="eyebrow" style="color:var(--wine);">🕯️ Dans ${upcoming.days} jour${upcoming.days>1?'s':''}</p>
-      <p class="entry-detail-text" style="margin:4px 0 0; font-weight:600;">${upcoming.name} approche</p>
-      <p class="entry-detail-text" style="margin:6px 0 0;">Préparons-nous par la prière à célébrer ${upcoming.about}.</p>
-    </div>`;
-  }
-  if(today.getDay() === 0){
-    return `<div class="card" style="background:linear-gradient(160deg, rgba(124,31,46,0.10), rgba(124,31,46,0.03)); border-left:4px solid var(--wine); margin-bottom:14px;">
-      <p class="eyebrow" style="color:var(--wine);">⛪ Dimanche, jour du Seigneur</p>
-      <p class="entry-detail-text" style="margin:4px 0 0;">Pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.</p>
-    </div>`;
-  }
-  return '';
+  if(!text) return '<div id="home-fete-banner"></div>';
+  return `<div class="home-fete-banner home-fete-banner-${tone}" id="home-fete-banner">
+    <div class="home-fete-banner-track"><span class="home-fete-banner-text">${escapeHtml(text)}</span></div>
+  </div>`;
 }
 
 const THEMES = [
@@ -6224,6 +6224,7 @@ function homePage1HTML(){
         <button class="btn btn-gold btn-sm" id="home-name-save">Valider</button>
       </div>`}
 
+    <div class="home-divider"><span>✦</span></div>
     <div class="card home-guide-card" id="p1-guide-card" style="margin:12px 0 18px;">
       <span class="home-guide-icon">🗺️</span>
       <span class="home-guide-body">
