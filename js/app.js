@@ -258,6 +258,14 @@ async function activatePushNotifications(){
       showToast((n.title ? n.title+' — ' : '') + (n.body || 'Nouvelle notification'));
     });
     localStorage.setItem('lumen_push_enabled', '1');
+    /* Conserve le jeton pour pouvoir, plus tard, cibler précisément les
+       appareils depuis des Cloud Functions (aujourd'hui, les campagnes
+       manuelles de la console Firebase n'en ont pas besoin, elles touchent
+       directement tous les appareils enregistrés). Ne bloque jamais
+       l'activation en cas d'échec d'écriture. */
+    if(window.storage){
+      try{ await window.storage.set('fcm_token', { token, updatedAt: Date.now() }); }catch(e){}
+    }
     showToast("Notifications activées ✅");
     return true;
   }catch(e){
@@ -2459,37 +2467,42 @@ function getGrandesFetesForYear(year){
     {key:'noel-'+year, name:"Noël", date:new Date(year,11,25), emoji:'⭐', about:"la naissance de Jésus-Christ"}
   ];
 }
-/* Bandeau compact qui annonce les grandes fêtes et le dimanche : une seule
-   ligne qui défile (façon bandeau d'infos), plutôt qu'une carte complète —
-   pour rester discret sur une page d'accueil déjà chargée, tout en restant
-   lisible (la personne peut la relire en boucle, le défilement recommence). */
-function homeFetesBannerHTML(){
+/* Calcule le message du jour (grande fête, préparation à 3 jours, ou simple
+   dimanche) — factorisé pour être utilisé à la fois par le bandeau d'accueil
+   (homeFetesBannerHTML) et par le rappel sous forme de vraie notification
+   locale (checkReminders), afin que les deux restent toujours cohérents. */
+function computeFeteOfDay(){
   const today = new Date(); today.setHours(0,0,0,0);
   const year = today.getFullYear();
   const candidates = [year-1, year, year+1].flatMap(y => getGrandesFetesForYear(y).map(f=>{
     const d = new Date(f.date); d.setHours(0,0,0,0); return {...f, date:d};
   }));
-  let icon = '', text = '', tone = 'gold';
   const todayFete = candidates.find(f => f.date.getTime() === today.getTime());
   if(todayFete){
-    icon = todayFete.emoji;
-    text = `Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.`;
-    tone = 'gold';
-  } else {
-    const upcoming = candidates
-      .map(f => ({...f, days: Math.round((f.date - today) / 86400000)}))
-      .filter(f => f.days > 0 && f.days <= 3)
-      .sort((a,b) => a.days - b.days)[0];
-    if(upcoming){
-      icon = '🕯️';
-      text = `Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.`;
-      tone = 'wine';
-    } else if(today.getDay() === 0){
-      icon = '⛪';
-      text = `Dimanche, jour du Seigneur — pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.`;
-      tone = 'wine';
-    }
+    return { icon: todayFete.emoji, tone: 'gold',
+      text: `Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.` };
   }
+  const upcoming = candidates
+    .map(f => ({...f, days: Math.round((f.date - today) / 86400000)}))
+    .filter(f => f.days > 0 && f.days <= 3)
+    .sort((a,b) => a.days - b.days)[0];
+  if(upcoming){
+    return { icon: '🕯️', tone: 'wine',
+      text: `Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.` };
+  }
+  if(today.getDay() === 0){
+    return { icon: '⛪', tone: 'wine',
+      text: `Dimanche, jour du Seigneur — pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.` };
+  }
+  return null;
+}
+/* Bandeau compact qui annonce les grandes fêtes et le dimanche : une seule
+   ligne qui défile (façon bandeau d'infos), plutôt qu'une carte complète —
+   pour rester discret sur une page d'accueil déjà chargée, tout en restant
+   lisible (la personne peut la relire en boucle, le défilement recommence). */
+function homeFetesBannerHTML(){
+  const fete = computeFeteOfDay();
+  const icon = fete ? fete.icon : '', text = fete ? fete.text : '', tone = fete ? fete.tone : 'gold';
   if(!text) return '<div id="home-fete-banner"></div>';
   /* Le pictogramme reste fixe dans un badge rond (plutôt que de défiler avec
      le texte) — un petit repère visuel stable, légèrement animé, pendant que
@@ -16962,12 +16975,17 @@ function renderReglages(){
       <input type="time" id="reminder-angelus-soir" value="${REMINDERS.angelusSoir||'18:00'}">
       <label style="font-family:'Inter',sans-serif; font-size:12.5px; color:var(--ink-soft); display:block; margin:10px 0 4px;">Rappel du soir (prière libre)</label>
       <input type="time" id="reminder-evening" value="${REMINDERS.evening||''}">
+      <label style="display:flex; align-items:center; gap:8px; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink); margin:14px 0 0;">
+        <input type="checkbox" id="reminder-fetes-toggle" style="width:auto;" ${REMINDERS.fetes?'checked':''}>
+        🕯️ Me prévenir des grandes fêtes et du dimanche
+      </label>
+      <input type="time" id="reminder-fetes-time" value="${REMINDERS.fetesTime||'08:00'}" style="margin-top:6px;">
       <button class="btn btn-primary btn-sm" id="save-reminders-btn" style="margin-top:12px;">Activer les rappels</button>
       <p class="section-desc" style="margin-top:10px;">Statut des notifications : ${permission==='granted'?'✅ autorisées':permission==='denied'?'❌ refusées (à réactiver dans les réglages du navigateur)':'à autoriser'}</p>
     </div>
     <h2 class="section-title" style="font-size:16px;">📣 Notifications push</h2>
     <div class="card">
-      <p class="section-desc" style="margin-top:0;">Contrairement aux rappels ci-dessus, ces notifications peuvent arriver même quand Lumen est fermée. Elles ne sont pas automatiques : elles ne servent qu'à relayer, de temps en temps, un message d'encouragement à prier.</p>
+      <p class="section-desc" style="margin-top:0;">Contrairement aux rappels ci-dessus, ces notifications peuvent arriver même quand Lumen est fermée. Elles ne sont pas automatiques pour l'instant : elles servent à recevoir, de temps en temps, un message envoyé manuellement (encouragement à prier, grande annonce). Les alertes en temps réel (« quelqu'un vient de prier dans votre groupe », « votre binôme vous a écrit ») demandent un serveur dédié et arriveront dans une prochaine version.</p>
       <button class="btn btn-gold btn-sm" id="activate-push-btn">🔔 Activer les notifications</button>
       <p class="section-desc" style="margin-top:10px;">Statut : ${getPushEnabledLocal() ? '✅ activées sur cet appareil' : 'pas encore activées'}</p>
     </div>
@@ -17051,6 +17069,8 @@ function renderReglages(){
     REMINDERS.midi = document.getElementById('reminder-midi').value;
     REMINDERS.angelusSoir = document.getElementById('reminder-angelus-soir').value;
     REMINDERS.evening = document.getElementById('reminder-evening').value;
+    REMINDERS.fetes = document.getElementById('reminder-fetes-toggle').checked;
+    REMINDERS.fetesTime = document.getElementById('reminder-fetes-time').value || '08:00';
     await saveReminders(REMINDERS);
     showToast('Rappels enregistrés 🔔');
     render();
@@ -17157,6 +17177,20 @@ function checkReminders(){
       new Notification('Lumen', {body: `✝️ C'est l'heure de votre moment de prière commun du Carême${CAREME_MOMENT.label ? ' : '+CAREME_MOMENT.label : ''}`});
     }
     checkReminders._last = hm+'careme-moment';
+  }
+  /* Grandes fêtes / dimanche en vraie notification (et plus seulement un
+     bandeau sur l'accueil) — même contenu que ce bandeau (computeFeteOfDay),
+     une seule fois par jour, uniquement si la personne l'a activé. Comme les
+     autres rappels de cette fonction, cela ne fonctionne que tant que Lumen
+     reste ouverte quelque part dans le navigateur (pas d'app fermée) : un
+     vrai push qui réveille l'appareil demanderait des Cloud Functions côté
+     serveur, hors de portée sans passer au plan payant Firebase. */
+  if(REMINDERS.fetes && REMINDERS.fetesTime && REMINDERS.fetesTime===hm && checkReminders._last!==hm+'fetes'){
+    const fete = computeFeteOfDay();
+    if(fete && window.Notification && Notification.permission === 'granted'){
+      new Notification('Lumen', {body: `${fete.icon} ${fete.text}`});
+    }
+    checkReminders._last = hm+'fetes';
   }
 }
 
