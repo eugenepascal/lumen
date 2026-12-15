@@ -1813,12 +1813,24 @@
   .evangile-quote{ font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:14px; line-height:1.35; color:#fff; margin:0 0 10px; text-shadow:0 1px 6px rgba(0,0,0,0.35); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 
   /* Carte « Confier une intention » */
-  .home-confier-card{ display:flex; align-items:center; gap:12px; cursor:pointer; }
-  .home-confier-icon{ width:38px; height:38px; border-radius:50%; background:var(--gold-pale,#FBEAC4); color:var(--wine); display:flex; align-items:center; justify-content:center; font-size:17px; flex:none; }
-  .home-confier-text{ flex:1; display:flex; flex-direction:column; gap:2px; }
-  .home-confier-title{ font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; }
-  .home-confier-sub{ font-family:'Inter',sans-serif; font-size:12px; color:var(--ink-soft); }
-  .home-confier-chevron{ font-size:20px; color:var(--ink-soft); flex:none; }
+  /* ===== accueil : "Confier une intention" en mini-halo (même langage visuel
+     que la page Intentions dédiée — voir .intentions-hero/.intentions-sparkle
+     plus bas — en version compacte pour une carte d'accueil). ===== */
+  .home-confier-hero{
+    position:relative; overflow:hidden; display:flex; align-items:center; gap:12px;
+    border-radius:18px; padding:15px 16px; cursor:pointer; box-shadow:var(--shadow-warm);
+    background:linear-gradient(155deg, var(--wine) 0%, #9a3349 55%, var(--gold) 165%);
+  }
+  .home-confier-hero-icon{
+    position:relative; z-index:1; flex:none; width:42px; height:42px; border-radius:50%;
+    background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35);
+    display:flex; align-items:center; justify-content:center; font-size:18px; color:#FFF8EA;
+  }
+  .home-confier-hero-text{ position:relative; z-index:1; flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .home-confier-hero-title{ font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; color:#FFF8EA; }
+  .home-confier-hero-sub{ font-family:'Inter',sans-serif; font-size:11.5px; line-height:1.4; color:#FBE7C4; }
+  .home-confier-hero-sub strong{ color:#FFF8EA; }
+  .home-confier-hero-chevron{ position:relative; z-index:1; font-size:20px; color:#FFF8EA; opacity:0.85; flex:none; }
 
   /* Carte Lumen Guide */
   .home-guide-card{ display:flex; align-items:center; gap:12px; cursor:pointer; }
@@ -2943,6 +2955,51 @@
   }
   .home-usage-banner.open .home-usage-banner-detail{ max-height:120px; opacity:1; margin-top:8px; }
 
+  /* ===== accueil : "Le saviez-vous ?" repensé en mise en avant chiffrée =====
+     Le chiffre est visible tout de suite (badge pulsant + nombre en grand),
+     plus besoin de déplier pour le voir — le repli n'ouvre qu'une petite
+     phrase en plus. Classe propre à l'accueil, séparée de .home-usage-banner
+     ci-dessus (toujours utilisée telle quelle pour les boîtes "groupe"/
+     "binôme" génériques ci-dessous). */
+  .home-know-spotlight{
+    position:relative; overflow:hidden; border-radius:16px; padding:13px 16px;
+    margin:0 0 20px; background:linear-gradient(135deg, rgba(124,31,46,0.07), rgba(201,162,39,0.11));
+    border:1px solid rgba(201,162,39,0.3);
+  }
+  .home-know-spotlight::after{
+    content:''; position:absolute; top:-36px; right:-26px; width:104px; height:104px; border-radius:50%;
+    background:radial-gradient(circle, rgba(201,162,39,0.24), transparent 70%); pointer-events:none;
+  }
+  .home-know-spotlight-toggle{
+    position:relative; z-index:1; width:100%; display:flex; align-items:center; gap:12px;
+    background:none; border:none; padding:0; margin:0; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  }
+  .home-know-spotlight-icon{
+    flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:#FFF8EA; background:linear-gradient(160deg, var(--gold), var(--wine));
+    box-shadow:0 3px 10px rgba(124,31,46,0.32); animation:homeKnowSpotlightPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes homeKnowSpotlightPulse{
+    0%,100%{ transform:scale(1); box-shadow:0 3px 10px rgba(124,31,46,0.32); }
+    50%{ transform:scale(1.08); box-shadow:0 4px 14px rgba(124,31,46,0.42); }
+  }
+  .home-know-spotlight-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .home-know-spotlight-eyebrow{
+    font-family:'Inter',sans-serif; font-size:10.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.6px; color:var(--wine); opacity:0.85;
+  }
+  .home-know-spotlight-stat{ font-family:'Fraunces',serif; font-size:14px; color:var(--ink); line-height:1.3; }
+  .home-know-spotlight-stat strong{ color:var(--wine); font-size:16.5px; }
+  .home-know-spotlight-chevron{ position:relative; z-index:1; font-size:13px; color:var(--ink-soft); transition:transform 0.25s ease; flex:none; }
+  .home-know-spotlight.open .home-know-spotlight-chevron{ transform:rotate(180deg); }
+  .home-know-spotlight-detail{
+    position:relative; z-index:1; margin:0 0 0 50px; max-height:0; overflow:hidden; opacity:0;
+    font-family:'Inter',sans-serif; font-size:12.5px; line-height:1.5; color:var(--ink-soft);
+    transition:max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  }
+  .home-know-spotlight.open .home-know-spotlight-detail{ max-height:120px; opacity:1; margin-top:9px; }
+  @media (prefers-reduced-motion: reduce){ .home-know-spotlight-icon{ animation:none; } }
+
   /* ===== boîtes "Le saviez-vous ?" génériques (groupe de prière, binôme...) :
      même bandeau repliable, mais avec plus de place pour une courte liste. ===== */
   .know-box{ border-left-color:var(--gold); }
@@ -2987,12 +3044,27 @@
      boucle — plutôt qu'une carte complète qui alourdirait une page
      d'accueil déjà dense. */
   .home-fete-banner{
-    display:flex; align-items:center; height:38px; border-radius:10px;
-    margin:0 0 14px; padding:0 14px; overflow:hidden; position:relative;
+    display:flex; align-items:center; gap:10px; height:42px; border-radius:13px;
+    margin:0 0 14px; padding:0 14px 0 7px; overflow:hidden; position:relative;
   }
-  .home-fete-banner-gold{ background:linear-gradient(160deg, rgba(201,162,39,0.16), rgba(201,162,39,0.05)); border-left:4px solid var(--gold); }
-  .home-fete-banner-wine{ background:linear-gradient(160deg, rgba(124,31,46,0.10), rgba(124,31,46,0.03)); border-left:4px solid var(--wine); }
-  .home-fete-banner-track{ flex:1; position:relative; height:100%; overflow:hidden; }
+  .home-fete-banner-gold{ background:linear-gradient(160deg, rgba(201,162,39,0.18), rgba(201,162,39,0.06)); border:1px solid rgba(201,162,39,0.38); }
+  .home-fete-banner-wine{ background:linear-gradient(160deg, rgba(124,31,46,0.12), rgba(124,31,46,0.04)); border:1px solid rgba(124,31,46,0.32); }
+  /* Léger reflet qui balaie le bandeau de temps en temps — juste assez pour
+     attirer l'œil sans distraire de la lecture du message qui défile. */
+  .home-fete-banner::before{
+    content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+    background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);
+    transform:translateX(-120%); animation: lumenFeteShimmer 6s ease-in-out infinite;
+  }
+  @keyframes lumenFeteShimmer{ 0%, 55%{ transform:translateX(-120%); } 100%{ transform:translateX(120%); } }
+  .home-fete-banner-badge{
+    position:relative; z-index:1; flex:none; width:25px; height:25px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:13px;
+    background:rgba(255,255,255,0.6); box-shadow:0 1px 5px rgba(0,0,0,0.14);
+    animation: lumenFeteBadgePulse 2.6s ease-in-out infinite;
+  }
+  @keyframes lumenFeteBadgePulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.14); } }
+  .home-fete-banner-track{ position:relative; z-index:1; flex:1; height:100%; overflow:hidden; }
   .home-fete-banner-text{
     position:absolute; top:50%; left:0; transform:translate(-100%, -50%);
     white-space:nowrap; font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600; color:var(--ink);
@@ -3003,8 +3075,9 @@
     to{ transform:translate(100%, -50%); }
   }
   @media (prefers-reduced-motion: reduce){
-    .home-fete-banner{ height:auto; }
-    .home-fete-banner-track{ height:auto; padding:9px 0; }
+    .home-fete-banner{ height:auto; padding:10px 14px; }
+    .home-fete-banner::before, .home-fete-banner-badge{ animation:none; }
+    .home-fete-banner-track{ height:auto; }
     .home-fete-banner-text{ animation:none; position:static; transform:none; white-space:normal; }
   }
 

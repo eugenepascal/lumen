@@ -481,17 +481,25 @@ function refreshAuthUsageLine(){
   el.innerHTML = `🙏 <strong>${nf}</strong> personnes ont déjà prié avec Lumen cette semaine`;
   el.classList.remove('hidden');
 }
+/* "Le saviez-vous ?" repensé en mise en avant chiffrée : le nombre est
+   affiché tout de suite (badge pulsant + chiffre en grand), plutôt que
+   caché derrière un repli — on ouvre juste une petite phrase d'encouragement
+   en plus. Classe dédiée (home-know-spotlight) pour ne pas toucher au style
+   partagé .home-usage-banner/.know-box utilisé ailleurs (groupes, binômes). */
 function homeUsageBannerHTML(){
   if(!USAGE_STATS_CACHE || !USAGE_STATS_CACHE.week || USAGE_STATS_CACHE.week < 2) return '<div id="home-usage-banner"></div>';
   const n = USAGE_STATS_CACHE.week;
   const nf = n.toLocaleString('fr-FR');
-  return `<div class="card home-usage-banner" id="home-usage-banner">
-    <button type="button" class="home-usage-banner-toggle" id="home-usage-banner-toggle">
-      <span class="home-usage-banner-icon">🙏</span>
-      <span class="entry-detail-text" style="margin:0;">Le saviez-vous ?</span>
-      <span class="home-usage-banner-chevron" id="home-usage-banner-chevron">⌄</span>
+  return `<div class="home-know-spotlight" id="home-usage-banner">
+    <button type="button" class="home-know-spotlight-toggle" id="home-usage-banner-toggle">
+      <span class="home-know-spotlight-icon">🙏</span>
+      <span class="home-know-spotlight-text">
+        <span class="home-know-spotlight-eyebrow">Le saviez-vous ?</span>
+        <span class="home-know-spotlight-stat"><strong>${nf}</strong> personnes ont prié cette semaine</span>
+      </span>
+      <span class="home-know-spotlight-chevron" id="home-usage-banner-chevron">⌄</span>
     </button>
-    <p class="entry-detail-text home-usage-banner-detail" id="home-usage-banner-detail"><strong>${nf}</strong> personnes ont prié avec Lumen cette semaine — rejoignez-les.</p>
+    <p class="home-know-spotlight-detail" id="home-usage-banner-detail">Rejoignez-les : chaque prière compte, et vous n'êtes jamais seul(e) à prier avec Lumen.</p>
   </div>`;
 }
 function wireHomeUsageBanner(){
@@ -2461,10 +2469,11 @@ function homeFetesBannerHTML(){
   const candidates = [year-1, year, year+1].flatMap(y => getGrandesFetesForYear(y).map(f=>{
     const d = new Date(f.date); d.setHours(0,0,0,0); return {...f, date:d};
   }));
-  let text = '', tone = 'gold';
+  let icon = '', text = '', tone = 'gold';
   const todayFete = candidates.find(f => f.date.getTime() === today.getTime());
   if(todayFete){
-    text = `${todayFete.emoji} Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.`;
+    icon = todayFete.emoji;
+    text = `Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.`;
     tone = 'gold';
   } else {
     const upcoming = candidates
@@ -2472,15 +2481,21 @@ function homeFetesBannerHTML(){
       .filter(f => f.days > 0 && f.days <= 3)
       .sort((a,b) => a.days - b.days)[0];
     if(upcoming){
-      text = `🕯️ Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.`;
+      icon = '🕯️';
+      text = `Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.`;
       tone = 'wine';
     } else if(today.getDay() === 0){
-      text = `⛪ Dimanche, jour du Seigneur — pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.`;
+      icon = '⛪';
+      text = `Dimanche, jour du Seigneur — pensez à participer à la messe aujourd'hui, ou à prendre un temps de recueillement et de prière.`;
       tone = 'wine';
     }
   }
   if(!text) return '<div id="home-fete-banner"></div>';
+  /* Le pictogramme reste fixe dans un badge rond (plutôt que de défiler avec
+     le texte) — un petit repère visuel stable, légèrement animé, pendant que
+     le message glisse derrière lui. */
   return `<div class="home-fete-banner home-fete-banner-${tone}" id="home-fete-banner">
+    <span class="home-fete-banner-badge">${icon}</span>
     <div class="home-fete-banner-track"><span class="home-fete-banner-text">${escapeHtml(text)}</span></div>
   </div>`;
 }
@@ -6353,14 +6368,28 @@ function homePage1HTML(){
 
     ${homeTitleRowHTML('♡','Intentions de prière','linear-gradient(160deg, #C98A9A, #8A4A5E)', 'Voir toutes →', 'home-intentions-all-btn')}
     <div class="home-intentions-block">
-      <div class="card home-confier-card" id="home-confier-btn">
-        <span class="home-confier-icon">♡</span>
-        <span class="home-confier-text">
-          <span class="home-confier-title">Confier une intention</span>
-          <span class="home-confier-sub">Vous n'êtes pas seul. Nous prions avec vous.</span>
-        </span>
-        <span class="home-confier-chevron">›</span>
-      </div>
+      ${(()=>{
+        /* Même langage visuel (halo dégradé + éclats) que la page "Intentions"
+           dédiée, en version compacte pour l'accueil — avec un vrai chiffre
+           vivant plutôt qu'une phrase générique, dès qu'on en a un assez
+           parlant (même logique de seuil que le bandeau "Le saviez-vous ?"). */
+        const allInt = [...INTENTIONS, ...PRIVATE_INTENTIONS];
+        const totalPrayers = allInt.reduce((sum,x)=> sum + (x.prayers||0), 0);
+        const sub = allInt.length >= 3
+          ? `<strong>${allInt.length}</strong> intentions déposées${totalPrayers>0 ? `, <strong>${totalPrayers}</strong> prières offertes` : ''} — vous n'êtes pas seul(e)`
+          : `Vous n'êtes pas seul(e). Nous prions avec vous.`;
+        return `<div class="home-confier-hero" id="home-confier-btn">
+          <span class="intentions-sparkle" style="top:10%; left:10%; animation-duration:3.3s;">✨</span>
+          <span class="intentions-sparkle" style="top:55%; right:12%; animation-duration:4.4s; animation-delay:-1.6s; font-size:11px;">✨</span>
+          <span class="intentions-sparkle" style="bottom:12%; left:40%; animation-duration:3.8s; animation-delay:-2.3s; font-size:12px;">✨</span>
+          <span class="home-confier-hero-icon">♡</span>
+          <span class="home-confier-hero-text">
+            <span class="home-confier-hero-title">Confier une intention</span>
+            <span class="home-confier-hero-sub">${sub}</span>
+          </span>
+          <span class="home-confier-hero-chevron">›</span>
+        </div>`;
+      })()}
     </div>
   `;
 }
