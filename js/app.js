@@ -116,6 +116,23 @@ Pour retrouver Lumen aussi facilement qu'une app, sans repasser par vos emails :
    WELCOME_EMAIL_LANG) — on ne peut pas deviner wolof/sérère/jola depuis la
    langue du navigateur (contrairement au français/anglais), d'où ce choix
    explicite plutôt qu'une détection automatique. */
+/* Envoi effectif (factorisé) : utilisé soit tout de suite après l'inscription
+   (Google/Facebook — adresse déjà vérifiée par le fournisseur), soit plus
+   tard une fois l'email confirmé (voir maybeSendPendingWelcomeEmail
+   ci-dessous pour le cas email/mot de passe). */
+async function _dispatchWelcomeEmail(user, providerLabel, lang){
+  const useLang = (lang && EMAILJS_TEMPLATE_IDS[lang] && !EMAILJS_TEMPLATE_IDS[lang].startsWith('REMPLACER')) ? lang : 'fr';
+  const templateId = EMAILJS_TEMPLATE_IDS[useLang];
+  if(!templateId || templateId.startsWith('REMPLACER')) return; // même le FR n'est pas encore configuré
+  await loadEmailJS();
+  await window.emailjs.send(EMAILJS_SERVICE_ID, templateId, {
+    to_email: user.email,
+    to_name: user.displayName || USER_NAME || 'vous',
+    provider: providerLabel || 'email',
+    app_link: 'https://lumenapp.website/',
+    install_guide_html: pwaInstallTutorialHTML(useLang)
+  });
+}
 async function maybeSendWelcomeEmail(user, providerLabel, lang){
   try{
     if(!user || !user.email) return;
@@ -123,19 +140,49 @@ async function maybeSendWelcomeEmail(user, providerLabel, lang){
     if(!window.storage) return;
     const already = await window.storage.get('welcome_email_sent');
     if(already && already.value) return;
+    /* Pour un compte email/mot de passe, Firebase ne vérifie jamais que
+       l'adresse saisie existe vraiment avant de créer le compte : une simple
+       faute de frappe (ex. "fd885402@gmail.com" au lieu de la vraie adresse)
+       donne un compte parfaitement valide mais une adresse injoignable —
+       l'email de bienvenue envoyé dessus revient alors en échec de
+       distribution dans la boîte du compte connecté à EmailJS. On attend
+       donc que la personne ait cliqué le lien de confirmation avant de lui
+       envoyer quoi que ce soit (voir maybeSendPendingWelcomeEmail, appelée à
+       chaque connexion, qui rattrape l'envoi dès que c'est le cas). Google
+       et Facebook n'ont pas ce problème : leur adresse est déjà vérifiée par
+       le fournisseur avant même la création du compte Lumen. */
+    if(providerLabel === 'email' && !user.emailVerified){
+      await window.storage.set('welcome_email_pending_verification', { provider: providerLabel, lang: lang || 'fr' });
+      return;
+    }
     await window.storage.set('welcome_email_sent', true); // posé avant l'envoi pour éviter un doublon en cas de double-déclenchement
-    const useLang = (lang && EMAILJS_TEMPLATE_IDS[lang] && !EMAILJS_TEMPLATE_IDS[lang].startsWith('REMPLACER')) ? lang : 'fr';
-    const templateId = EMAILJS_TEMPLATE_IDS[useLang];
-    if(!templateId || templateId.startsWith('REMPLACER')) return; // même le FR n'est pas encore configuré
-    await loadEmailJS();
-    await window.emailjs.send(EMAILJS_SERVICE_ID, templateId, {
-      to_email: user.email,
-      to_name: user.displayName || USER_NAME || 'vous',
-      provider: providerLabel || 'email',
-      app_link: 'https://lumenapp.website/',
-      install_guide_html: pwaInstallTutorialHTML(useLang)
-    });
+    await _dispatchWelcomeEmail(user, providerLabel, lang);
   }catch(e){ console.warn("Email de bienvenue non envoyé :", e); }
+}
+/* Rattrape l'envoi différé ci-dessus : appelée à chaque connexion (pas
+   seulement à l'inscription), elle envoie enfin l'email de bienvenue dès que
+   l'adresse email/mot de passe est confirmée — jamais avant, jamais deux
+   fois. Sans effet si rien n'est en attente ou si l'email n'est toujours pas
+   vérifié. */
+async function maybeSendPendingWelcomeEmail(user){
+  try{
+    if(!user || !user.email) return;
+    if(!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('REMPLACER')) return;
+    if(!window.storage) return;
+    const pending = await window.storage.get('welcome_email_pending_verification');
+    if(!pending || !pending.value) return; // rien en attente : on ne fait même pas l'aller-retour reload()
+    const already = await window.storage.get('welcome_email_sent');
+    if(already && already.value) return;
+    /* user.emailVerified n'est fiable qu'après un reload() explicite — la
+       session persistée ne le met pas forcément à jour toute seule quand la
+       confirmation s'est faite entre-temps (lien cliqué dans un autre onglet
+       ou un autre appareil). */
+    try{ await user.reload(); }catch(e){ /* hors-ligne : on retentera à la prochaine connexion */ }
+    if(!user.emailVerified) return;
+    await window.storage.set('welcome_email_sent', true);
+    await window.storage.delete('welcome_email_pending_verification');
+    await _dispatchWelcomeEmail(user, pending.value.provider || 'email', pending.value.lang || 'fr');
+  }catch(e){ console.warn("Email de bienvenue (différé) non envoyé :", e); }
 }
 let PENDING_WELCOME_PROVIDER = null;
 /* Pour l'instant, seul le français est actif (le sélecteur wolof/sérère/jola
@@ -1624,6 +1671,12 @@ async function startAuthFlow(){
               providerLabel = pid.includes('facebook') ? 'Facebook' : pid.includes('google') ? 'Google' : 'email';
             }
             maybeSendWelcomeEmail(user, providerLabel, WELCOME_EMAIL_LANG);
+          } else {
+            /* Pas une nouvelle inscription : si un email de bienvenue était
+               resté en attente de confirmation (compte email/mot de passe),
+               on vérifie ici — à chaque connexion — si elle a eu lieu entre
+               temps, pour l'envoyer enfin. */
+            maybeSendPendingWelcomeEmail(user);
           }
           PENDING_WELCOME_PROVIDER = null;
           migrateGuestDataToAccount(user.uid).then(startApp);
