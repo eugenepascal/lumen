@@ -1502,7 +1502,8 @@
      une carte image+titre+résumé par brève, avec accroche visuelle au
      scroll-snap pour un rendu fluide au doigt comme à la souris. */
   .news-carousel{ display:flex; gap:12px; overflow-x:auto; padding:4px 2px 10px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-  .news-card{ flex:0 0 auto; width:220px; background:var(--vellum-light); border:1px solid var(--hairline); border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; scroll-snap-align:start; box-shadow:var(--shadow); }
+  .news-card{ flex:0 0 auto; width:220px; background:var(--vellum-light); border:1px solid var(--hairline); border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; scroll-snap-align:start; box-shadow:var(--shadow); transition:transform 0.18s ease, box-shadow 0.18s ease; }
+  @media (hover:hover){ .news-card:hover{ transform:translateY(-3px); box-shadow:0 10px 22px rgba(60,30,50,0.16); } }
   .news-card-img{ display:block; width:100%; height:120px; object-fit:cover; background:var(--gold-pale); }
   .news-card-img-fallback{ display:flex; align-items:center; justify-content:center; font-size:34px; }
   .news-card-body{ padding:10px 12px 14px; }
@@ -1580,7 +1581,8 @@
   .novena-hero-title{ text-align:center; font-family:'Fraunces',serif; font-size:23px; font-weight:600; color:var(--ink); margin:0 0 8px; }
   .novena-hero-desc{ text-align:center; font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink-soft); margin:0 0 4px; padding:0 8px; }
   /* --- Hozana-style cards --- */
-  .hoz-card{ padding:0; overflow:hidden; cursor:pointer; }
+  .hoz-card{ padding:0; overflow:hidden; cursor:pointer; transition:transform 0.18s ease, box-shadow 0.18s ease; }
+  @media (hover:hover){ .hoz-card:hover{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(60,30,50,0.18); } }
   .hoz-card-img{ position:relative; height:132px; background:var(--gold-pale); display:flex; align-items:center; justify-content:center; }
   .hoz-card-img img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; }
   .hoz-card-progress-pill{ position:absolute; top:9px; right:9px; background:rgba(20,10,10,0.72); color:#fff; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:999px; }
@@ -1734,7 +1736,8 @@
   .home-shortcuts-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:18px 10px; margin-bottom:10px; }
   .home-shortcut{ display:flex; flex-direction:column; align-items:center; gap:7px; background:none; border:none; padding:0; cursor:pointer; font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; transition:transform 0.18s ease; }
   .home-shortcut:active{ transform:scale(0.94); }
-  .home-shortcut-img{ width:58px; height:58px; border-radius:18px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg, #F4E3C4, #E7C98C); box-shadow:0 3px 8px rgba(96,69,50,0.18); font-size:24px; }
+  @media (hover:hover){ .home-shortcut:hover{ transform:translateY(-3px); } .home-shortcut:hover .home-shortcut-img{ box-shadow:0 8px 18px rgba(96,69,50,0.28), inset 0 0 0 2px rgba(255,255,255,0.5); } }
+  .home-shortcut-img{ width:58px; height:58px; border-radius:18px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg, #F4E3C4, #E7C98C); box-shadow:0 3px 8px rgba(96,69,50,0.18); font-size:24px; transition:box-shadow 0.18s ease; }
   .home-shortcut-img img{ width:100%; height:100%; object-fit:cover; }
   .home-shortcut-label{ font-family:'Inter',sans-serif; font-size:11px; font-weight:600; text-align:center; color:var(--ink); line-height:1.25; }
 
@@ -1743,9 +1746,17 @@
 
   /* Carte compacte « Ma progression » : vignette carrée + titre + barre de progression,
      comme dans la maquette (les deux cartes tiennent côte à côte sur un téléphone). */
-  .home-progress-card{ padding:10px; display:flex; flex-direction:column; gap:8px; cursor:pointer; height:100%; box-sizing:border-box; }
-  .home-progress-card-img{ width:100%; aspect-ratio:1.5/1; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .home-progress-card{ padding:10px; display:flex; flex-direction:column; gap:8px; cursor:pointer; height:100%; box-sizing:border-box; transition:transform 0.18s ease, box-shadow 0.18s ease; }
+  @media (hover:hover){ .home-progress-card:hover{ transform:translateY(-3px); box-shadow:0 12px 24px rgba(60,30,50,0.17); } }
+  .home-progress-card-img{ position:relative; width:100%; aspect-ratio:1.5/1; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:26px; }
   .home-progress-card-img img{ width:100%; height:100%; object-fit:cover; }
+  /* Petit repère d'identité toujours visible (même quand la photo charge),
+     plutôt qu'un pictogramme qu'on ne voit qu'en cas d'échec de l'image. */
+  .home-progress-card-badge{
+    position:absolute; bottom:6px; right:6px; width:23px; height:23px; border-radius:50%;
+    background:rgba(255,255,255,0.88); display:flex; align-items:center; justify-content:center;
+    font-size:11.5px; box-shadow:0 1px 5px rgba(0,0,0,0.3);
+  }
   .home-progress-card-body{ display:flex; flex-direction:column; gap:3px; flex:1; }
   .home-progress-card-title{ font-family:'Fraunces',serif; font-weight:600; font-size:13.5px; margin:0; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .home-progress-card-sub{ font-family:'Inter',sans-serif; font-size:11px; color:var(--ink-soft); margin:0; }
@@ -1805,10 +1816,17 @@
   .evangile-hero{ position:relative; height:178px; border-radius:20px; overflow:hidden; margin:0 0 4px; cursor:default; }
   .evangile-hero img{ width:100%; height:100%; object-fit:cover; display:block; }
   .evangile-hero-scrim{
-    position:absolute; inset:0;
+    position:absolute; inset:0; z-index:1;
     background: linear-gradient(0deg, rgba(20,10,10,0.88) 0%, rgba(20,10,10,0.38) 58%, rgba(20,10,10,0.08) 100%);
   }
-  .evangile-hero-body{ position:absolute; left:16px; right:16px; bottom:14px; margin:0; }
+  /* Petit guillemet décoratif, en filigrane — une touche littéraire discrète
+     sur les grandes citations de l'accueil (Évangile du jour, Méditation du
+     jour), au-dessus de l'image mais sous le texte. */
+  .evangile-hero::before{
+    content:'❝'; position:absolute; z-index:1; top:-20px; left:12px;
+    font-family:'Fraunces',serif; font-size:86px; line-height:1; color:rgba(255,255,255,0.18); pointer-events:none;
+  }
+  .evangile-hero-body{ position:absolute; z-index:2; left:16px; right:16px; bottom:14px; margin:0; }
   .evangile-ref{ font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.3px; color:var(--gold-light,#F4E3C4); margin:0 0 6px; min-height:13px; }
   .evangile-quote{ font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:14px; line-height:1.35; color:#fff; margin:0 0 10px; text-shadow:0 1px 6px rgba(0,0,0,0.35); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 
@@ -1820,7 +1838,9 @@
     position:relative; overflow:hidden; display:flex; align-items:center; gap:12px;
     border-radius:18px; padding:15px 16px; cursor:pointer; box-shadow:var(--shadow-warm);
     background:linear-gradient(155deg, var(--wine) 0%, #9a3349 55%, var(--gold) 165%);
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
   }
+  @media (hover:hover){ .home-confier-hero:hover{ transform:translateY(-3px); box-shadow:0 14px 28px rgba(124,31,46,0.32); } }
   .home-confier-hero-icon{
     position:relative; z-index:1; flex:none; width:42px; height:42px; border-radius:50%;
     background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35);
@@ -1832,9 +1852,44 @@
   .home-confier-hero-sub strong{ color:#FFF8EA; }
   .home-confier-hero-chevron{ position:relative; z-index:1; font-size:20px; color:#FFF8EA; opacity:0.85; flex:none; }
 
+  /* ===== accueil : "petit rappel" (parcours pas encore repris aujourd'hui) =====
+     Même famille visuelle que les autres mises en avant de l'accueil (icône
+     en badge dégradé + fond teinté), à la place de l'ancienne carte neutre à
+     simple filet doré. */
+  .home-nudge-card{
+    position:relative; display:flex; align-items:center; gap:12px; cursor:pointer;
+    border-radius:16px; padding:13px 15px; margin-bottom:14px;
+    background:linear-gradient(135deg, rgba(201,162,39,0.14), rgba(201,162,39,0.045));
+    border:1px solid rgba(201,162,39,0.32); transition:transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  @media (hover:hover){ .home-nudge-card:hover{ transform:translateY(-2px); box-shadow:0 10px 20px rgba(201,162,39,0.22); } }
+  .home-nudge-icon{
+    flex:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:#fff; background:linear-gradient(160deg, var(--gold), #B8863B);
+    box-shadow:0 2px 9px rgba(184,134,59,0.38);
+  }
+  .home-nudge-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .home-nudge-eyebrow{ font-family:'Inter',sans-serif; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#8A6520; }
+  .home-nudge-body{ font-family:'Inter',sans-serif; font-size:12.5px; line-height:1.4; color:var(--ink-soft); }
+  .home-nudge-chevron{ font-size:18px; color:var(--ink-soft); flex:none; }
+
   /* Carte Lumen Guide */
-  .home-guide-card{ display:flex; align-items:center; gap:12px; cursor:pointer; }
-  .home-guide-icon{ width:40px; height:40px; border-radius:50%; background:linear-gradient(160deg, #D9A35C, #B8863B); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+  .home-guide-card{ display:flex; align-items:center; gap:12px; cursor:pointer; transition:transform 0.18s ease, box-shadow 0.18s ease; }
+  @media (hover:hover){ .home-guide-card:hover{ transform:translateY(-3px); } }
+  .home-guide-icon{
+    position:relative; width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(160deg, #D9A35C, #B8863B); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:18px; flex:none;
+  }
+  /* Léger halo pulsant derrière l'icône — une invitation discrète à toucher
+     ce premier repère, sans être une animation envahissante. */
+  .home-guide-icon::before{
+    content:''; position:absolute; inset:-5px; border-radius:50%;
+    background:radial-gradient(circle, rgba(217,163,92,0.45), transparent 72%);
+    animation: homeGuidePulse 2.8s ease-in-out infinite; z-index:-1;
+  }
+  @keyframes homeGuidePulse{ 0%,100%{ transform:scale(0.85); opacity:0.6; } 50%{ transform:scale(1.25); opacity:0.15; } }
+  @media (prefers-reduced-motion: reduce){ .home-guide-icon::before{ animation:none; } }
   .home-guide-body{ flex:1; display:flex; flex-direction:column; gap:3px; }
   .home-guide-title{ font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; display:flex; align-items:center; gap:7px; }
   .home-guide-badge{ background:var(--wine); color:#fff; font-family:'Inter',sans-serif; font-size:9px; font-weight:700; padding:2px 7px; border-radius:999px; letter-spacing:0.03em; }

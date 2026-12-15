@@ -6282,9 +6282,13 @@ function homePage1HTML(){
     ${homeUsageBannerHTML()}
     ${homeInstallBannerHTML()}
     ${homeFetesBannerHTML()}
-    ${missedJourneys.length ? `<div class="card home-journey-nudge-card" id="home-journey-nudge-card" style="border-left:4px solid var(--gold); margin-bottom:14px; cursor:pointer;" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
-      <p class="eyebrow" style="color:var(--gold);">🕯️ Petit rappel, sans pression</p>
-      <p class="entry-detail-text" style="margin:4px 0 0;">Vous n'avez pas encore continué aujourd'hui ${missedJourneys.length>1?'vos parcours en cours':'votre parcours en cours'} (${missedJourneys.map(x=>x.icon+' '+x.label).join(', ')}). Un jour manqué ne remet rien en cause — reprenez simplement quand vous êtes prêt(e).</p>
+    ${missedJourneys.length ? `<div class="home-nudge-card" id="home-journey-nudge-card" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
+      <span class="home-nudge-icon">🕯️</span>
+      <span class="home-nudge-text">
+        <span class="home-nudge-eyebrow">Petit rappel, sans pression</span>
+        <span class="home-nudge-body">Vous n'avez pas encore continué aujourd'hui ${missedJourneys.length>1?'vos parcours en cours':'votre parcours en cours'} (${missedJourneys.map(x=>x.icon+' '+x.label).join(', ')}). Un jour manqué ne remet rien en cause.</span>
+      </span>
+      <span class="home-nudge-chevron">›</span>
     </div>` : ''}
     ${USER_NAME ? '' : `
       <div class="home-name-prompt" style="margin:10px 0 2px;">
@@ -6947,6 +6951,7 @@ function homeProgressCardHTML({img, icon, bg, title, sub, current, total, footno
   return `<div class="card home-progress-card ${extraClass||''}" ${attrs||''}>
     <div class="home-progress-card-img" style="background:${bg||'var(--gold-pale)'};">
       ${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='${icon||'🕯️'}'">` : (icon||'🕯️')}
+      ${img ? `<span class="home-progress-card-badge">${icon||'🕯️'}</span>` : ''}
     </div>
     <div class="home-progress-card-body">
       <p class="home-progress-card-title">${title}</p>
