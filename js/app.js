@@ -6349,18 +6349,9 @@ function homePage1HTML(){
       <p class="home-plain-sub">${t('homeSubtitle')}.</p>
     </div>
     ${homeLivePresenceHTML()}
-    ${homeUsageBannerHTML()}
-    ${homeInstallBannerHTML()}
     ${homeFetesBannerHTML()}
     ${homeWeekStripHTML()}
-    ${missedJourneys.length ? `<div class="home-nudge-card" id="home-journey-nudge-card" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
-      <span class="home-nudge-icon">🕯️</span>
-      <span class="home-nudge-text">
-        <span class="home-nudge-eyebrow">Petit rappel, sans pression</span>
-        <span class="home-nudge-body">Vous n'avez pas encore continué aujourd'hui ${missedJourneys.length>1?'vos parcours en cours':'votre parcours en cours'} (${missedJourneys.map(x=>x.icon+' '+x.label).join(', ')}). Un jour manqué ne remet rien en cause.</span>
-      </span>
-      <span class="home-nudge-chevron">›</span>
-    </div>` : ''}
+    ${homeInstallBannerHTML()}
     ${USER_NAME ? '' : `
       <div class="home-name-prompt" style="margin:10px 0 2px;">
         <input type="text" id="home-name-input" placeholder="Comment souhaitez-vous qu'on vous appelle ?">
@@ -6368,6 +6359,7 @@ function homePage1HTML(){
       </div>`}
 
     <div class="home-divider"><span>✦</span></div>
+    ${PRAYER_XP === 0 ? `
     <div class="card home-guide-card" id="p1-guide-card" style="margin:12px 0 18px;">
       <span class="home-guide-icon">🗺️</span>
       <span class="home-guide-body">
@@ -6375,7 +6367,7 @@ function homePage1HTML(){
         <span class="home-guide-sub">Posez une question à Lumen Guide, votre compagnon pour explorer l'application.</span>
       </span>
       <span class="home-guide-chevron">›</span>
-    </div>
+    </div>` : ''}
 
     ${homeTitleRowHTML('☀️','Évangile du jour','linear-gradient(160deg, #D9A35C, #B8863B)', '', 'home-evangile-ref', true)}
     <figure class="evangile-hero" id="home-evangile-card">
@@ -6386,20 +6378,6 @@ function homePage1HTML(){
         <div style="text-align:right;"><button class="btn btn-primary btn-sm" id="home-evangile-cta">Lire et méditer →</button></div>
       </figcaption>
     </figure>
-
-    ${homeTitleRowHTML('🌹','Marie & saint Joseph','linear-gradient(160deg, #C98A9A, #8A4A5E)')}
-    <div class="home-progress-scroll" style="margin-bottom:18px;">
-      <div class="home-progress-item">${homeProgressCardHTML({
-        img: HUB_HERO_IMAGES.marie, icon:'🌹', bg:'#7C1F2E',
-        title:'Marie, Mère de Dieu', sub:'Prières, fêtes et apparitions mariales',
-        ctaLabel:'Découvrir →', attrs:'data-goto-primary="marie" data-goto-sub="accueil-marie"'
-      })}</div>
-      <div class="home-progress-item">${homeProgressCardHTML({
-        img: HUB_HERO_IMAGES.joseph, icon:'🪵', bg:'#5C4328',
-        title:'Saint Joseph', sub:'Prières, neuvaines et fêtes de saint Joseph',
-        ctaLabel:'Découvrir →', attrs:'data-goto-primary="joseph" data-goto-sub="accueil-joseph"'
-      })}</div>
-    </div>
 
     ${homeTitleRowHTML('🔥','Mes raccourcis','linear-gradient(160deg, #D9A35C, #B8863B)', 'Personnaliser ⊞', 'home-personalize-btn')}
     <div class="home-shortcuts-grid">${HOME_SHORTCUTS.map(s=>`
@@ -6466,6 +6444,30 @@ function homePage1HTML(){
         </div>`;
       })()}
     </div>
+
+    ${homeTitleRowHTML('🌹','Marie & saint Joseph','linear-gradient(160deg, #C98A9A, #8A4A5E)')}
+    <div class="home-progress-scroll" style="margin-bottom:18px;">
+      <div class="home-progress-item">${homeProgressCardHTML({
+        img: HUB_HERO_IMAGES.marie, icon:'🌹', bg:'#7C1F2E',
+        title:'Marie, Mère de Dieu', sub:'Prières, fêtes et apparitions mariales',
+        ctaLabel:'Découvrir →', attrs:'data-goto-primary="marie" data-goto-sub="accueil-marie"'
+      })}</div>
+      <div class="home-progress-item">${homeProgressCardHTML({
+        img: HUB_HERO_IMAGES.joseph, icon:'🪵', bg:'#5C4328',
+        title:'Saint Joseph', sub:'Prières, neuvaines et fêtes de saint Joseph',
+        ctaLabel:'Découvrir →', attrs:'data-goto-primary="joseph" data-goto-sub="accueil-joseph"'
+      })}</div>
+    </div>
+
+    ${missedJourneys.length ? `<div class="home-nudge-card" id="home-journey-nudge-card" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
+      <span class="home-nudge-icon">🕯️</span>
+      <span class="home-nudge-text">
+        <span class="home-nudge-eyebrow">Petit rappel, sans pression</span>
+        <span class="home-nudge-body">Vous n'avez pas encore continué aujourd'hui ${missedJourneys.length>1?'vos parcours en cours':'votre parcours en cours'} (${missedJourneys.map(x=>x.icon+' '+x.label).join(', ')}). Un jour manqué ne remet rien en cause.</span>
+      </span>
+      <span class="home-nudge-chevron">›</span>
+    </div>` : ''}
+    ${homeUsageBannerHTML()}
   `;
 }
 function loadHomeEvangileCard(){
