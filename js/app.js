@@ -5869,12 +5869,25 @@ function getSaintOfDay(){
   const key = todayKey();
   const exact = SAINTS.find(s => s.d === key);
   if(exact) return {saint: exact, isFeast:true};
-  const idx = dayOfYear() % SAINTS.length;
-  return {saint: SAINTS[idx], isFeast:false};
+  /* Pas de saint fixe connu localement pour cette date précise : on ne
+     prétend plus qu'un saint tiré « au hasard » (dayOfYear() % longueur,
+     sans aucun lien avec la vraie date) dans la liste est « celui du jour »
+     — ça pouvait par exemple afficher saint Juan Diego (fêté le 9 décembre)
+     un 16 décembre. On renvoie un espace réservé honnête ; la carte "Saint
+     du jour" de l'accueil complète ensuite ça de façon asynchrone avec le
+     vrai jour liturgique (ex. "3ème semaine de l'Avent") via loadHomeSaintCard(). */
+  return {
+    saint: {
+      d:'', name:'Jour de férie',
+      bio:"Aucun saint particulier n'est inscrit au calendrier romain pour cette date précise — c'est un jour de férie, propice à la prière dans la simplicité du quotidien.",
+      prayer:"Seigneur, dans la simplicité de ce jour sans fête particulière, apprenez-moi à vous reconnaître dans l'ordinaire."
+    },
+    isFeast:false
+  };
 }
 function frenchDate(){
   const d = new Date();
-  return d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  return d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
 
 /* ---------- flèche de retour globale, fixe en haut de l'écran ---------- */
@@ -6494,6 +6507,52 @@ function loadHomeEvangileCard(){
     if(cta) cta.onclick = ()=> goTo('prier','textes-du-jour');
   });
 }
+/* Rempli de façon asynchrone par loadHomeSaintCard() une fois l'AELF chargée
+   (ou par getSaintOfDay() directement quand on a une correspondance exacte
+   et fiable dans la liste locale) — sert de source de vérité au clic sur
+   la carte "Saint du jour", pour ne jamais rouvrir un saint différent de
+   celui affiché à l'écran. */
+let HOME_SAINT_TODAY = null;
+function loadHomeSaintCard(){
+  fetchAelfDuJour().then(json=>{
+    const titleEl = document.getElementById('p2-saint-title');
+    const dateEl = document.getElementById('p2-saint-date');
+    const subEl = document.getElementById('p2-saint-sub');
+    const ctaBtn = document.getElementById('p2-saint-cta');
+    if(!titleEl) return; // la carte n'est plus à l'écran (changement de page)
+    const {saint: localSaint, isFeast: localIsFeast} = getSaintOfDay();
+    if(localIsFeast){
+      // Correspondance exacte et fiable dans notre liste locale : pas besoin
+      // de la remplacer par l'AELF.
+      HOME_SAINT_TODAY = {name: localSaint.name, bio: localSaint.bio, prayer: localSaint.prayer, isFeast:true};
+      return;
+    }
+    const info = json && json.informations;
+    const fete = info && (info.fete || '').trim();
+    const isRealSaintToday = fete && !/^de la f[ée]rie$/i.test(fete) && !/^du temps/i.test(fete);
+    if(isRealSaintToday){
+      // L'AELF connaît un vrai saint/une vraie fête pour aujourd'hui que
+      // notre liste locale ne couvre pas encore — on fait confiance à
+      // l'AELF plutôt que d'afficher un saint tiré d'un autre jour.
+      titleEl.textContent = fete;
+      dateEl.textContent = `📅 ${info.ligne1 || fete} · Fête du jour`;
+      subEl.textContent = info.ligne2 || "Fête célébrée aujourd'hui par l'Église catholique.";
+      if(ctaBtn) ctaBtn.textContent = 'En savoir plus →';
+      HOME_SAINT_TODAY = {name: fete, bio: subEl.textContent, prayer:'', isFeast:true};
+    } else if(info){
+      // Jour de férie confirmé par l'AELF : on l'assume plutôt que d'inventer
+      // un saint qui ne correspond pas à la vraie date.
+      const label = info.ligne1 ? info.ligne1.charAt(0).toUpperCase()+info.ligne1.slice(1) : 'Jour de férie';
+      titleEl.textContent = label;
+      dateEl.textContent = `📅 ${info.ligne2 || 'Pas de saint particulier fêté aujourd’hui'}`;
+      subEl.textContent = "Aucun saint particulier n'est fêté aujourd'hui dans le calendrier romain — c'est un jour de férie, propice à la prière dans la simplicité.";
+      if(ctaBtn) ctaBtn.textContent = 'En savoir plus →';
+      HOME_SAINT_TODAY = {name: label, bio: subEl.textContent, prayer:"Seigneur, dans la simplicité de ce jour sans fête particulière, apprenez-moi à vous reconnaître dans l'ordinaire.", isFeast:false};
+    }
+    // Si l'AELF est indisponible (info est null), on laisse tel quel l'espace
+    // réservé honnête déjà affiché par getSaintOfDay().
+  });
+}
 function wireHomePage1(){
   const cta0 = document.getElementById('home-evangile-cta');
   if(cta0) cta0.onclick = ()=> goTo('prier','textes-du-jour');
@@ -6684,10 +6743,10 @@ function homePage2HTML(){
         <img src="${saintArt.url}" alt="" loading="lazy" onerror="this.style.display='none'">
       </div>
       <div class="hoz-card-body">
-        <p class="hoz-card-title">${saint.name}</p>
-        <p class="hoz-card-date">📅 ${saintDateLabel(saint.d)}${isFeast ? ' · Fête du jour' : ''}</p>
-        <p class="hoz-card-sub" style="-webkit-line-clamp:3;">${saint.bio}</p>
-        <button class="btn btn-gold btn-sm" id="p2-saint-cta" style="margin-top:4px;">Découvrir sa vie et sa prière →</button>
+        <p class="hoz-card-title" id="p2-saint-title">${saint.name}</p>
+        <p class="hoz-card-date" id="p2-saint-date">${saintDateLabel(saint.d) ? `📅 ${saintDateLabel(saint.d)}${isFeast ? ' · Fête du jour' : ''}` : 'Chargement du calendrier liturgique…'}</p>
+        <p class="hoz-card-sub" id="p2-saint-sub" style="-webkit-line-clamp:3;">${saint.bio}</p>
+        <button class="btn btn-gold btn-sm" id="p2-saint-cta" style="margin-top:4px;">${isFeast ? 'Découvrir sa vie et sa prière →' : 'En savoir plus →'}</button>
       </div>
     </div>
 
@@ -6777,13 +6836,20 @@ function wireHomePage2(){
       };
     });
   }
-  const {saint, isFeast} = getSaintOfDay();
-  const saintArt = lumenSacredArtFor({name:saint.name, summary:saint.bio}) || {url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/St.%20Ignatius%20of%20Loyola%20by%20Peter%20Paul%20Rubens.jpg?width=700'};
+  loadHomeSaintCard();
   const saintBtn = document.getElementById('p2-saint-cta');
   if(saintBtn){
     saintBtn.onclick = ()=>{
-      openTextCover('candle', saint.name, isFeast?'Fête du jour':'', ()=>{
-        openVerseReader({ title: saint.name, subtitle: isFeast?'Fête du jour':'', text: saint.bio + '\n\n' + saint.prayer, reference:'', images: saintArt.url?[saintArt.url]:[] });
+      // On part de HOME_SAINT_TODAY (rempli par loadHomeSaintCard, à partir
+      // de l'AELF si besoin) quand il est prêt, pour ne jamais ouvrir un
+      // saint différent de celui affiché à l'écran ; sinon on retombe sur
+      // l'espace réservé synchrone de getSaintOfDay() le temps que ça charge.
+      const {saint: fallbackSaint, isFeast: fallbackIsFeast} = getSaintOfDay();
+      const s = HOME_SAINT_TODAY || fallbackSaint;
+      const isFeast = HOME_SAINT_TODAY ? HOME_SAINT_TODAY.isFeast : fallbackIsFeast;
+      const saintArt = lumenSacredArtFor({name:s.name, summary:s.bio}) || {url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/St.%20Ignatius%20of%20Loyola%20by%20Peter%20Paul%20Rubens.jpg?width=700'};
+      openTextCover('candle', s.name, isFeast?'Fête du jour':'', ()=>{
+        openVerseReader({ title: s.name, subtitle: isFeast?'Fête du jour':'', text: s.bio + (s.prayer?('\n\n' + s.prayer):''), reference:'', images: saintArt.url?[saintArt.url]:[] });
       });
     };
   }
