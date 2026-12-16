@@ -2472,7 +2472,13 @@ function getGrandesFetesForYear(year){
    (homeFetesBannerHTML) et par le rappel sous forme de vraie notification
    locale (checkReminders), afin que les deux restent toujours cohérents. */
 function computeFeteOfDay(){
-  const today = new Date(); today.setHours(0,0,0,0);
+  return computeFeteForDate(new Date());
+}
+/* Même calcul que ci-dessus mais pour une date quelconque (pas seulement
+   aujourd'hui) — utilisé par la bande "Cette semaine" pour afficher les
+   fêtes/dimanches des autres jours de la semaine, passés ou à venir. */
+function computeFeteForDate(refDate){
+  const today = new Date(refDate); today.setHours(0,0,0,0);
   const year = today.getFullYear();
   const candidates = [year-1, year, year+1].flatMap(y => getGrandesFetesForYear(y).map(f=>{
     const d = new Date(f.date); d.setHours(0,0,0,0); return {...f, date:d};
@@ -2511,6 +2517,54 @@ function homeFetesBannerHTML(){
     <span class="home-fete-banner-badge">${icon}</span>
     <div class="home-fete-banner-track"><span class="home-fete-banner-text">${escapeHtml(text)}</span></div>
   </div>`;
+}
+
+/* ---------- Bande "Cette semaine" : calendrier liturgique + série de prière ----------
+   Sept pastilles (lundi à dimanche) qui combinent deux informations en un
+   coup d'œil : les jours déjà priés cette semaine (🔥, à partir de
+   PRAYED_DATES, déjà alimenté par markPrayedToday ailleurs dans l'app — rien
+   de nouveau à suivre) et les grandes fêtes/dimanches à venir ou passés
+   (même calcul que le bandeau ci-dessus, via computeFeteForDate). Toucher un
+   jour qui porte une fête en rappelle le nom ; toucher "aujourd'hui" confirme
+   simplement la date — aucune navigation vers un contenu qui n'existe pas
+   pour les autres jours. */
+function homeWeekStripHTML(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dow = (today.getDay() + 6) % 7; // 0 = lundi
+  const monday = new Date(today); monday.setDate(today.getDate() - dow);
+  const todayIso = todayISO();
+  const dayLabels = ['L','M','M','J','V','S','D'];
+  const days = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const fete = computeFeteForDate(d);
+    days.push({
+      iso, label: dayLabels[i], num: d.getDate(),
+      isToday: iso === todayIso,
+      isFuture: d.getTime() > today.getTime(),
+      prayed: (typeof PRAYED_DATES !== 'undefined' && PRAYED_DATES.includes(iso)),
+      fete
+    });
+  }
+  return `<div class="home-week-strip" id="home-week-strip">
+    ${days.map(d=>`
+    <button type="button" class="home-week-day ${d.isToday?'is-today':''} ${d.prayed?'is-prayed':''}" data-fete-name="${d.fete?escapeHtml(d.fete.name):''}" data-fete-icon="${d.fete?d.fete.icon:''}">
+      <span class="home-week-day-label">${d.label}</span>
+      <span class="home-week-day-num">${d.num}</span>
+      ${d.fete ? `<span class="home-week-day-fete">${d.fete.icon}</span>` : '<span class="home-week-day-fete home-week-day-fete-empty"></span>'}
+      ${d.prayed ? `<span class="home-week-day-flame">🔥</span>` : ''}
+    </button>`).join('')}
+  </div>`;
+}
+function wireHomeWeekStrip(){
+  document.querySelectorAll('.home-week-day').forEach(btn=>{
+    btn.onclick = ()=>{
+      const name = btn.dataset.feteName;
+      if(name) showToast(`${btn.dataset.feteIcon} ${name}`);
+      else if(btn.classList.contains('is-today')) showToast('🕯️ Aujourd’hui');
+    };
+  });
 }
 
 const THEMES = [
@@ -6284,7 +6338,10 @@ function homePage1HTML(){
   return `
     <div class="home-plain-header">
       <div class="home-plain-topbar">
-        ${xpBadgeHTML()}
+        <div class="home-plain-topbar-badges">
+          ${xpBadgeHTML()}
+          ${homeStreakBadgeHTML()}
+        </div>
         ${CURRENT_USER ? `<button class="btn btn-ghost btn-sm" id="home-quick-logout-btn" title="Se déconnecter">🚪 Déconnexion</button>` : '<span></span>'}
       </div>
       ${dayIsFeast ? `<p class="home-plain-date">✦ Fête de ${dayFeastSaint.name}</p>` : ''}
@@ -6295,6 +6352,7 @@ function homePage1HTML(){
     ${homeUsageBannerHTML()}
     ${homeInstallBannerHTML()}
     ${homeFetesBannerHTML()}
+    ${homeWeekStripHTML()}
     ${missedJourneys.length ? `<div class="home-nudge-card" id="home-journey-nudge-card" data-goto-primary="${missedJourneys[0].primary}" data-goto-sub="${missedJourneys[0].sub}">
       <span class="home-nudge-icon">🕯️</span>
       <span class="home-nudge-text">
@@ -6441,6 +6499,9 @@ function wireHomePage1(){
   wireHomeInstallBanner();
   wireHomeUsageBanner();
   wireXpBadge();
+  wireHomeStreakBadge();
+  wireHomeWeekStrip();
+  wireHomeProgressRings();
 
   const quickLogoutBtn = document.getElementById('home-quick-logout-btn');
   if(quickLogoutBtn) quickLogoutBtn.onclick = async ()=>{ await fbAuth.signOut(); window.location.reload(); };
@@ -6594,7 +6655,12 @@ function homePage2HTML(){
   const {saint, isFeast} = getSaintOfDay();
   const saintArt = lumenSacredArtFor({name:saint.name, summary:saint.bio}) || {url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/St.%20Ignatius%20of%20Loyola%20by%20Peter%20Paul%20Rubens.jpg?width=700'};
   const medit = MEDITATIONS[dayOfYear() % MEDITATIONS.length];
-  const v = VERSETS_DU_JOUR[weekNumber() % VERSETS_DU_JOUR.length];
+  /* Plusieurs versets à faire défiler au doigt (façon stories), plutôt qu'un
+     seul figé — on part de celui de la semaine (même logique qu'avant, donc
+     toujours le même en tête pour tout le monde cette semaine-là) et on
+     prend les 4 suivants dans le tableau, en bouclant si besoin. */
+  const verseStart = weekNumber() % VERSETS_DU_JOUR.length;
+  const verseSlides = Array.from({length: Math.min(5, VERSETS_DU_JOUR.length)}, (_,i)=> VERSETS_DU_JOUR[(verseStart+i) % VERSETS_DU_JOUR.length]);
   const quick = [
     {label:'Psaume du jour', icon:'📜', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Utrechts-Psalter%20PSALM-67%20instruments.jpg?width=400', primary:'ecritures', sub:'psaumes'},
     {label:'Laudes du jour', icon:'☀️', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Golden%20sunrise.jpg?width=400', primary:'prier', sub:'laudes'},
@@ -6655,21 +6721,59 @@ function homePage2HTML(){
     <div id="home-news-body"><p class="studio-note">Chargement…</p></div>
 
     <div class="home-divider"><span>✦</span></div>
-    <div class="card home-verse-banner">
-      <div class="lumen-flame lumen-flame-steady lit" style="margin:0 auto 8px;"><div class="lumen-flame-glow"></div><div class="lumen-flame-body"></div><div class="lumen-flame-core"></div></div>
-      <p class="home-verse-banner-text">« ${v.text} »</p>
-      <p class="home-verse-banner-ref">${v.ref}</p>
-      <button class="home-verse-banner-share" id="p2-verse-share-btn" type="button">📤 Partager en story</button>
+    ${homeTitleRowHTML('🕯️','Versets à méditer','linear-gradient(160deg, #6E8FAE, #3F1530)')}
+    <div class="home-verse-carousel" id="home-verse-carousel">
+      <div class="home-verse-track" id="home-verse-track">
+        ${verseSlides.map((vv,i)=>`
+        <div class="card home-verse-banner home-verse-slide" data-idx="${i}">
+          <div class="lumen-flame lumen-flame-steady lit" style="margin:0 auto 8px;"><div class="lumen-flame-glow"></div><div class="lumen-flame-body"></div><div class="lumen-flame-core"></div></div>
+          <p class="home-verse-banner-text">« ${vv.text} »</p>
+          <p class="home-verse-banner-ref">${vv.ref}</p>
+          <button class="home-verse-banner-share" data-share-idx="${i}" type="button">📤 Partager en story</button>
+        </div>`).join('')}
+      </div>
+      <div class="home-verse-dots" id="home-verse-dots">
+        ${verseSlides.map((_,i)=>`<span class="home-verse-dot ${i===0?'active':''}" data-dot="${i}"></span>`).join('')}
+      </div>
     </div>
   `;
 }
 function wireHomePage2(){
-  const shareVerseBtn = document.getElementById('p2-verse-share-btn');
-  if(shareVerseBtn){
-    shareVerseBtn.onclick = ()=>{
-      const v2 = VERSETS_DU_JOUR[weekNumber() % VERSETS_DU_JOUR.length];
-      shareStoryImage('Verset du jour', v2.text, v2.ref);
+  /* Carrousel de versets : un onscroll (avec un léger debounce via
+     requestAnimationFrame) met à jour le point actif ; toucher un point fait
+     défiler jusqu'à la bonne carte (scrollIntoView, respecte le
+     scroll-snap). Chaque bouton "Partager" connaît son propre verset via
+     data-share-idx, calculé une seule fois ici (pas de recalcul de date qui
+     pourrait désynchroniser l'affichage et le partage). */
+  const verseStart0 = weekNumber() % VERSETS_DU_JOUR.length;
+  const verseSlides0 = Array.from({length: Math.min(5, VERSETS_DU_JOUR.length)}, (_,i)=> VERSETS_DU_JOUR[(verseStart0+i) % VERSETS_DU_JOUR.length]);
+  const verseTrack = document.getElementById('home-verse-track');
+  document.querySelectorAll('.home-verse-banner-share[data-share-idx]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const vv = verseSlides0[parseInt(btn.dataset.shareIdx,10)];
+      if(vv) shareStoryImage('Verset du jour', vv.text, vv.ref);
     };
+  });
+  if(verseTrack){
+    let verseScrollTicking = false;
+    verseTrack.onscroll = ()=>{
+      if(verseScrollTicking) return;
+      verseScrollTicking = true;
+      requestAnimationFrame(()=>{
+        const idx = Math.round(verseTrack.scrollLeft / verseTrack.clientWidth);
+        document.querySelectorAll('.home-verse-dot').forEach(dot=>{
+          dot.classList.toggle('active', parseInt(dot.dataset.dot,10)===idx);
+        });
+        verseScrollTicking = false;
+      });
+    };
+    document.querySelectorAll('.home-verse-dot').forEach(dot=>{
+      dot.onclick = ()=>{
+        const idx = parseInt(dot.dataset.dot,10);
+        const slide = verseTrack.children[idx];
+        if(slide) slide.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+      };
+    });
   }
   const {saint, isFeast} = getSaintOfDay();
   const saintArt = lumenSacredArtFor({name:saint.name, summary:saint.bio}) || {url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/St.%20Ignatius%20of%20Loyola%20by%20Peter%20Paul%20Rubens.jpg?width=700'};
@@ -6959,21 +7063,44 @@ function carnetBoxesHTML(text, kind){
 /* Carte compacte « Ma progression » de l'accueil : petite vignette carrée à
    gauche + titre, sous-titre et vraie barre de progression à droite — comme
    dans la maquette (plus compacte que les cartes-photo pleine largeur). */
+/* Anneau de progression animé (remplace l'ancienne barre horizontale) :
+   un cercle SVG dont le tracé se "remplit" au chargement de la page (de 0
+   jusqu'au pourcentage réel, via wireHomeProgressRings ci-dessous), avec la
+   fraction exacte (ex. "4/9") au centre — plus compact et plus visuel qu'une
+   barre, et se pose directement sur la vignette sans prendre de place sous
+   le titre. */
 function homeProgressCardHTML({img, icon, bg, title, sub, current, total, footnote, ctaLabel, extraClass, attrs}){
   const pct = total ? Math.max(4, Math.round(100*current/total)) : 0;
+  const r = 15, C = 2*Math.PI*r;
+  const dashOffset = (C - (C*pct/100)).toFixed(2);
   return `<div class="card home-progress-card ${extraClass||''}" ${attrs||''}>
     <div class="home-progress-card-img" style="background:${bg||'var(--gold-pale)'};">
       ${img ? `<img src="${img}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='${icon||'🕯️'}'">` : (icon||'🕯️')}
       ${img ? `<span class="home-progress-card-badge">${icon||'🕯️'}</span>` : ''}
+      ${total ? `<div class="home-progress-ring-wrap">
+        <svg class="home-progress-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="home-progress-ring-track" cx="18" cy="18" r="${r}"></circle>
+          <circle class="home-progress-ring-fill" cx="18" cy="18" r="${r}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}" data-target-offset="${dashOffset}"></circle>
+        </svg>
+        <span class="home-progress-ring-pct">${current}/${total}</span>
+      </div>` : ''}
     </div>
     <div class="home-progress-card-body">
       <p class="home-progress-card-title">${title}</p>
       <p class="home-progress-card-sub">${sub}</p>
-      ${total ? `<div class="home-progress-bar"><div class="home-progress-bar-fill" style="width:${pct}%;"></div></div>` : ''}
-      ${footnote ? `<p class="home-progress-card-footnote">${footnote}</p>` : ''}
+      ${(!total && footnote) ? `<p class="home-progress-card-footnote">${footnote}</p>` : ''}
       <button class="btn btn-primary btn-sm">${ctaLabel}</button>
     </div>
   </div>`;
+}
+function wireHomeProgressRings(){
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      document.querySelectorAll('.home-progress-ring-fill[data-target-offset]').forEach(el=>{
+        el.style.strokeDashoffset = el.dataset.targetOffset;
+      });
+    });
+  });
 }
 function novenaPrayerCount(n){
   let h = 0; for(const c of n.id) h = (h*31 + c.charCodeAt(0)) % 99999;
@@ -12091,12 +12218,15 @@ function showXpOverlay(){
     requestAnimationFrame(()=> backdrop.classList.add('show'));
   }catch(e){}
 }
+function streakFlameTier(){
+  if(STREAK.count >= 100) return 'blaze';
+  if(STREAK.count >= 40) return 'strong';
+  if(STREAK.count >= 7) return 'steady';
+  return 'spark';
+}
 function streakCardHTML(){
   const prayedToday = STREAK.lastDate === todayISO();
-  let tier = 'spark';
-  if(STREAK.count >= 100) tier = 'blaze';
-  else if(STREAK.count >= 40) tier = 'strong';
-  else if(STREAK.count >= 7) tier = 'steady';
+  const tier = streakFlameTier();
   return `<div class="card streak-card">
     <div class="lumen-flame lumen-flame-${tier} ${STREAK.count>0?'lit':''}">
       <div class="lumen-flame-glow"></div>
@@ -12107,6 +12237,44 @@ function streakCardHTML(){
     <div class="streak-label">${STREAK.count>1?'jours de suite':'jour'}</div>
     <button class="btn ${prayedToday?'btn-ghost':'btn-primary'} btn-sm" id="prayed-today-btn" style="margin-top:10px;" ${prayedToday?'disabled':''}>${prayedToday?"Prié aujourd'hui ✓":"🕯️ J'ai prié aujourd'hui"}</button>
   </div>`;
+}
+/* ---------- Badge compact "série de prière" sur l'accueil ----------
+   Même donnée que streakCardHTML() (STREAK), mais en version pastille pour
+   le bandeau du haut, à côté du badge XP — touche-le pour voir le détail
+   et la prochaine étape (STREAK_MILESTONES), dans un encart réutilisant le
+   même style que l'overlay XP (showXpOverlay) pour rester cohérent. */
+function homeStreakBadgeHTML(){
+  return `<button type="button" class="xp-badge home-streak-badge" id="home-streak-badge-btn" title="Votre série de prière">
+    <span class="xp-badge-icon">🔥</span>
+    <span class="xp-badge-text"><span class="xp-badge-num">${STREAK.count}</span><span class="xp-badge-unit"> ${STREAK.count>1?'jours':'jour'}</span></span>
+  </button>`;
+}
+function wireHomeStreakBadge(){
+  const btn = document.getElementById('home-streak-badge-btn');
+  if(btn) btn.onclick = showStreakOverlay;
+}
+function showStreakOverlay(){
+  try{
+    const tier = streakFlameTier();
+    const next = STREAK_MILESTONES.find(m=> m.days > STREAK.count);
+    document.getElementById('streak-overlay-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'streak-overlay-backdrop';
+    backdrop.className = 'xp-overlay-backdrop';
+    backdrop.innerHTML = `
+      <div class="xp-overlay-card">
+        <div class="lumen-flame lumen-flame-${tier} ${STREAK.count>0?'lit':''}" style="margin:0 auto 8px;"><div class="lumen-flame-glow"></div><div class="lumen-flame-body"></div><div class="lumen-flame-core"></div></div>
+        <p class="xp-overlay-level">${STREAK.count} ${STREAK.count>1?'jours de suite':'jour'}</p>
+        <p class="xp-overlay-next">${next ? `Encore ${next.days-STREAK.count} jour${(next.days-STREAK.count)>1?'s':''} pour « ${next.title} »` : "Vous avez atteint toutes les étapes — votre fidélité parle d'elle-même."}</p>
+        <p class="xp-overlay-note">Chaque jour de prière prolonge la série, même brièvement. Un jour manqué la remet à zéro, mais ne remet rien en cause dans votre chemin.</p>
+        <button class="btn btn-ghost btn-sm" id="streak-overlay-close">Fermer</button>
+      </div>`;
+    (document.getElementById('app') || document.body).appendChild(backdrop);
+    const hide = ()=>{ backdrop.classList.remove('show'); setTimeout(()=> backdrop.remove(), 400); };
+    backdrop.onclick = (e)=>{ if(e.target===backdrop) hide(); };
+    document.getElementById('streak-overlay-close').onclick = hide;
+    requestAnimationFrame(()=> backdrop.classList.add('show'));
+  }catch(e){}
 }
 function wireStreakButton(){
   const btn = document.getElementById('prayed-today-btn');
