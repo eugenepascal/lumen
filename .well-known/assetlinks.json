@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "website.lumenapp.twa",
+        "sha256_cert_fingerprints": ["38:7D:D3:A2:D1:15:BD:57:36:52:9E:C8:A8:CC:60:9D:AD:05:5B:38:7C:D1:F9:D6:57:6E:5B:C2:EA:A6:68:B4"]
+      }
+    }]
