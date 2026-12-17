@@ -2112,7 +2112,7 @@ const SAINTS = [
 ];
 
 const NOVENAS = [
- {id:"joseph", title:"Neuvaine à Saint Joseph", sub:"Pour les soucis du quotidien", tag:"Protection", color:"#5C6E58", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"joseph", title:"Neuvaine à Saint Joseph", sub:"Pour les soucis du quotidien", tag:"Protection", color:"#5C6E58", months:[2], monthNote:"Saint Joseph est fêté le 19 mars, qui lui est entièrement dédié.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Un homme juste", medit:"Joseph n'a jamais cherché à comprendre tout de suite. Il a fait confiance, un pas après l'autre, sans tout maîtriser.", prayer:"Saint Joseph, aidez-moi à avancer aujourd'hui sans tout comprendre, en faisant confiance."},
    {title:"Le silence qui agit", medit:"Aucune parole de Joseph n'est rapportée dans l'Évangile — seulement des gestes fidèles, au bon moment.", prayer:"Seigneur, apprends-moi à agir avec justesse plutôt qu'à me justifier sans cesse."},
@@ -2124,7 +2124,7 @@ const NOVENAS = [
    {title:"Patron de la bonne mort", medit:"La tradition dit que Joseph est mort entouré de Jésus et Marie — une fin paisible, accompagnée.", prayer:"Saint Joseph, veillez sur ceux qui traversent une épreuve grave aujourd'hui."},
    {title:"Patron de l'Église universelle", medit:"Discret jusqu'au bout, il continue de veiller sur toute l'Église comme il a veillé sur sa famille.", prayer:"Saint Joseph, protégez ma famille et confiez à Dieu tout ce qui m'inquiète encore."}
   ]},
- {id:"joseph-neuvaine-familiale", title:"Neuvaine à Saint Joseph — Pour la famille", sub:"Neuf jours pour la mémoire, la maison et la paternité", tag:"Famille", color:"#5C6E58",
+ {id:"joseph-neuvaine-familiale", title:"Neuvaine à Saint Joseph — Pour la famille", sub:"Neuf jours pour la mémoire, la maison et la paternité", tag:"Famille", color:"#5C6E58", months:[2,4], monthNote:"Saint Joseph est fêté le 19 mars, et comme patron des travailleurs le 1er mai.",
   days:[
    {title:"Saint Joseph, mémoire du Père", medit:"À l'image de Joseph, puissions-nous vivre nos vies dans l'écoute et le respect de nos pères et mères de la terre, afin de faire mémoire de notre Créateur au-delà de nos familles humaines.", prayer:"Je te salue Joseph, toi que la grâce divine a comblé ; le Sauveur a reposé dans tes bras et grandi sous tes yeux ; tu es béni entre tous les hommes et Jésus, l'Enfant divin de ta virginale Épouse, est béni. Saint Joseph, donné pour père au Fils de Dieu, prie pour nous dans nos soucis de famille, de santé et de travail, jusqu'à nos derniers jours, et daigne nous secourir à l'heure de notre mort. Amen ! (Puis 10 « Je vous salue Marie » et 1 « Notre Père ».)"},
    {title:"Un guide pour l'homme d'aujourd'hui", medit:"Saint Joseph peut être appelé le saint de l'Incarnation. Demandons-lui d'être et de demeurer pour nous un modèle d'homme et de père juste et responsable, dont le monde d'aujourd'hui a besoin pour sauver la famille.", prayer:"Un « Je vous salue Joseph » (voir Jour 1), puis 10 « Je vous salue Marie » et 1 « Notre Père »."},
@@ -2136,7 +2136,7 @@ const NOVENAS = [
    {title:"Au cœur de la communion fraternelle", medit:"Par l'union aux Cœurs de Jésus et de Marie, nous communions au cœur doux et juste de Joseph. Saint Joseph, apprends-nous à rendre grâce pour la communion fraternelle au sein de nos familles.", prayer:"Un « Je vous salue Joseph » (voir Jour 1), puis 10 « Je vous salue Marie » et 1 « Notre Père »."},
    {title:"Patron de la bonne mort et des âmes du Purgatoire", medit:"Jésus, Marie, Joseph, priez pour nous au moment de la mort. Nous vous confions spécialement nos ascendants et toute notre histoire familiale.", prayer:"Un « Je vous salue Joseph » (voir Jour 1), puis 10 « Je vous salue Marie » et 1 « Notre Père ». — Prière finale : « Tu lui donneras le nom de Jésus » (Mt 1, 22). Seigneur Dieu, notre Père, combien je te remercie de nous avoir donné ce cadeau inestimable en ton Fils Jésus, homme et Dieu. Avec les Anges, avec Marie et Joseph, avec les bergers, je te bénis, je te loue, je t'adore, je te célèbre. Envoie sur moi ton Esprit, afin de dire et de redire avec le cœur ce Nom qui est au-dessus de tout nom. Par ce nom Tout-Puissant et rempli d'amour : dissipe mes ténèbres et fais de moi un enfant de lumière, lave-moi de mes fautes et donne-moi un cœur nouveau, guéris mes blessures afin d'aimer comme tu aimes, délivre-moi de mes angoisses et donne-moi ta paix. Essuie toute larme de mes yeux, que la joie de l'Esprit m'habite. Donne-moi le don suprême de la Présence du Père. Gloire et louange à toi, Seigneur Jésus ! Amen !"}
   ]},
- {id:"sacre-coeur", title:"Neuvaine au Sacré-Cœur", sub:"L'amour qui reste malgré tout", tag:"Amour", color:"#7C1F2E", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"sacre-coeur", title:"Neuvaine au Sacré-Cœur", sub:"L'amour qui reste malgré tout", tag:"Amour", color:"#7C1F2E", months:[5], monthNote:"Juin est traditionnellement le mois du Sacré-Cœur.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Un cœur ouvert", medit:"Le cœur transpercé de Jésus est une image d'un amour qui ne se protège pas, qui reste offert.", prayer:"Seigneur Jésus, doux et humble de cœur, rends mon cœur semblable au tien."},
    {title:"Aimer sans condition", medit:"Le Sacré-Cœur n'attend pas d'être aimé en retour pour continuer d'aimer.", prayer:"Apprends-moi, Seigneur, à aimer sans compter."},
@@ -2148,7 +2148,7 @@ const NOVENAS = [
    {title:"Le don total", medit:"Le Sacré-Cœur rappelle un don sans réserve — jusqu'au bout, sans retenue.", prayer:"Apprends-moi à me donner sans calculer ce que cela me coûte."},
    {title:"Demeurer dans l'amour", medit:"La neuvaine se termine, mais l'invitation reste : demeurer proche de ce cœur chaque jour.", prayer:"Sacré-Cœur de Jésus, que je revienne à toi chaque jour qui vient. — Prière finale : Sacré-Cœur de Jésus, j'ai confiance en toi. Que cet amour reçu pendant ces neuf jours ne s'arrête pas aujourd'hui, mais continue de transformer mon cœur, jour après jour. Amen."}
   ]},
- {id:"marie-confiance", title:"Neuvaine à Notre-Dame", sub:"Confiance et paix intérieure", tag:"Paix", color:"#B8863B", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"marie-confiance", title:"Neuvaine à Notre-Dame", sub:"Confiance et paix intérieure", tag:"Paix", color:"#B8863B", months:[4,9], monthNote:"Mai est le mois de Marie, octobre celui du Rosaire.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Le oui de Marie", medit:"Marie n'a pas tout su d'avance, mais elle a dit oui à ce qu'elle ne maîtrisait pas.", prayer:"Je vous salue Marie, pleine de grâce, le Seigneur est avec vous. Vous êtes bénie entre toutes les femmes, et Jésus, le fruit de vos entrailles, est béni. Sainte Marie, Mère de Dieu, priez pour nous, pauvres pécheurs, maintenant et à l'heure de notre mort. Amen."},
    {title:"La visite à Élisabeth", medit:"Marie s'est mise en route pour servir sa cousine, sans attendre d'aide pour elle-même.", prayer:"Marie, apprenez-moi à me rendre disponible pour les autres, même quand j'ai mes propres soucis."},
@@ -2160,7 +2160,7 @@ const NOVENAS = [
    {title:"Au Cénacle, dans l'attente", medit:"Marie a prié avec les apôtres dans l'incertitude, avant la Pentecôte — une attente confiante.", prayer:"Marie, apprenez-moi à attendre sans angoisse ce que je ne contrôle pas."},
    {title:"Mère de tous", medit:"Depuis la croix, Marie est devenue mère de chacun — une présence qui ne s'arrête jamais.", prayer:"Marie, ma mère, gardez-moi sous votre protection chaque jour de ma vie."}
   ]},
- {id:"marie-confiance-abandon", title:"Neuvaine à Marie — la Confiance", sub:"Neuf vertus de Marie à demander jour après jour", tag:"Confiance", color:"#8A4B8A",
+ {id:"marie-confiance-abandon", title:"Neuvaine à Marie — la Confiance", sub:"Neuf vertus de Marie à demander jour après jour", tag:"Confiance", color:"#8A4B8A", months:[4,9], monthNote:"Mai est le mois de Marie, octobre celui du Rosaire.",
   days:[
    {title:"La confiance", medit:"Marie a dit oui sans tout comprendre. Elle a choisi la confiance plutôt que la peur.", prayer:"Marie, Mère de confiance, apprends-moi à croire même quand je ne vois pas. Je te confie mon intention. Aide-moi à remettre ma vie entre les mains de Dieu. Amen."},
    {title:"L'humilité", medit:"Marie n'a pas cherché la gloire. Elle s'est laissée choisir.", prayer:"Marie, humble servante du Seigneur, enlève de mon cœur l'orgueil, la comparaison et le besoin de contrôle. Apprends-moi à marcher simplement avec Dieu. Amen."},
@@ -2172,7 +2172,7 @@ const NOVENAS = [
    {title:"L'espérance", medit:"Marie a cru que Dieu accomplirait ses promesses.", prayer:"Marie, étoile de l'espérance, ravive en moi la foi quand je doute. Aide-moi à attendre sans désespérer. Amen."},
    {title:"L'abandon total", medit:"Marie s'est entièrement abandonnée à Dieu.", prayer:"Marie, je te remets tout : mon passé, mon présent, mon avenir. Prends mon intention et présente-la à ton Fils Jésus. Que la volonté de Dieu s'accomplisse en moi. — Prière finale : Marie, merci d'avoir marché avec moi ces neuf jours. Je continue ma route avec ta confiance dans le cœur, sûr(e) que rien de ce que je t'ai confié n'est resté sans réponse. Amen."}
   ]},
- {id:"therese", title:"Neuvaine à Sainte Thérèse", sub:"La petite voie de l'amour", tag:"Confiance", color:"#5C6E58", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"therese", title:"Neuvaine à Sainte Thérèse", sub:"La petite voie de l'amour", tag:"Confiance", color:"#5C6E58", months:[9], monthNote:"Sainte Thérèse de l'Enfant-Jésus est fêtée le 1er octobre.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"La petite voie", medit:"Thérèse n'a pas cherché de grands exploits : elle a choisi d'aimer dans les gestes les plus ordinaires.", prayer:"Sainte Thérèse, apprenez-moi à trouver Dieu dans les petites choses d'aujourd'hui."},
    {title:"L'enfance spirituelle", medit:"Elle se voyait comme une enfant devant Dieu, sans prétendre à ses propres forces.", prayer:"Seigneur, je viens à toi comme un enfant, sans prétention."},
@@ -2184,7 +2184,7 @@ const NOVENAS = [
    {title:"La confiance totale", medit:"\u00abTout est grâce\u00bb, disait-elle — une manière de tout recevoir sans s'inquiéter d'avance.", prayer:"Seigneur, aide-moi à recevoir ce jour comme une grâce, même s'il est difficile."},
    {title:"Passer son ciel à faire du bien", medit:"Thérèse voulait continuer, depuis le ciel, à aider ceux qui la prient sur terre.", prayer:"Sainte Thérèse, intercédez pour l'intention que je porte aujourd'hui. — Prière finale : Sainte Thérèse de l'Enfant-Jésus, souvenez-vous de votre promesse de faire du bien sur la terre. Répandez avec abondance votre pluie de roses sur ceux qui vous invoquent, et obtenez-nous de Dieu les grâces que nous attendons de sa bonté infinie. Amen."}
   ]},
- {id:"michel", title:"Neuvaine à Saint Michel", sub:"Protection et force intérieure", tag:"Force", color:"#7C1F2E", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"michel", title:"Neuvaine à Saint Michel", sub:"Protection et force intérieure", tag:"Force", color:"#7C1F2E", months:[8], monthNote:"Saint Michel est fêté le 29 septembre, avec Gabriel et Raphaël.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Qui est comme Dieu ?", medit:"Le nom de Michel est une question qui désarme l'orgueil : personne n'est comme Dieu.", prayer:"Saint Michel archange, défendez-nous dans le combat."},
    {title:"Le combat intérieur", medit:"Le vrai combat commence souvent en soi, contre le découragement ou la lâcheté.", prayer:"Saint Michel, donnez-moi la force de ne pas céder au découragement aujourd'hui."},
@@ -2196,7 +2196,7 @@ const NOVENAS = [
    {title:"L'appui dans l'épreuve", medit:"Beaucoup se tournent vers lui dans les moments où tout semble vaciller.", prayer:"Soyez présent auprès de ceux qui traversent une épreuve grave aujourd'hui."},
    {title:"Repousser les puissances du mal", medit:"La prière finale à saint Michel demande qu'il repousse ce qui rôde autour des âmes fragiles.", prayer:"Précipitez en enfer Satan et les autres esprits mauvais qui rôdent dans le monde pour la perte des âmes. — Prière finale : Saint Michel Archange, je vous remercie de m'avoir accompagné(e) ces neuf jours. Restez le gardien de ma vie, aujourd'hui et chaque jour qui vient. Amen."}
   ]},
- {id:"gabriel", title:"Neuvaine à Saint Gabriel Archange", sub:"Messager de la Bonne Nouvelle", tag:"Annonce", color:"#2E6B8A", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"gabriel", title:"Neuvaine à Saint Gabriel Archange", sub:"Messager de la Bonne Nouvelle", tag:"Annonce", color:"#2E6B8A", months:[8], monthNote:"Saint Gabriel est fêté le 29 septembre, avec Michel et Raphaël.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Force de Dieu", medit:"Le nom de Gabriel signifie « Force de Dieu » : il n'apporte jamais une parole humaine, mais celle de Dieu lui-même.", prayer:"Saint Gabriel, aide-moi à reconnaître la voix de Dieu dans ce qui m'est annoncé aujourd'hui."},
    {title:"L'Annonciation", medit:"C'est Gabriel qui annonce à Marie qu'elle portera le Fils de Dieu — une nouvelle bouleversante, accueillie par un « oui » confiant.", prayer:"Comme Marie, apprends-moi à dire « oui » à Dieu même quand je ne comprends pas tout."},
@@ -2208,7 +2208,7 @@ const NOVENAS = [
    {title:"La vérité dans ce que je transmets", medit:"Patron des communications, Gabriel rappelle l'importance de dire et transmettre la vérité, surtout aujourd'hui.", prayer:"Saint Gabriel, garde mes paroles et mes messages dans la vérité et la charité."},
    {title:"Dire oui, comme Marie", medit:"Neuf jours pour apprendre, à l'exemple de Marie, à accueillir la parole de Dieu avec confiance et disponibilité.", prayer:"Saint Gabriel archange, intercédez pour l'intention que je porte aujourd'hui. — Prière finale : Saint Gabriel archange, toi qui as porté à Marie la nouvelle la plus bouleversante jamais annoncée, obtiens-nous d'accueillir la parole de Dieu avec la même disponibilité qu'elle. Merci de m'avoir accompagné(e) ces neuf jours. Amen."}
   ]},
- {id:"raphael", title:"Neuvaine à Saint Raphaël Archange", sub:"Dieu guérit, Dieu accompagne", tag:"Guérison", color:"#3F8A6E", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"raphael", title:"Neuvaine à Saint Raphaël Archange", sub:"Dieu guérit, Dieu accompagne", tag:"Guérison", color:"#3F8A6E", months:[8], monthNote:"Saint Raphaël est fêté le 29 septembre, avec Michel et Gabriel.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Dieu guérit", medit:"Le nom de Raphaël signifie « Dieu guérit » : il accompagne Tobie tout au long de son voyage, d'abord sans se faire reconnaître.", prayer:"Saint Raphaël, accompagne-moi aujourd'hui, même quand je ne sens pas ta présence."},
    {title:"Le compagnon de route", medit:"Raphaël se présente à Tobie comme un simple compagnon de voyage, avant de révéler qui il est réellement à la fin du chemin.", prayer:"Saint Raphaël, veille sur mes déplacements et mes projets, même les plus incertains."},
@@ -2220,7 +2220,7 @@ const NOVENAS = [
    {title:"La gratitude après l'épreuve", medit:"Au terme du voyage, la famille de Tobie découvre que c'est un envoyé de Dieu qui les a accompagnés sans jamais se faire remarquer.", prayer:"Seigneur, apprends-moi à reconnaître ta présence discrète dans ce que j'ai traversé."},
    {title:"Un compagnon pour la suite", medit:"Neuf jours pour confier à Raphaël ce qui a besoin d'être guéri, accompagné, ou simplement conduit à bon port.", prayer:"Saint Raphaël archange, intercédez pour l'intention que je porte aujourd'hui. — Prière finale : Saint Raphaël archange, toi qui as guidé et guéri le jeune Tobie sur la route, sois le compagnon discret de mon propre chemin. Merci de m'avoir accompagné(e) ces neuf jours. Amen."}
   ]},
- {id:"esprit-saint", title:"Neuvaine à l'Esprit Saint", sub:"Les sept dons de l'Esprit", tag:"Sagesse", color:"#B8863B", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"esprit-saint", title:"Neuvaine à l'Esprit Saint", sub:"Les sept dons de l'Esprit", tag:"Sagesse", color:"#B8863B", movable:"pentecote", monthNote:"C'est la neuvaine la plus ancienne de l'Église : traditionnellement priée de l'Ascension à la veille de la Pentecôte.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Le don de Sagesse", medit:"La sagesse n'est pas d'accumuler des connaissances, mais de voir la vie avec les yeux de Dieu.", prayer:"Esprit Saint, donnez-moi la sagesse de discerner l'essentiel aujourd'hui."},
    {title:"Le don d'Intelligence", medit:"Comprendre en profondeur, au-delà des apparences, ce qui se joue vraiment dans une situation.", prayer:"Esprit Saint, éclairez mon intelligence face à ce qui me dépasse."},
@@ -2232,7 +2232,7 @@ const NOVENAS = [
    {title:"Les fruits de l'Esprit", medit:"Charité, joie, paix, patience : des fruits qui se voient dans une vie transformée peu à peu.", prayer:"Esprit Saint, faites mûrir en moi vos fruits, un jour après l'autre."},
    {title:"Viens, Esprit Saint", medit:"La neuvaine s'achève là où l'Église a commencé : dans l'attente confiante de l'Esprit.", prayer:"Viens, Esprit Saint, remplis le cœur de tes fidèles et allume en eux le feu de ton amour. — Prière finale : Esprit Saint, merci d'avoir habité ces neuf jours de prière. Reste en moi, agis en moi, transforme-moi peu à peu à l'image de tes dons. Amen."}
   ]},
- {id:"sainte-rita", title:"Neuvaine à Sainte Rita", sub:"La sainte des causes désespérées", tag:"Confiance", color:"#7C1F2E", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"sainte-rita", title:"Neuvaine à Sainte Rita", sub:"La sainte des causes désespérées", tag:"Confiance", color:"#7C1F2E", months:[4], monthNote:"Sainte Rita est fêtée le 22 mai.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Une vie marquée par l'épreuve", medit:"Rita a connu un mariage difficile, un deuil brutal, puis des portes fermées avant d'entrer au couvent. Rien ne lui a été donné facilement.", prayer:"Sainte Rita, accompagnez-moi dans ce qui me semble aujourd'hui sans issue."},
    {title:"Le pardon avant tout", medit:"Elle a pardonné aux meurtriers de son mari, alors que la vengeance semblait attendue d'elle.", prayer:"Apprenez-moi, Sainte Rita, à pardonner ce que je crois impardonnable."},
@@ -2244,7 +2244,7 @@ const NOVENAS = [
    {title:"La discrétion du couvent", medit:"Après tant d'épreuves publiques, elle a choisi quarante ans de vie cachée et silencieuse.", prayer:"Apprenez-moi la valeur d'une vie fidèle même sans reconnaissance extérieure."},
    {title:"Une confiance jusqu'au bout", medit:"Rita est restée confiante jusqu'à sa mort, convaincue que rien de ce qu'elle avait enduré n'était perdu.", prayer:"Sainte Rita, aidez-moi à croire que rien de ce que je traverse n'est perdu pour Dieu. — Prière finale : Sainte Rita, patronne des causes désespérées, je vous remercie de m'avoir accompagné(e) ces neuf jours. Continuez à intercéder pour moi, et gardez vivante en moi l'espérance, même dans ce qui semble impossible. Amen."}
   ]},
- {id:"antoine-padoue", title:"Neuvaine à Saint Antoine de Padoue", sub:"Retrouver ce qui compte vraiment", tag:"Espérance", color:"#5C6E58", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"antoine-padoue", title:"Neuvaine à Saint Antoine de Padoue", sub:"Retrouver ce qui compte vraiment", tag:"Espérance", color:"#5C6E58", months:[5], monthNote:"Saint Antoine de Padoue est fêté le 13 juin.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Un départ radical", medit:"Antoine quitte une vie confortable de chanoine pour rejoindre les franciscains, attiré par leur radicalité.", prayer:"Saint Antoine, donnez-moi le courage de choisir l'essentiel plutôt que le confortable."},
    {title:"Le prédicateur inattendu", medit:"Personne ne le savait doué pour la parole, jusqu'à ce qu'on le pousse presque par hasard à prêcher un jour.", prayer:"Seigneur, révèle-moi des dons que je ne soupçonne pas encore en moi."},
@@ -2268,7 +2268,7 @@ const NOVENAS = [
    {title:"Espérer sans forcer", medit:"Espérer une guérison ne veut pas dire exiger un miracle — c'est rester tourné vers Dieu, quoi qu'il arrive.", prayer:"Seigneur, je te présente mon espérance de guérison, et je m'en remets à ta volonté, qui veut mon bien."},
    {title:"Remettre sa santé entre les mains de Dieu", medit:"Au bout de ces neuf jours, ce corps reste confié, comme au premier jour, à Celui qui l'a façonné.", prayer:"Seigneur, je te confie à nouveau ma santé et celle de ceux que j'aime. — Prière finale : Seigneur Jésus, guérisseur des corps et des cœurs, merci de m'avoir accompagné(e) ces neuf jours. Quelle que soit la réponse à ma prière, garde-moi confiant(e) en ta bonté. Amen."}
   ]},
- {id:"travail", title:"Neuvaine pour le travail", sub:"Emploi, projets, décisions professionnelles", tag:"Travail", color:"#8A4A1F", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"travail", title:"Neuvaine pour le travail", sub:"Emploi, projets, décisions professionnelles", tag:"Travail", color:"#8A4A1F", months:[4], monthNote:"Saint Joseph travailleur, patron des travailleurs, est fêté le 1er mai.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Le travail de Joseph", medit:"Joseph a nourri sa famille par un travail simple et quotidien, sans attendre qu'il soit remarqué.", prayer:"Saint Joseph, patron des travailleurs, accompagne-moi dans mon travail d'aujourd'hui, visible ou non."},
    {title:"Chercher sans s'épuiser", medit:"Chercher un emploi ou un projet peut peser lourd. Dieu connaît cette fatigue.", prayer:"Seigneur, soutiens-moi dans mes recherches et mes démarches, sans me laisser envahir par l'inquiétude."},
@@ -2292,7 +2292,7 @@ const NOVENAS = [
    {title:"Le magnificat, un chant de gratitude", medit:"Marie a rendu grâce en pleine incertitude, pour ce que Dieu faisait en elle sans qu'elle en voie encore le fruit.", prayer:"Mon âme exalte le Seigneur, exulte mon esprit en Dieu mon Sauveur. Seigneur, apprends-moi ce chant de gratitude."},
    {title:"Une vie reconnaissante", medit:"Au terme de ces neuf jours, la gratitude n'est plus un exercice ponctuel, mais une manière de regarder sa vie.", prayer:"Seigneur, fais de moi quelqu'un de reconnaissant, aujourd'hui et demain. — Prière finale : Seigneur, merci pour ces neuf jours de gratitude. Garde mon cœur attentif à tout ce que je reçois de toi, petit ou grand, visible ou caché. Amen."}
   ]},
- {id:"defunts", title:"Neuvaine pour les âmes du purgatoire", sub:"Prier pour ceux qui nous ont quittés", tag:"Espérance", color:"#4A3D6B", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père pour les défunts, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"defunts", title:"Neuvaine pour les âmes du purgatoire", sub:"Prier pour ceux qui nous ont quittés", tag:"Espérance", color:"#4A3D6B", months:[10], monthNote:"Novembre, ouvert par la Toussaint, est le mois dédié aux fidèles défunts.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père pour les défunts, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"La communion des saints", medit:"La mort ne rompt pas le lien entre nous : l'Église prie pour ceux qui sont partis, comme pour ceux qui restent.", prayer:"Seigneur, donne le repos éternel à ceux que j'ai aimés et qui ne sont plus là, et que la lumière sans déclin luise pour eux."},
    {title:"Nommer ceux que l'on porte", medit:"Je pense aujourd'hui à une personne précise que je veux confier à Dieu.", prayer:"Seigneur, je te confie (nommer la personne). Accueille-la dans ta paix et ta lumière."},
@@ -2316,7 +2316,7 @@ const NOVENAS = [
    {title:"Ce qui se dénoue en silence", medit:"Beaucoup de choses se défont sans bruit, loin de notre regard, dans le temps de Dieu plus que dans le nôtre.", prayer:"Marie, je te confie ce qui doit se dénouer en silence, même si je n'en vois pas encore le résultat."},
    {title:"Les mains de Marie, libres et ouvertes", medit:"Sur les images de cette dévotion, Marie tient le ruban noué entre ses mains et le lui rend défait, lisse.", prayer:"Vierge Marie qui défaites les nœuds, je te remets ce ruban noué qu'est ma situation. Rends-le-moi dénoué, à ton heure et selon ta sagesse. — Prière finale : Marie, merci de m'avoir accompagné(e) ces neuf jours. Garde mes mains ouvertes et mon cœur confiant pour la suite. Amen."}
   ]},
- {id:"divine-misericorde", title:"Neuvaine à la Divine Miséricorde", sub:"Neuf jours confiés au Cœur miséricordieux de Jésus", tag:"Miséricorde", color:"#B8863B", dailyStructure:"Chaque jour : Signe de croix, puis le chapelet de la Miséricorde (1 Notre Père, 1 Je vous salue Marie, 1 Je crois en Dieu, puis les invocations « Éternel Père… » et « Pour sa douloureuse Passion… »), avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"divine-misericorde", title:"Neuvaine à la Divine Miséricorde", sub:"Neuf jours confiés au Cœur miséricordieux de Jésus", tag:"Miséricorde", color:"#B8863B", movable:"misericorde", monthNote:"Traditionnellement priée du Vendredi saint jusqu'au samedi précédant le dimanche de la Divine Miséricorde.", dailyStructure:"Chaque jour : Signe de croix, puis le chapelet de la Miséricorde (1 Notre Père, 1 Je vous salue Marie, 1 Je crois en Dieu, puis les invocations « Éternel Père… » et « Pour sa douloureuse Passion… »), avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Toute l'humanité, et moi en elle", medit:"Cette neuvaine, demandée par Jésus à sainte Faustine, s'ouvre sur l'humanité tout entière — avant même de penser à soi.", prayer:"Jésus, j'ai confiance en toi. Je t'offre aujourd'hui l'humanité tout entière, et je me reconnais comme l'un de ses membres, ayant besoin de ta miséricorde."},
    {title:"Les prêtres et les âmes consacrées", medit:"Jésus demande ensuite de prier pour ceux qui transmettent sa miséricorde par les sacrements et l'enseignement.", prayer:"Jésus, miséricordieux envers nous, aie pitié des prêtres et des âmes consacrées, et rends-les forts de ta sainte miséricorde."},
@@ -2328,7 +2328,7 @@ const NOVENAS = [
    {title:"Les âmes du purgatoire", medit:"La neuvaine se tourne aussi vers ceux qui sont passés de ce monde et attendent encore la pleine lumière.", prayer:"Jésus, plonge les âmes du purgatoire dans l'abîme de ta miséricorde, et éteins la soif de feu qui les consume."},
    {title:"Les âmes tièdes", medit:"Jésus demande enfin de prier pour ceux dont la foi s'est refroidie — y compris, parfois, une part de nous-mêmes.", prayer:"Jésus, infiniment bon, ranime en moi et en ceux qui se sont éloignés le feu de ton amour. — Prière finale : Jésus, j'ai confiance en toi. Merci de m'avoir conduit(e) ces neuf jours au cœur de ta miséricorde. Qu'elle reste mon refuge, aujourd'hui et toujours. Amen."}
   ]},
- {id:"charbel", title:"Neuvaine à Saint Charbel", sub:"Le silence et l'abandon d'un ermite libanais", tag:"Guérison", color:"#8A4A1F", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"charbel", title:"Neuvaine à Saint Charbel", sub:"Le silence et l'abandon d'un ermite libanais", tag:"Guérison", color:"#8A4A1F", months:[6], monthNote:"Saint Charbel est fêté le 24 juillet.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Quitter le bruit", medit:"Charbel a quitté très jeune sa famille pour le monastère, puis le monastère pour l'ermitage — cherchant toujours plus de silence pour Dieu.", prayer:"Saint Charbel, toi qui as choisi le silence pour mieux entendre Dieu, aide-moi à faire, moi aussi, un peu de silence dans ma vie."},
    {title:"La fidélité cachée", medit:"Pendant plus de vingt ans, Charbel a vécu une vie simple et répétitive, loin des regards — fidèle sans spectacle.", prayer:"Seigneur, donne-moi la grâce d'être fidèle même quand personne ne me voit, à l'image de saint Charbel."},
@@ -2340,7 +2340,7 @@ const NOVENAS = [
    {title:"L'Eucharistie, cœur de sa vie", medit:"Toute la vie de Charbel tournait autour de la messe quotidienne et de l'adoration silencieuse du Saint-Sacrement.", prayer:"Seigneur, que l'Eucharistie devienne, comme pour saint Charbel, le centre tranquille de mes journées."},
    {title:"Vivre simplement, aujourd'hui", medit:"La neuvaine s'achève avec cette leçon simple : une vie cachée, fidèle et priante peut porter un fruit immense.", prayer:"Saint Charbel, aide-moi à vivre simplement et fidèlement là où je suis. — Prière finale : Saint Charbel, merci de m'avoir accompagné(e) ces neuf jours. Garde-moi dans le silence intérieur et la confiance, quoi qu'il arrive. Amen."}
   ]},
- {id:"eugene-de-mazenod", title:"Neuvaine à Saint Eugène de Mazenod", sub:"Un cœur donné aux pauvres et aux plus abandonnés", tag:"Mission", color:"#7C1F2E", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"eugene-de-mazenod", title:"Neuvaine à Saint Eugène de Mazenod", sub:"Un cœur donné aux pauvres et aux plus abandonnés", tag:"Mission", color:"#7C1F2E", months:[4], monthNote:"Saint Eugène de Mazenod est fêté le 21 mai.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"L'enfance perdue dans l'exil", medit:"Né dans une famille noble d'Aix-en-Provence en 1782, Eugène perd presque tout à cause de la Révolution française : fortune, patrie, sécurité. Jeune exilé en Italie, il connaît lui-même la pauvreté avant de passer sa vie à la servir.", prayer:"Saint Eugène, vous qui avez connu très jeune la perte et l'exil, soyez proche de ceux qui ont dû tout quitter aujourd'hui, loin de chez eux."},
    {title:"La croix qui change tout", medit:"Un Vendredi saint, devant une croix vénérée à Aix-en-Provence, Eugène est bouleversé jusqu'aux larmes : il découvre, d'un coup, à quel point Dieu l'aime, malgré ses années d'éloignement.", prayer:"Seigneur, ouvre mon cœur comme tu as ouvert celui d'Eugène devant ta croix, le jour où il a tout compris de ton amour."},
@@ -2352,7 +2352,7 @@ const NOVENAS = [
    {title:"Jusqu'aux extrémités de la terre", medit:"Depuis Marseille, Eugène envoie ses missionnaires vers les terres les plus lointaines et les missions les plus difficiles — le Canada, l'Afrique australe, l'Asie — sans jamais reculer devant l'inconnu.", prayer:"Saint Eugène, donnez de l'audace à tous ceux qui annoncent l'Évangile loin de chez eux aujourd'hui."},
    {title:"La charité jusqu'au bout", medit:"Sur son lit de mort, en 1861, Eugène répète à ses missionnaires ce qui a guidé toute sa vie : la charité entre eux avant tout, et le zèle pour le salut des âmes.", prayer:"Saint Eugène de Mazenod, intercédez pour l'intention que je porte aujourd'hui. — Prière finale : Dieu notre Père, toi qui as rempli saint Eugène de Mazenod d'un amour sans mesure pour les pauvres et les plus abandonnés, donne-nous d'imiter sa charité et son courage. Par son intercession, accorde-nous la grâce que nous te demandons en ces neuf jours, si elle est selon ta volonté, et fais de nous, comme lui, des témoins vivants de ton Évangile. Amen."}
   ]},
- {id:"carlo-acutis", title:"Neuvaine à Saint Carlo Acutis", sub:"La sainteté d'un adolescent de notre temps", tag:"Jeunesse", color:"#5C6E58", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"carlo-acutis", title:"Neuvaine à Saint Carlo Acutis", sub:"La sainteté d'un adolescent de notre temps", tag:"Jeunesse", color:"#5C6E58", months:[9], monthNote:"Saint Carlo Acutis est fêté le 12 octobre.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"Un garçon comme les autres", medit:"Carlo jouait, avait des amis, allait à l'école et aux jeux vidéo comme n'importe quel adolescent de son âge — mais il avait ouvert la porte de son cœur à Jésus et l'avait mis à la première place.", prayer:"Seigneur, aide-moi à te donner la première place dans ma vie bien ordinaire, comme Carlo l'a fait sans jamais se mettre à part des autres."},
    {title:"L'autoroute vers le Ciel", medit:"Dès son plus jeune âge, Carlo demandait lui-même à aller à la messe chaque jour : pour lui, l'Eucharistie était « son autoroute vers le Ciel ».", prayer:"Jésus présent dans l'Eucharistie, apprends-moi à te désirer, jour après jour, comme Carlo te désirait."},
@@ -2364,7 +2364,7 @@ const NOVENAS = [
    {title:"La maladie offerte", medit:"Atteint à quinze ans d'une leucémie foudroyante, Carlo a offert sa souffrance pour le pape et pour l'Église, sans se plaindre, jusqu'à son dernier souffle.", prayer:"Seigneur, apprends-moi à traverser l'épreuve sans perdre la paix du cœur, à l'exemple de Carlo."},
    {title:"Un saint pour notre temps", medit:"Mort en 2006 à quinze ans, canonisé en 2025, Carlo est devenu un modèle pour notre époque : la sainteté reste possible au milieu des écrans, de l'école et de la vie la plus ordinaire.", prayer:"Saint Carlo Acutis, intercédez pour l'intention que je porte aujourd'hui. — Prière finale : Seigneur, tu as donné à Carlo Acutis un amour brûlant pour l'Eucharistie et un cœur attentif aux plus pauvres, dès son plus jeune âge. Par son intercession, aide-moi à vivre ma foi avec la même simplicité et la même joie, au cœur même de ma vie de tous les jours. Que je sache, comme lui, regarder vers toi plutôt que vers moi-même. Amen."}
   ]},
- {id:"jean-paul-ii", title:"Neuvaine à Saint Jean-Paul II", sub:"« N'ayez pas peur »", tag:"Espérance", color:"#7A2F52", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
+ {id:"jean-paul-ii", title:"Neuvaine à Saint Jean-Paul II", sub:"« N'ayez pas peur »", tag:"Espérance", color:"#7A2F52", months:[9], monthNote:"Saint Jean-Paul II est fêté le 22 octobre.", dailyStructure:"Chaque jour : Signe de croix, puis 1 Notre Père, 10 Je vous salue Marie et 1 Gloire au Père, avant ou après la méditation et la prière du jour ci-dessous. Terminez par un Signe de croix.",
   days:[
    {title:"N'ayez pas peur", medit:"Dès le premier jour de son pontificat, Jean-Paul II lance cet appel resté célèbre : « N'ayez pas peur ! Ouvrez, ouvrez toutes grandes les portes au Christ. »", prayer:"Saint Jean-Paul II, aide-moi à ouvrir sans peur une porte de ma vie que je tiens encore fermée à Dieu."},
    {title:"Totus Tuus", medit:"« Totus Tuus », tout à toi : c'est la devise mariale que Jean-Paul II avait choisie comme évêque, et gardée toute sa vie.", prayer:"Marie, comme Jean-Paul II, je me remets tout entier(ère) entre tes mains aujourd'hui."},
@@ -7354,10 +7354,12 @@ function novenaPrayerCount(n){
 
 function novenaCardHTML(n, info){
   const art = lumenNovenaDedicatedArt({id:n.id, name:n.title, summary:n.sub});
+  const suggested = novenaSuggestedNow(n);
   return `<div class="card novena-card hoz-card" style="--accent:${n.color};" data-id="${n.id}">
     <div class="hoz-card-img">
       ${art ? `<img src="${art.url}" alt="${n.title}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=&quot;novena-icon-fallback&quot;>${NOVENA_ICONS[n.id]||'🕯️'}</span>'">` : `<span class="novena-icon-fallback">${NOVENA_ICONS[n.id]||'🕯️'}</span>`}
       <span class="novena-card-tag" style="background:${n.color};">${n.tag}</span>
+      ${suggested ? `<span class="novena-card-month-badge" title="${(n.monthNote||'').replace(/"/g,'&quot;')}">✨ Ce mois-ci</span>` : ''}
       <span class="hoz-card-progress-pill ${info.done?'hoz-card-progress-done':''}">${info.done ? '✓ Terminée' : `Jour ${info.currentDay}/9`}</span>
     </div>
     <div class="hoz-card-body">
@@ -7368,11 +7370,49 @@ function novenaCardHTML(n, info){
   </div>`;
 }
 
-/* ===== catalogue des neuvaines : recherche + filtres (Toutes / En cours / Populaires) ===== */
+/* ===== Suggestion des neuvaines selon le mois ou la période liturgique =====
+   Beaucoup de neuvaines sont traditionnellement rattachées à une date fixe
+   (fête d'un saint) ou à une période mobile (Pentecôte, Divine Miséricorde,
+   calées sur Pâques). `months` (0=janvier) porte les premières, `movable`
+   les secondes — résolues ici via les dates déjà calculées ailleurs dans
+   l'app (getEasterDate, addDays). novenaSuggestedNow() répond simplement
+   "est-ce que cette neuvaine a un lien avec la période actuelle ?". */
+function novenaMovableWindow(movable, date){
+  const year = date.getFullYear();
+  const easter = getEasterDate(year);
+  if(movable === 'pentecote'){
+    // Neuvaine à l'Esprit Saint : de l'Ascension (Pâques+39) à la veille de
+    // la Pentecôte (Pâques+48), neuf jours.
+    return {start: addDays(easter, 39), end: addDays(easter, 48)};
+  }
+  if(movable === 'misericorde'){
+    // Neuvaine à la Divine Miséricorde : du Vendredi saint (Pâques-2) au
+    // samedi qui précède le dimanche de la Divine Miséricorde (Pâques+6).
+    return {start: addDays(easter, -2), end: addDays(easter, 6)};
+  }
+  return null;
+}
+function novenaSuggestedNow(n, date = new Date()){
+  if(Array.isArray(n.months) && n.months.includes(date.getMonth())) return true;
+  if(n.movable){
+    const w = novenaMovableWindow(n.movable, date);
+    if(w && date >= w.start && date <= addDays(w.end, 1)) return true;
+    // On regarde aussi l'année précédente/suivante près du 1er janvier ou
+    // du 31 décembre, pour ne pas rater une fenêtre mobile à cheval sur deux
+    // années civiles (rare, mais possible selon la date de Pâques).
+    const prevW = novenaMovableWindow(n.movable, new Date(date.getFullYear()-1, 0, 1));
+    const nextW = novenaMovableWindow(n.movable, new Date(date.getFullYear()+1, 0, 1));
+    if(prevW && date >= prevW.start && date <= addDays(prevW.end, 1)) return true;
+    if(nextW && date >= nextW.start && date <= addDays(nextW.end, 1)) return true;
+  }
+  return false;
+}
+/* ===== catalogue des neuvaines : recherche + filtres (Toutes / En cours / Populaires / Du moment) ===== */
 let NOVENA_FILTER = 'toutes';
 let NOVENA_SEARCH = '';
 const NOVENA_FILTERS = [
   {key:'toutes', label:'Toutes'},
+  {key:'du-moment', label:'✨ Ce mois-ci'},
   {key:'en-cours', label:'En cours'},
   {key:'populaires', label:'Populaires'}
 ];
@@ -7380,11 +7420,17 @@ function novenasFilteredList(){
   let list = NOVENAS.map(n=>({n, info:novenaProgressInfo(n)}));
   if(NOVENA_FILTER === 'en-cours') list = list.filter(x=> x.info.completedCount>0 && !x.info.done);
   if(NOVENA_FILTER === 'populaires') list = list.slice().sort((a,b)=> novenaPrayerCount(b.n)-novenaPrayerCount(a.n)).slice(0, Math.max(6, Math.ceil(NOVENAS.length/2)));
+  if(NOVENA_FILTER === 'du-moment') list = list.filter(x=> novenaSuggestedNow(x.n));
   const q = normalizeForMatch(NOVENA_SEARCH).join(' ').trim();
   if(q) list = list.filter(x=>{
     const hay = normalizeForMatch((x.n.title||'')+' '+(x.n.sub||'')+' '+(x.n.tag||'')).join(' ');
     return hay.includes(q);
   });
+  // Dans "Toutes", on fait remonter en douceur les neuvaines en lien avec
+  // le mois/la période en cours, sans jamais masquer les autres.
+  if(NOVENA_FILTER === 'toutes'){
+    list = list.slice().sort((a,b)=> (novenaSuggestedNow(b.n)?1:0) - (novenaSuggestedNow(a.n)?1:0));
+  }
   return list;
 }
 function renderNovenas(){
@@ -7395,6 +7441,14 @@ function renderNovenas(){
     <p class="section-desc">Confiez vos intentions et cheminez, neuf jours durant.</p>
     <div class="novena-search-row"><input type="search" id="novena-search-input" class="novena-search-input" placeholder="Rechercher une neuvaine…" value="${NOVENA_SEARCH.replace(/"/g,'&quot;')}"></div>
     <div class="chip-row" id="novena-filter-row">${NOVENA_FILTERS.map(f=>`<button class="chip ${NOVENA_FILTER===f.key?'active':''}" data-novena-filter="${f.key}">${f.label}</button>`).join('')}</div>`;
+  const suggestedNow = NOVENAS.filter(n=> novenaSuggestedNow(n));
+  if(suggestedNow.length && NOVENA_FILTER !== 'du-moment'){
+    html += `<div class="card" style="border-left:4px solid var(--wine,#7C1F2E); margin-bottom:14px;">
+      <p class="eyebrow" style="color:var(--wine,#7C1F2E);">✨ En lien avec ${MONTH_NAMES_FR[new Date().getMonth()]}</p>
+      <p class="entry-detail-text" style="margin:4px 0 8px;">${suggestedNow.length>1 ? `${suggestedNow.length} neuvaines ont un lien avec ce mois-ci` : 'Une neuvaine a un lien avec ce mois-ci'} : ${suggestedNow.map(n=>n.title.replace(/^Neuvaine (à |au |de |pour )?/i,'')).join(', ')}.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="novena-month-banner-btn">Les voir</button>
+    </div>`;
+  }
   if(missedToday){
     html += `<div class="card" style="border-left:4px solid var(--gold); margin-bottom:14px;">
       <p class="eyebrow" style="color:var(--gold);">🕯️ Petit rappel, sans pression</p>
@@ -7414,6 +7468,8 @@ function renderNovenas(){
   document.querySelectorAll('[data-novena-filter]').forEach(btn=>{
     btn.onclick = ()=>{ NOVENA_FILTER = btn.dataset.novenaFilter; render(); };
   });
+  const monthBannerBtn = document.getElementById('novena-month-banner-btn');
+  if(monthBannerBtn) monthBannerBtn.onclick = ()=>{ NOVENA_FILTER = 'du-moment'; render(); };
   const searchInput = document.getElementById('novena-search-input');
   if(searchInput){
     searchInput.oninput = ()=>{ NOVENA_SEARCH = searchInput.value; render(); setTimeout(()=>{ const el=document.getElementById('novena-search-input'); if(el){ el.focus(); el.selectionStart = el.selectionEnd = el.value.length; } }, 0); };
