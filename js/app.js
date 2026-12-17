@@ -7459,31 +7459,34 @@ const HUB_HERO_POS = {
   joseph: '25%'
 };
 const PRIER_HUB_CATEGORIES = [
-  {label:'Textes du jour', desc:'Le verset, le psaume et la lecture de la Bible proposés aujourd’hui', icon:'📖', goto:'textes-du-jour', color:'#B8863B', group:'jour'},
-  {label:'Versets du matin', desc:'Sept versets à réciter chaque matin pour commencer la journée', icon:'🌅', goto:'versets-matin', color:'#C9A227', group:'jour'},
-  {label:'Versets du soir', desc:'Sept versets à réciter chaque soir pour se recoucher en paix', icon:'🌙', goto:'versets-soir', color:'#4A3D6B', group:'jour'},
-  {label:'Angélus & examen du soir', desc:'L’Angélus du matin, de midi et du soir ; relire sa journée avant de dormir', icon:'🔔', goto:'angelus', color:'#8A4A1F', group:'jour'},
-  {label:'Début et fin du mois', desc:'Confier le mois qui commence, rendre grâce pour celui qui s’achève, avec la dévotion du mois', icon:'🗓️', goto:'mois', color:'#5C6E58', group:'jour'},
-  {label:'Toutes les prières', desc:'Prières fondamentales, à Jésus, Marie et Joseph, aux saints, aux Archanges, de délivrance… cherchez par mot-clé', icon:'📿', goto:'prieres', cross:{primary:'devotions', sub:'prieres'}, color:'#6B2545', group:'classiques'},
-  {label:'Chapelet & Rosaire', desc:'Les mystères joyeux, douloureux, glorieux et lumineux, jour par jour', icon:'📿', goto:'chapelet', cross:{primary:'devotions', sub:'chapelet'}, color:'#6B2545', group:'classiques'},
-  {label:'Parcours & neuvaines', desc:'Neuvaines, Carême 40 jours, guides de prière', icon:'🕯️', goto:'neuvaines', color:'#7C1F2E', group:'classiques'},
-  {label:'Pour moi et les autres', desc:'Intentions, groupe ou binôme de prière, selon votre état', icon:'🤝', goto:'intentions', color:'#4A3D6B', group:'autres'},
-  {label:'Carnet familial', desc:'Un carnet d’intentions partagé avec les vôtres', icon:'👨‍👩‍👧‍👦', goto:'carnet-familial', color:'#5C6E58', group:'autres'},
-  {label:'Mes prières', desc:'Vos prières personnelles, écrites par vous', icon:'✍️', goto:'mes-prieres', color:'#5C6E58', group:'varier'},
-  {label:'Dévotions & combat spirituel', desc:'Miséricorde, Lectio Divina, confession, Armure de Dieu...', icon:'📿', goto:'devotions', cross:{primary:'devotions', sub:'accueil-devotions'}, color:'#4A3D6B', group:'varier'},
-  {label:'Prier autrement', desc:'5 minutes, méditer, pour les jeunes, avant un examen, dans le silence...', icon:'🪔', goto:'autrement', color:'#3F5E50', group:'varier'}
+  {label:'Textes du jour', desc:'Le verset, le psaume et la lecture de la Bible proposés aujourd’hui', icon:'📖', goto:'textes-du-jour', color:'linear-gradient(155deg,#D8B06A,#B8863B 85%)', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Brooklyn%20Museum%20-%20The%20Good%20Shepherd%20%28Le%20bon%20pasteur%29%20-%20James%20Tissot%20-%20overall.jpg?width=400', group:'jour'},
+  {label:'Versets du matin', desc:'Sept versets à réciter chaque matin pour commencer la journée', icon:'🌅', goto:'versets-matin', color:'linear-gradient(155deg,#F0CF6E,#C9A227 85%)', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Golden%20sunrise.jpg?width=400', group:'jour'},
+  {label:'Versets du soir', desc:'Sept versets à réciter chaque soir pour se recoucher en paix', icon:'🌙', goto:'versets-soir', color:'linear-gradient(155deg,#6F5FA0,#4A3D6B 85%)', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Lantern%20and%20candle%20at%20one%20of%20the%20shrines%20at%20Fushimi%20Inari%20%2848885117018%29.jpg?width=400', group:'jour'},
+  {label:'Angélus & examen du soir', desc:'L’Angélus du matin, de midi et du soir ; relire sa journée avant de dormir', icon:'🔔', goto:'angelus', color:'linear-gradient(155deg,#B9752E,#8A4A1F 85%)', group:'jour'},
+  {label:'Début et fin du mois', desc:'Confier le mois qui commence, rendre grâce pour celui qui s’achève, avec la dévotion du mois', icon:'🗓️', goto:'mois', color:'linear-gradient(155deg,#84967D,#5C6E58 85%)', group:'jour'},
+  {label:'Toutes les prières', desc:'Prières fondamentales, à Jésus, Marie et Joseph, aux saints, aux Archanges, de délivrance… cherchez par mot-clé', icon:'📿', goto:'prieres', cross:{primary:'devotions', sub:'prieres'}, color:'linear-gradient(155deg,#9A3B50,#6B2545 85%)', group:'classiques'},
+  {label:'Chapelet & Rosaire', desc:'Les mystères joyeux, douloureux, glorieux et lumineux, jour par jour', icon:'📿', goto:'chapelet', cross:{primary:'devotions', sub:'chapelet'}, color:'linear-gradient(155deg,#9A3B50,#6B2545 85%)', img:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Duccio%20The-Madonna-and-Child-128.jpg?width=400', group:'classiques'},
+  {label:'Parcours & neuvaines', desc:'Neuvaines, Carême 40 jours, guides de prière', icon:'🕯️', goto:'neuvaines', color:'linear-gradient(155deg,#A84456,#7C1F2E 85%)', group:'classiques'},
+  {label:'Pour moi et les autres', desc:'Intentions, groupe ou binôme de prière, selon votre état', icon:'🤝', goto:'intentions', color:'linear-gradient(155deg,#6F5FA0,#4A3D6B 85%)', group:'autres'},
+  {label:'Carnet familial', desc:'Un carnet d’intentions partagé avec les vôtres', icon:'👨‍👩‍👧‍👦', goto:'carnet-familial', color:'linear-gradient(155deg,#84967D,#5C6E58 85%)', group:'autres'},
+  {label:'Mes prières', desc:'Vos prières personnelles, écrites par vous', icon:'✍️', goto:'mes-prieres', color:'linear-gradient(155deg,#84967D,#5C6E58 85%)', group:'varier'},
+  {label:'Dévotions & combat spirituel', desc:'Miséricorde, Lectio Divina, confession, Armure de Dieu...', icon:'📿', goto:'devotions', cross:{primary:'devotions', sub:'accueil-devotions'}, color:'linear-gradient(155deg,#6F5FA0,#4A3D6B 85%)', group:'varier'},
+  {label:'Prier autrement', desc:'5 minutes, méditer, pour les jeunes, avant un examen, dans le silence...', icon:'🪔', goto:'autrement', color:'linear-gradient(155deg,#5B7E6D,#3F5E50 85%)', group:'varier'}
 ];
 /* Regroupement visuel du hub Prier : onze entrées à plat étaient
    difficiles à "scanner" d'un coup d'œil, surtout pour quelqu'un de
    nouveau. On les range maintenant sous quatre petits intitulés, dans
    un ordre pensé comme un parcours : d'abord le quotidien, puis les
    grandes prières classiques, puis la dimension communautaire, enfin
-   ce qui permet de varier ou de personnaliser. */
+   ce qui permet de varier ou de personnaliser. Chaque groupe porte en
+   plus une courte phrase ("sub") qui sert de ligne directrice : elle dit
+   en une phrase à quoi sert cette étape du parcours, pour qu'on sache
+   pourquoi on y entre avant même d'avoir choisi une rubrique précise. */
 const PRIER_HUB_GROUPS = [
-  {key:'jour', icon:'☀️', label:'Chaque jour'},
-  {key:'classiques', icon:'📿', label:'Les grandes prières'},
-  {key:'autres', icon:'🤝', label:'Avec les autres'},
-  {key:'varier', icon:'🪔', label:'Pour varier et personnaliser'}
+  {key:'jour', icon:'☀️', label:'Chaque jour', sub:'Pour ancrer la journée dans la prière, du matin au soir.'},
+  {key:'classiques', icon:'📿', label:'Les grandes prières', sub:'Les prières transmises par l’Église, à reprendre sans se presser.'},
+  {key:'autres', icon:'🤝', label:'Avec les autres', sub:'Prier n’est pas qu’une affaire personnelle : portons-nous les uns les autres.'},
+  {key:'varier', icon:'🪔', label:'Pour varier et personnaliser', sub:'D’autres chemins, à votre rythme, pour ne jamais tourner en rond.'}
 ];
 /* La journée de prière (26/11/2026) : les six Heures de l'office sur une ligne
    du temps, celle du moment mise en avant — on voit d'un coup d'œil « où on en
@@ -7530,6 +7533,24 @@ function prayerHoursHTML(){
     <button type="button" class="hours-all-link" data-hours-go="office">Comprendre la Liturgie des Heures ›</button>
   </section>`;
 }
+/* Une tuile = une rubrique du hub Prier. Elle porte une icône colorée (en
+   dégradé propre à sa famille) et, pour les rubriques les plus "visuelles",
+   une image qui remplace l'icône en fond — toujours avec un repli sur
+   l'icône seule si l'image ne charge pas (onerror), pour ne jamais laisser
+   une tuile vide. */
+function prierTileHTML(c, i){
+  const media = c.img
+    ? `<img src="${c.img}" alt="" loading="lazy" onerror="this.remove(); this.closest('.prier-tile-icon').classList.remove('has-img');">`
+    : '';
+  return `<button type="button" class="prier-tile${c.img?' has-img':''}" data-hub-goto="${c.goto}" data-hub-index="${i}">
+    <span class="prier-tile-icon" style="background:${c.color};">
+      ${media}
+      <span class="prier-tile-icon-emoji" aria-hidden="true">${c.icon}</span>
+    </span>
+    <span class="prier-tile-label">${c.label}</span>
+    <span class="prier-tile-desc">${c.desc}</span>
+  </button>`;
+}
 function renderPrierHub(){
   maybeAutoOpenMiniTuto('prier-hub');
   const html = `
@@ -7540,28 +7561,20 @@ function renderPrierHub(){
       <h2 class="section-title" style="margin:0;">🙏 Prier</h2>
       <button class="btn btn-ghost btn-sm" id="prier-hub-tuto-btn" title="À quoi correspond chaque rubrique ?" style="padding:6px 11px; border-radius:50%;">❓</button>
     </div>
-    <p class="section-desc">Choisissez comment vous souhaitez prier aujourd'hui — ou touchez le ❓ pour un petit guide des rubriques.</p>
+    <p class="section-desc">Un parcours en quatre étapes, du quotidien à ce qui vous est propre — touchez le ❓ pour un petit guide des rubriques.</p>
     ${monthMomentHubHTML()}
     ${prayerHoursHTML()}
-    ${PRIER_HUB_GROUPS.map(g=>{
+    ${PRIER_HUB_GROUPS.map((g, gi)=>{
       const cats = PRIER_HUB_CATEGORIES.filter(c=>c.group===g.key);
       if(!cats.length) return '';
-      return `<div class="hub-section">
-        <div class="hub-section-head">
-          <span class="hub-section-icon">${g.icon}</span>
-          <span class="hub-section-title">${g.label}</span>
+      return `<section class="prier-group">
+        <div class="prier-group-head">
+          <span class="prier-group-step" aria-hidden="true">${gi+1}</span>
+          <h3 class="prier-group-title"><span class="prier-group-icon" aria-hidden="true">${g.icon}</span>${g.label}</h3>
         </div>
-        <div class="rubric-list">${cats.map(c=>{
-        const i = PRIER_HUB_CATEGORIES.indexOf(c);
-        return `<button type="button" class="rubric-row" data-hub-goto="${c.goto}" data-hub-index="${i}">
-        <span class="rubric-row-icon" style="background:${c.color};">${c.icon}</span>
-        <span class="rubric-row-text">
-          <span class="rubric-row-title">${c.label}</span>
-          <span class="rubric-row-desc">${c.desc}</span>
-        </span>
-        <span class="rubric-row-chevron">›</span>
-      </button>`;}).join('')}</div>
-      </div>`;
+        <p class="prier-group-sub">${g.sub||''}</p>
+        <div class="prier-tile-grid">${cats.map(c=> prierTileHTML(c, PRIER_HUB_CATEGORIES.indexOf(c))).join('')}</div>
+      </section>`;
     }).join('')}`;
   document.getElementById('screen').innerHTML = html;
   document.getElementById('prier-hub-tuto-btn').onclick = ()=> openMiniTuto('prier-hub');

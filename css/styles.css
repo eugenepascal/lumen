@@ -1569,6 +1569,55 @@
   .hub-hero-banner-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 22%; }
   .hub-hero-scrim{ position:absolute; inset:0; background:linear-gradient(160deg, rgba(20,10,10,0.52) 0%, rgba(20,10,10,0.18) 60%); }
   .hub-hero-emoji{ position:relative; z-index:1; font-size:44px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.35)); }
+
+  /* ===== Hub "Prier" : parcours en groupes + grille de tuiles visuelles =====
+     Remplace les anciennes listes à plat (.rubric-list/.rubric-row) pour ce
+     hub précis par une grille de cartes plus "originales", avec une icône en
+     dégradé (parfois une image) par rubrique, et un numéro d'étape + une
+     phrase d'intention par groupe pour donner une ligne directrice claire. */
+  .prier-group{ margin:0 0 24px; }
+  .prier-group:last-child{ margin-bottom:4px; }
+  .prier-group-head{ display:flex; align-items:center; gap:10px; }
+  .prier-group-step{
+    flex:none; width:24px; height:24px; border-radius:50%;
+    background:var(--wine); color:#fff; font-family:'Fraunces',serif; font-weight:600; font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .prier-group-title{
+    display:flex; align-items:center; gap:7px; margin:0;
+    font-family:'Fraunces',serif; font-weight:600; font-size:16px; color:var(--ink);
+  }
+  .prier-group-icon{ font-size:16px; line-height:1; }
+  .prier-group-sub{
+    margin:4px 0 12px 34px; font-family:'Inter',sans-serif; font-size:12.5px; line-height:1.45; color:var(--ink-soft);
+  }
+  .prier-tile-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .prier-tile-grid > .prier-tile:last-child:nth-child(odd){ grid-column:1 / -1; }
+  .prier-tile{
+    display:flex; flex-direction:column; align-items:flex-start; gap:7px; text-align:left;
+    padding:12px 12px 13px; border-radius:16px;
+    background:linear-gradient(165deg, var(--vellum-light) 0%, var(--vellum-light) 72%, var(--gold-pale) 100%);
+    border:1px solid var(--hairline); cursor:pointer; font:inherit; color:inherit;
+    box-shadow:var(--shadow);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  @media (hover:hover){
+    .prier-tile:hover{ transform:translateY(-2px); box-shadow:0 10px 22px rgba(20,10,10,0.1); }
+    .prier-tile:hover .prier-tile-icon{ transform:scale(1.04); }
+  }
+  .prier-tile-icon{
+    position:relative; width:100%; height:62px; border-radius:12px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; transition:transform 0.15s ease;
+  }
+  .prier-tile-icon img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .prier-tile-icon.has-img::after{ content:''; position:absolute; inset:0; background:linear-gradient(160deg, rgba(20,10,10,0.08), rgba(20,10,10,0.42)); }
+  .prier-tile-icon-emoji{ position:relative; z-index:1; font-size:22px; filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4)); }
+  .prier-tile-label{ font-family:'Fraunces',serif; font-weight:600; font-size:13.5px; color:var(--ink); line-height:1.25; }
+  .prier-tile-desc{
+    font-family:'Inter',sans-serif; font-size:11px; line-height:1.4; color:var(--ink-soft);
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  @media (min-width:560px){ .prier-tile-grid{ grid-template-columns:1fr 1fr 1fr; } .prier-tile-grid > .prier-tile:last-child:nth-child(odd){ grid-column:auto; } }
   .novena-card-img{ position:relative; height:120px; background:var(--gold-pale); display:flex; align-items:center; justify-content:center; }
   .novena-card-img img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; }
   .novena-icon-fallback{ font-size:38px; }
