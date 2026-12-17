@@ -3094,6 +3094,15 @@
   .xp-badge-text{ line-height:1; }
   .xp-badge-num{ font-weight:800; font-size:13px; color:var(--wine-dark); }
   .xp-badge-unit{ font-size:10.5px; color:var(--wine-dark); opacity:0.8; }
+  /* Le même badge, réutilisé dans l'en-tête global (#topbar) pour qu'il
+     reste visible sur toutes les pages, pas seulement l'accueil — en plus
+     petit pour ne pas rivaliser avec les boutons d'outils. */
+  .topbar-xp-slot{ display:flex; align-items:center; flex:0 0 auto; }
+  .topbar-xp-slot:empty{ display:none; }
+  .topbar-xp-slot .xp-badge{ padding:4px 10px 4px 7px; box-shadow:0 2px 6px rgba(0,0,0,0.25); }
+  .topbar-xp-slot .xp-badge-icon{ font-size:12.5px; }
+  .topbar-xp-slot .xp-badge-num{ font-size:11.5px; }
+  .topbar-xp-slot .xp-badge-unit{ font-size:9px; }
 
   .xp-overlay-backdrop{
     position:fixed; inset:0; z-index:9998; display:flex; align-items:center; justify-content:center;

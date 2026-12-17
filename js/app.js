@@ -12507,6 +12507,22 @@ function wireXpBadge(){
   const btn = document.getElementById('xp-badge-btn');
   if(btn) btn.onclick = showXpOverlay;
 }
+/* Même badge que celui de l'accueil (xpBadgeHTML), mais posé dans l'en-tête
+   global (#topbar-xp-slot) : rafraîchi à chaque render() (voir plus bas),
+   il reste donc visible et à jour sur toutes les pages de l'application,
+   pas seulement sur l'accueil. On le recrée entièrement à chaque appel —
+   coût négligeable pour un petit badge — plutôt que de ne mettre à jour
+   que le nombre, pour rester simple et toujours cohérent avec le niveau. */
+function updateTopbarXpBadge(){
+  const slot = document.getElementById('topbar-xp-slot');
+  if(!slot) return;
+  slot.innerHTML = xpBadgeHTML();
+  // Évite un id dupliqué avec celui de l'accueil (qui peut être présent en
+  // même temps dans le DOM) : on retire l'id généré par xpBadgeHTML() et on
+  // cible le bouton par sa classe, propre à ce slot.
+  const btn = slot.querySelector('.xp-badge');
+  if(btn){ btn.removeAttribute('id'); btn.onclick = showXpOverlay; }
+}
 function showXpOverlay(){
   try{
     const level = prayerLevelFor(PRAYER_XP);
@@ -19607,6 +19623,7 @@ function render(){
   wireVersetShuffle();
   wireVideoLinks();
   syncBgAmbianceIcon();
+  updateTopbarXpBadge();
 
   const screenKey = PRIMARY + ':' + (SUBTAB[PRIMARY]||'') + ':' + (ENTRY_OPEN ? ENTRY_OPEN.compKey+ENTRY_OPEN.idx : '');
   if(screenKey !== LAST_SCREEN_KEY){
