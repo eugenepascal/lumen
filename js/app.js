@@ -2567,6 +2567,164 @@ function wireHomeWeekStrip(){
   });
 }
 
+/* ---------- Temps liturgique + préparation du cœur ----------
+   Deux choses construites à partir de la même réponse AELF (déjà interrogée
+   pour l'Évangile du jour et le saint du jour, donc rien de nouveau côté
+   réseau) :
+   1. Un libellé du temps liturgique en cours ("28ème dimanche du Temps
+      Ordinaire", "Férie de l'Avent"...), ajouté au bandeau fêtes/dimanche —
+      qui ne reste donc plus jamais vide en semaine, en dehors des 3 jours
+      précédant une grande fête.
+   2. Une carte "Se préparer" : une courte introduction + des versets à
+      méditer, propres à chaque grand temps liturgique (Avent, Noël, Carême,
+      Triduum pascal, Temps pascal, Temps ordinaire). */
+const LITURGICAL_SEASON_PREP = {
+  avent: {
+    icon: '🕯️', title: 'Se préparer à Noël',
+    intro: "L'Avent est un temps d'attente et de préparation du cœur à la venue du Sauveur — un temps pour veiller, se tourner vers la lumière et laisser grandir l'espérance.",
+    verses: [
+      {ref:'Isaïe 9,1', text:"Le peuple qui marchait dans les ténèbres a vu se lever une grande lumière."},
+      {ref:'Marc 1,3', text:"Préparez le chemin du Seigneur, aplanissez sa route."},
+      {ref:'Luc 1,38', text:"Je suis la servante du Seigneur ; que tout se passe pour moi selon ta parole."}
+    ]
+  },
+  noel: {
+    icon: '✨', title: 'Vivre la joie de Noël',
+    intro: "Le temps de Noël célèbre l'Emmanuel, Dieu avec nous — un temps pour contempler l'humilité de Dieu fait enfant, et laisser cette joie simple habiter le cœur.",
+    verses: [
+      {ref:'Jean 1,14', text:"Et le Verbe s'est fait chair, il a habité parmi nous."},
+      {ref:'Luc 2,10-11', text:"Ne craignez pas, car aujourd'hui vous est né un Sauveur, qui est le Christ, le Seigneur."},
+      {ref:'Luc 2,19', text:"Marie retenait tous ces événements et les méditait dans son cœur."}
+    ]
+  },
+  careme: {
+    icon: '✝️', title: 'Se préparer à Pâques',
+    intro: "Le Carême est un chemin de conversion — prière, jeûne et partage — pour revenir à l'essentiel et laisser Dieu renouveler le cœur avant de célébrer la Résurrection.",
+    verses: [
+      {ref:'Joël 2,12-13', text:"Revenez à moi de tout votre cœur... Déchirez vos cœurs et non vos vêtements."},
+      {ref:'Matthieu 4,4', text:"L'homme ne vit pas seulement de pain, mais de toute parole qui sort de la bouche de Dieu."},
+      {ref:'Psaume 51,12', text:"Crée en moi un cœur pur, ô mon Dieu, renouvelle et raffermis au fond de moi mon esprit."}
+    ]
+  },
+  triduum: {
+    icon: '🕊️', title: 'Entrer dans la Semaine sainte',
+    intro: "Le Triduum pascal — Jeudi saint, Vendredi saint, Vigile pascale — est le sommet de l'année liturgique : le don total du Christ par amour, jusqu'à la croix et au matin de Pâques.",
+    verses: [
+      {ref:'Jean 13,1', text:"Ayant aimé les siens qui étaient dans le monde, il les aima jusqu'au bout."},
+      {ref:'Jean 15,13', text:"Il n'y a pas de plus grand amour que de donner sa vie pour ceux qu'on aime."},
+      {ref:'Philippiens 2,8', text:"Il s'est abaissé, devenant obéissant jusqu'à la mort, et la mort sur une croix."}
+    ]
+  },
+  pascal: {
+    icon: '🌿', title: 'Vivre la joie de Pâques',
+    intro: "Le Temps pascal célèbre la Résurrection : une vie nouvelle nous est offerte — un temps pour laisser grandir la joie et se préparer à recevoir l'Esprit Saint, jusqu'à la Pentecôte.",
+    verses: [
+      {ref:'Jean 20,19-20', text:"Jésus vint, et il était là au milieu d'eux. Il leur dit : « La paix soit avec vous ! »"},
+      {ref:'1 Corinthiens 15,20', text:"Le Christ est ressuscité d'entre les morts, prémices de ceux qui se sont endormis."},
+      {ref:'Actes 1,8', text:"Vous allez recevoir une force quand le Saint-Esprit viendra sur vous."}
+    ]
+  },
+  ordinaire: {
+    icon: '🌾', title: "Vivre l'Évangile au quotidien",
+    intro: "Le Temps ordinaire n'a rien d'ordinaire : c'est le temps de la vie de tous les jours, où l'on apprend à suivre le Christ dans le concret — au travail, en famille, dans les gestes simples.",
+    verses: [
+      {ref:'Matthieu 5,13-14', text:"Vous êtes le sel de la terre... Vous êtes la lumière du monde."},
+      {ref:'Romains 12,2', text:"Ne vous conformez pas au monde présent, mais transformez-vous par le renouvellement de votre intelligence."},
+      {ref:'Michée 6,8', text:"Ce que le Seigneur réclame de toi : rien d'autre que de pratiquer la justice, d'aimer la miséricorde, et de marcher humblement avec ton Dieu."}
+    ]
+  }
+};
+/* Construit un libellé lisible du temps liturgique à partir de la réponse
+   AELF ("informations"). Les dimanches et grandes fêtes ont déjà, dans
+   jour_liturgique_nom, la formulation exacte habituelle ("28ème dimanche du
+   Temps Ordinaire (semaine IV du Psautier)", "Nativité du Seigneur"...). En
+   semaine, c'est ligne1 qui porte le jour + la semaine liturgique ("mercredi,
+   3ème Semaine de l'Avent"). Certains jours (ex. 17-24 décembre) n'ont ni
+   l'un ni l'autre d'exploitable : on retombe alors sur "degre" ("Férie de
+   l'Avent"), toujours plus parlant qu'une date brute. */
+function buildLiturgicalSeasonLabel(info){
+  if(!info) return '';
+  if(info.jour === 'dimanche' || (info.fete && info.fete !== 'de la férie')){
+    const n = info.jour_liturgique_nom;
+    return (n && n !== 'de la férie') ? n : (info.ligne1 || '');
+  }
+  if(info.semaine) return info.ligne1 || info.semaine;
+  if(info.degre) return info.degre;
+  return info.ligne1 || '';
+}
+function homeSeasonPrepCardHTML(){
+  return `<div class="card home-season-prep-card" id="home-season-prep-card" style="margin:4px 0 18px;">
+    <div class="home-season-prep-head">
+      <span class="home-season-prep-icon">🕯️</span>
+      <span class="home-season-prep-title">Se préparer</span>
+    </div>
+    <p class="home-season-prep-intro">Chargement du temps liturgique…</p>
+  </div>`;
+}
+function homeSeasonPrepInnerHTML(prep){
+  return `
+    <div class="home-season-prep-head">
+      <span class="home-season-prep-icon">${prep.icon}</span>
+      <span class="home-season-prep-title">${escapeHtml(prep.title)}</span>
+    </div>
+    <p class="home-season-prep-intro">${escapeHtml(prep.intro)}</p>
+    <div class="home-season-prep-verses">
+      ${prep.verses.map((v,i)=>`
+        <button type="button" class="home-season-prep-verse" data-verse-idx="${i}">
+          <span class="home-season-prep-verse-ref">${escapeHtml(v.ref)}</span>
+          <span class="home-season-prep-verse-text">« ${escapeHtml(v.text)} »</span>
+        </button>`).join('')}
+    </div>
+  `;
+}
+function wireHomeSeasonPrepCard(prep){
+  document.querySelectorAll('.home-season-prep-verse').forEach(btn=>{
+    btn.onclick = ()=>{
+      const v = prep.verses[parseInt(btn.dataset.verseIdx, 10)];
+      if(!v) return;
+      openVerseReader({ title: prep.title, subtitle: v.ref, text: v.text, reference: v.ref });
+    };
+  });
+}
+/* Rempli de façon asynchrone (même réponse AELF que loadHomeEvangileCard et
+   loadHomeSaintCard, mise en cache par fetchAelfDuJour — aucun appel réseau
+   supplémentaire) : complète le bandeau fêtes/dimanche avec le temps
+   liturgique du jour, et remplit la carte "Se préparer" selon le grand temps
+   liturgique en cours (Avent, Noël, Carême...). */
+function loadHomeLiturgicalSeason(){
+  fetchAelfDuJour().then(json=>{
+    const info = json && json.informations;
+    const label = buildLiturgicalSeasonLabel(info);
+    const bannerEl = document.getElementById('home-fete-banner');
+    if(bannerEl && label){
+      const textEl = bannerEl.querySelector('.home-fete-banner-text');
+      if(textEl){
+        // Un message de fête ou de dimanche est déjà affiché : on ajoute le
+        // temps liturgique à la suite, sans rien effacer.
+        textEl.textContent = textEl.textContent + ` (${label})`;
+      } else {
+        // Rien n'était affiché (jour ordinaire, sans fête ni dimanche proche) :
+        // le bandeau ne doit plus jamais rester complètement vide.
+        bannerEl.className = 'home-fete-banner home-fete-banner-gold';
+        bannerEl.innerHTML = `<span class="home-fete-banner-badge">📅</span>
+          <div class="home-fete-banner-track"><span class="home-fete-banner-text">${escapeHtml(label.charAt(0).toUpperCase()+label.slice(1))}</span></div>`;
+      }
+    }
+    const prepCard = document.getElementById('home-season-prep-card');
+    const prep = info && LITURGICAL_SEASON_PREP[info.temps_liturgique];
+    if(prepCard){
+      if(prep){
+        prepCard.innerHTML = homeSeasonPrepInnerHTML(prep);
+        wireHomeSeasonPrepCard(prep);
+      } else {
+        // Temps liturgique sans contenu de préparation dédié (rare) : on
+        // retire la carte plutôt que de laisser un emplacement vide.
+        prepCard.remove();
+      }
+    }
+  });
+}
+
 const THEMES = [
   {
     id:"bloque",
@@ -6364,6 +6522,7 @@ function homePage1HTML(){
     ${homeLivePresenceHTML()}
     ${homeFetesBannerHTML()}
     ${homeWeekStripHTML()}
+    ${homeSeasonPrepCardHTML()}
     ${homeInstallBannerHTML()}
     ${USER_NAME ? '' : `
       <div class="home-name-prompt" style="margin:10px 0 2px;">
@@ -6557,6 +6716,7 @@ function wireHomePage1(){
   const cta0 = document.getElementById('home-evangile-cta');
   if(cta0) cta0.onclick = ()=> goTo('prier','textes-du-jour');
   loadHomeEvangileCard();
+  loadHomeLiturgicalSeason();
   wireHomeInstallBanner();
   wireHomeUsageBanner();
   wireXpBadge();
