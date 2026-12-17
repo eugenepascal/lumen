@@ -7458,7 +7458,11 @@ function renderNovenas(){
   const list = novenasFilteredList();
   html += `<div class="grid">`;
   if(!list.length){
-    html += `<div class="empty-state" style="grid-column:1/-1;">Aucune neuvaine ne correspond à votre recherche.</div>`;
+    const emptyMsg = NOVENA_SEARCH.trim() ? 'Aucune neuvaine ne correspond à votre recherche.'
+      : NOVENA_FILTER === 'du-moment' ? `Aucune neuvaine n'est particulièrement rattachée à ${MONTH_NAMES_FR[new Date().getMonth()]} parmi celles proposées ici — toutes restent accessibles dans « Toutes ».`
+      : NOVENA_FILTER === 'en-cours' ? "Vous n'avez aucune neuvaine en cours pour le moment."
+      : 'Aucune neuvaine ne correspond à ce filtre.';
+    html += `<div class="empty-state" style="grid-column:1/-1;">${emptyMsg}</div>`;
   } else {
     list.forEach(x=> html += novenaCardHTML(x.n, x.info));
   }
