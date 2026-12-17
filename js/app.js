@@ -2686,6 +2686,23 @@ function wireHomeSeasonPrepCard(prep){
     };
   });
 }
+/* L'AELF renvoie temps_liturgique à null pendant certains jours pourtant
+   bien situés dans un grand temps liturgique (ex. 17-24 décembre, "Férie de
+   l'Avent" — le compte à rebours final avant Noël n'a pas sa propre valeur
+   de temps_liturgique). Sans ce filet, la carte "Se préparer" se retirerait
+   à tort ces jours-là. On retombe alors sur une recherche de mot-clé dans
+   les champs textuels (degre/ligne1/ligne2/jour_liturgique_nom). */
+function resolveLiturgicalSeasonKey(info){
+  if(!info) return null;
+  if(info.temps_liturgique && LITURGICAL_SEASON_PREP[info.temps_liturgique]) return info.temps_liturgique;
+  const haystack = `${info.degre||''} ${info.ligne1||''} ${info.ligne2||''} ${info.jour_liturgique_nom||''}`.toLowerCase();
+  if(haystack.includes('avent')) return 'avent';
+  if(haystack.includes('carême') || haystack.includes('careme')) return 'careme';
+  if(haystack.includes('triduum')) return 'triduum';
+  if(haystack.includes('pascal')) return 'pascal';
+  if(haystack.includes('noël') || haystack.includes('noel') || haystack.includes('nativité')) return 'noel';
+  return null;
+}
 /* Rempli de façon asynchrone (même réponse AELF que loadHomeEvangileCard et
    loadHomeSaintCard, mise en cache par fetchAelfDuJour — aucun appel réseau
    supplémentaire) : complète le bandeau fêtes/dimanche avec le temps
@@ -2711,7 +2728,7 @@ function loadHomeLiturgicalSeason(){
       }
     }
     const prepCard = document.getElementById('home-season-prep-card');
-    const prep = info && LITURGICAL_SEASON_PREP[info.temps_liturgique];
+    const prep = LITURGICAL_SEASON_PREP[resolveLiturgicalSeasonKey(info)];
     if(prepCard){
       if(prep){
         prepCard.innerHTML = homeSeasonPrepInnerHTML(prep);
