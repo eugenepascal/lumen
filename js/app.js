@@ -5831,7 +5831,7 @@ async function loadPrefsAndData(){
 async function savePrefs(){
   try{
     await window.storage.set('lumen-prefs', JSON.stringify({
-      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, prayerXp: PRAYER_XP, prayerXpLevelSeen: PRAYER_XP_LEVEL_SEEN, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN, myJoinRequests: MY_JOIN_REQUESTS
+      favorites: FAVORITES, recent: RECENT, streak: STREAK, theme: THEME, themeMode: THEME_MODE, bgPattern: BG_PATTERN, bgWallpaper: BG_WALLPAPER, lang: LANG, fontSize: FONT_SIZE, onboardingSeen: ONBOARDING_SEEN, welcomeDemoVersion: WELCOME_DEMO_LAST_SEEN_VERSION, seenMilestones: SEEN_MILESTONES, lastSummarySeen: LAST_SUMMARY_SEEN, lastWeeklyRecapSeen: LAST_WEEKLY_RECAP_SEEN, lastMoodCheckinSeen: LAST_MOOD_CHECKIN_SEEN, quizXp: QUIZ_XP, quizCategoryBest: QUIZ_CATEGORY_BEST, prayerXp: PRAYER_XP, prayerXpLevelSeen: PRAYER_XP_LEVEL_SEEN, userName: USER_NAME, dyslexicFont: DYSLEXIC_FONT, lastOpenDate: LAST_OPEN_DATE, brightness: BRIGHTNESS, customAccent: CUSTOM_ACCENT, userAvatar: USER_AVATAR, titleFont: TITLE_FONT, tabOrder: TAB_ORDER, recueillementMode: RECUEILLEMENT_MODE, comicMode: document.body.classList.contains('comic-mode'), familyCode: FAMILY_CODE, caremeCommunityCode: CAREME_COMMUNITY_CODE, caremeMemberId: CAREME_MEMBER_ID, tutoSeen: TUTO_SEEN, myJoinRequests: MY_JOIN_REQUESTS
     }), false);
   }catch(e){}
 }
@@ -5852,6 +5852,7 @@ let REMINDERS = {morning:'', evening:''};
 let SEEN_MILESTONES = [];
 let NOVENA_COMPANIONS = {};
 let LAST_SUMMARY_SEEN = '';
+let LAST_MOOD_CHECKIN_SEEN = '';
 let USER_NAME = '';
 let USER_AVATAR = '🕯️';
 let TITLE_FONT = 'fraunces';
@@ -19195,6 +19196,52 @@ async function closeDailySummary(){
   await savePrefs();
 }
 
+/* ================= accueil quotidien : « Comment vous sentez-vous ? » =================
+   Une fois par jour, à la première ouverture de l'appli (après l'éventuel
+   récapitulatif hebdomadaire, avant le résumé du jour), un petit message de
+   bienvenue propose de dire comment on se sent — en réutilisant telles
+   quelles les quinze entrées de ETATS_PRIERE (déjà utilisées par « Prier ›
+   Selon mon état », voir renderEtatSelector) pour ne pas dupliquer cette
+   liste. Choisir un ressenti referme ce message et va directement sur la
+   page « Selon mon état » avec ce ressenti déjà sélectionné : la
+   « redirection selon la réponse » demandée se fait donc en réutilisant un
+   parcours déjà existant plutôt qu'en inventant un second système parallèle. */
+function moodCheckinShouldShow(){
+  if(!ONBOARDING_SEEN) return false; // jamais pendant la toute première découverte de l'appli
+  return LAST_MOOD_CHECKIN_SEEN !== todayISO();
+}
+function renderMoodCheckin(){
+  const content = document.getElementById('mood-checkin-content');
+  const hourNow = new Date().getHours();
+  const saluTime = (hourNow >= 18 || hourNow < 5) ? 'Bonsoir' : (hourNow < 12 ? 'Bonjour' : 'Bon après-midi');
+  const firstName = (USER_NAME||'').trim();
+  content.innerHTML = `
+    <p class="sumry-hero-date" style="text-align:center;">✦ ${frenchDate()}</p>
+    <h2 class="section-title" style="text-align:center;">${saluTime}${firstName?', '+escapeHtml(firstName):''} ✨</h2>
+    <p class="section-desc" style="text-align:center;">Ravi(e) de vous revoir. Comment vous sentez-vous aujourd'hui ?</p>
+    <div class="etat-grid">${ETATS_PRIERE.map(e=>
+      `<button class="etat-btn" data-mood-key="${e.key}"><span class="e-emoji">${e.emoji}</span>${e.label}</button>`
+    ).join('')}</div>
+    <div style="text-align:center; margin-top:14px;">
+      <button class="btn btn-ghost btn-sm" id="mood-checkin-skip">Pas maintenant</button>
+    </div>
+  `;
+  document.querySelectorAll('[data-mood-key]').forEach(btn=>{
+    btn.onclick = ()=> selectMoodCheckin(btn.dataset.moodKey);
+  });
+  document.getElementById('mood-checkin-skip').onclick = closeMoodCheckin;
+}
+async function closeMoodCheckin(){
+  document.getElementById('mood-checkin-overlay').classList.add('hidden');
+  LAST_MOOD_CHECKIN_SEEN = todayISO();
+  await savePrefs();
+}
+async function selectMoodCheckin(key){
+  await closeMoodCheckin();
+  ETAT_SELECTED = key;
+  goTo('prier','selon-etat');
+}
+
 /* ================= récapitulatif hebdomadaire =================
    Affiché une fois, à la première ouverture de l'appli dans une nouvelle
    semaine (lundi), pour résumer la semaine qui vient de se terminer
@@ -19733,6 +19780,7 @@ async function startApp(){
   SEEN_MILESTONES = prefs.seenMilestones || [];
   LAST_SUMMARY_SEEN = prefs.lastSummarySeen || '';
   LAST_WEEKLY_RECAP_SEEN = prefs.lastWeeklyRecapSeen || '';
+  LAST_MOOD_CHECKIN_SEEN = prefs.lastMoodCheckinSeen || '';
   QUIZ_XP = prefs.quizXp || 0;
   QUIZ_CATEGORY_BEST = prefs.quizCategoryBest || {};
   PRAYER_XP = prefs.prayerXp || 0;
@@ -19889,6 +19937,9 @@ async function startApp(){
   } else if(weeklyRecapShouldShow()){
     renderWeeklyRecap();
     document.getElementById('weekly-recap-overlay').classList.remove('hidden');
+  } else if(moodCheckinShouldShow()){
+    renderMoodCheckin();
+    document.getElementById('mood-checkin-overlay').classList.remove('hidden');
   } else if(LAST_SUMMARY_SEEN !== todayISO()){
     renderDailySummary();
     document.getElementById('summary-overlay').classList.remove('hidden');
