@@ -2686,6 +2686,31 @@ function wireHomeSeasonPrepCard(prep){
     };
   });
 }
+/* ===== Bannière d'accueil animée du grand temps liturgique =====
+   Distincte de la carte "Se préparer" (plus pédagogique : intro + versets) :
+   celle-ci est volontairement courte et festive, pensée comme un petit mot
+   d'accueil illustré pour chaque grande période de l'année liturgique,
+   avec une petite animation (CSS seulement, pas d'image à charger) pour lui
+   donner un peu de vie sans alourdir la page. */
+const SEASON_WELCOME = {
+  avent: {emoji:'🕯️', particle:'✦', phrase:"Bienvenue dans le temps de l'Avent — une lumière grandit dans l'attente."},
+  noel: {emoji:'✨', particle:'❄', phrase:"Joyeux Noël ! Le Verbe s'est fait chair et habite parmi nous."},
+  careme: {emoji:'✝️', particle:'·', phrase:"Bienvenue dans le Carême — un chemin de conversion vers Pâques."},
+  triduum: {emoji:'🕊️', particle:'✦', phrase:"Entrons dans le Triduum pascal — le don total du Christ par amour."},
+  pascal: {emoji:'🌿', particle:'☀', phrase:"Joyeuse Pâques ! Le Christ est ressuscité, Alléluia !"},
+  ordinaire: {emoji:'🌾', particle:'✦', phrase:"Bienvenue dans le Temps ordinaire — suivre le Christ dans le concret du quotidien."}
+};
+function homeSeasonWelcomeHTML(){
+  return `<div class="season-welcome" id="season-welcome-card">
+    <div class="season-welcome-decor" aria-hidden="true">
+      <span class="season-welcome-particle p1">✦</span>
+      <span class="season-welcome-particle p2">✦</span>
+      <span class="season-welcome-particle p3">✦</span>
+    </div>
+    <span class="season-welcome-emoji" id="season-welcome-emoji">🙏</span>
+    <p class="season-welcome-phrase" id="season-welcome-phrase">Un moment avec Dieu, aujourd'hui aussi.</p>
+  </div>`;
+}
 /* L'AELF renvoie temps_liturgique à null pendant certains jours pourtant
    bien situés dans un grand temps liturgique (ex. 17-24 décembre, "Férie de
    l'Avent" — le compte à rebours final avant Noël n'a pas sa propre valeur
@@ -2727,8 +2752,9 @@ function loadHomeLiturgicalSeason(){
           <div class="home-fete-banner-track"><span class="home-fete-banner-text">${escapeHtml(label.charAt(0).toUpperCase()+label.slice(1))}</span></div>`;
       }
     }
+    const seasonKey = resolveLiturgicalSeasonKey(info);
     const prepCard = document.getElementById('home-season-prep-card');
-    const prep = LITURGICAL_SEASON_PREP[resolveLiturgicalSeasonKey(info)];
+    const prep = LITURGICAL_SEASON_PREP[seasonKey];
     if(prepCard){
       if(prep){
         prepCard.innerHTML = homeSeasonPrepInnerHTML(prep);
@@ -2737,6 +2763,21 @@ function loadHomeLiturgicalSeason(){
         // Temps liturgique sans contenu de préparation dédié (rare) : on
         // retire la carte plutôt que de laisser un emplacement vide.
         prepCard.remove();
+      }
+    }
+    const welcomeCard = document.getElementById('season-welcome-card');
+    const welcome = SEASON_WELCOME[seasonKey];
+    if(welcomeCard){
+      if(welcome){
+        welcomeCard.dataset.season = seasonKey;
+        welcomeCard.querySelector('#season-welcome-emoji').textContent = welcome.emoji;
+        welcomeCard.querySelector('#season-welcome-phrase').textContent = welcome.phrase;
+        welcomeCard.querySelectorAll('.season-welcome-particle').forEach(p=> p.textContent = welcome.particle);
+      } else {
+        // Pas de temps liturgique identifié (ne devrait presque jamais
+        // arriver) : on retire la bannière plutôt que de laisser le message
+        // générique de chargement affiché indéfiniment.
+        welcomeCard.remove();
       }
     }
   });
@@ -6537,6 +6578,7 @@ function homePage1HTML(){
       <h1 class="home-plain-greet">${saluTime}${USER_NAME ? ', '+escapeHtml(USER_NAME) : ''},<br>${LANG==='en' ? 'peace be with you.' : 'que la paix soit avec vous.'}</h1>
       <p class="home-plain-sub">${t('homeSubtitle')}.</p>
     </div>
+    ${homeSeasonWelcomeHTML()}
     ${homeLivePresenceHTML()}
     ${homeFetesBannerHTML()}
     ${homeWeekStripHTML()}

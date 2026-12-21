@@ -1570,6 +1570,54 @@
   .hub-hero-scrim{ position:absolute; inset:0; background:linear-gradient(160deg, rgba(20,10,10,0.52) 0%, rgba(20,10,10,0.18) 60%); }
   .hub-hero-emoji{ position:relative; z-index:1; font-size:44px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.35)); }
 
+  /* ===== Bannière d'accueil animée du grand temps liturgique (accueil) =====
+     Dégradé propre à chaque saison (posé via data-season, fixé par JS une
+     fois l'AELF chargé), avec un petit décor flottant en CSS pur — aucune
+     image à charger, donc aucun risque de lenteur ou d'échec réseau ici. */
+  .season-welcome{
+    position:relative; overflow:hidden; border-radius:18px; padding:20px 18px 22px;
+    margin:12px 0 4px; text-align:center; color:#fff;
+    background:linear-gradient(160deg, var(--wine,#6B2545), var(--wine-dark,#3F1530) 85%);
+    box-shadow:var(--shadow);
+  }
+  .season-welcome[data-season="avent"]{ background:linear-gradient(160deg,#4A3D6B,#241c38 85%); }
+  .season-welcome[data-season="noel"]{ background:linear-gradient(160deg,#9A3B50,#4a1019 85%); }
+  .season-welcome[data-season="careme"]{ background:linear-gradient(160deg,#5A4A4A,#2a2222 85%); }
+  .season-welcome[data-season="triduum"]{ background:linear-gradient(160deg,#5A2040,#190a14 85%); }
+  .season-welcome[data-season="pascal"]{ background:linear-gradient(160deg,#D8B04A,#8a6e16 85%); }
+  .season-welcome[data-season="ordinaire"]{ background:linear-gradient(160deg,#6E8268,#374232 85%); }
+  .season-welcome-decor{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .season-welcome-particle{
+    position:absolute; bottom:-10%; font-size:15px; opacity:0;
+    animation:seasonFloat 7s ease-in infinite;
+  }
+  .season-welcome-particle.p1{ left:14%; animation-delay:0s; }
+  .season-welcome-particle.p2{ left:50%; font-size:12px; animation-delay:2.3s; }
+  .season-welcome-particle.p3{ left:80%; font-size:18px; animation-delay:4.6s; }
+  @keyframes seasonFloat{
+    0%{ transform:translateY(0) scale(0.8); opacity:0; }
+    12%{ opacity:0.85; }
+    100%{ transform:translateY(-90px) scale(1.15); opacity:0; }
+  }
+  .season-welcome-emoji{
+    display:block; position:relative; z-index:1; font-size:38px; margin-bottom:8px;
+    animation:seasonEmojiPulse 3.4s ease-in-out infinite;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+  }
+  @keyframes seasonEmojiPulse{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.08); }
+  }
+  .season-welcome-phrase{
+    position:relative; z-index:1; font-family:'Fraunces',serif; font-weight:600; font-size:14px;
+    line-height:1.45; margin:0; text-shadow:0 1px 3px rgba(0,0,0,0.35); max-width:420px;
+    margin-left:auto; margin-right:auto;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .season-welcome-particle{ animation:none; display:none; }
+    .season-welcome-emoji{ animation:none; }
+  }
+
   /* ===== Hub "Prier" : parcours en groupes + grille de tuiles visuelles =====
      Remplace les anciennes listes à plat (.rubric-list/.rubric-row) pour ce
      hub précis par une grille de cartes plus "originales", avec une icône en
