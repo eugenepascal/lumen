@@ -2770,12 +2770,14 @@ const SEASON_ART = {
     </svg>`
   }
 };
-/* Placé à gauche des pages d'accueil (pas en bas, pas une bannière) : un
-   petit rail vertical, à côté du carrousel des deux pages d'accueil,
-   visible sans avoir à faire défiler quoi que ce soit. Rendu par
-   renderHome(), donc commun aux deux pages d'accueil. */
+/* Petit badge flottant, posé en bas sur la bordure gauche des pages
+   d'accueil (pas une bannière, pas un rail qui prend de la hauteur) :
+   un médaillon SVG + sa phrase, ancré à #screen (position:relative),
+   donc toujours dans le coin bas-gauche du contenu, quelle que soit la
+   page du carrousel affichée. Rendu par renderHome(), donc commun aux
+   deux pages d'accueil. */
 function homeSeasonArtHTML(){
-  return `<div class="home-season-art-rail" id="home-season-art-card">
+  return `<div class="home-season-art-badge" id="home-season-art-card">
     <div class="home-season-art-media" id="home-season-art-media"></div>
     <p class="home-season-art-phrase" id="home-season-art-phrase">Un moment avec Dieu, aujourd'hui aussi.</p>
   </div>`;
@@ -6575,23 +6577,19 @@ function openWelcomeVideoModal(){
 function renderHome(){
   const showSwipeHint = HOME_PAGE_IDX === 0 && !localStorage.getItem('lumen_seen_home_page2');
   document.getElementById('screen').innerHTML = `
-    <div class="home-with-art-row">
-      ${homeSeasonArtHTML()}
-      <div class="home-carousel-col">
-        <div class="home-carousel" id="home-carousel">
-          <div class="home-carousel-page">${homePage1HTML()}</div>
-          <div class="home-carousel-page">${homePage2HTML()}</div>
-        </div>
-        ${showSwipeHint ? `<div class="home-swipe-hint" id="home-swipe-hint">Glissez pour voir plus <span class="home-swipe-hint-arrow">›</span></div>` : ''}
-        <div class="home-carousel-dots" id="home-carousel-dots">
-          <span class="hcd ${HOME_PAGE_IDX===0?'active':''}" data-panel="0" aria-label="Page 1"></span>
-          <span class="hcd ${HOME_PAGE_IDX===1?'active':''}" data-panel="1" aria-label="Page 2"></span>
-        </div>
-        ${detectInstallInfo().platform!=='standalone' ? `<div class="home-install-dot-row" id="home-install-dot-row">
-          <button type="button" class="home-install-dot-btn" id="home-install-dot-btn" aria-label="Installer l'application">📲 Installer l'app</button>
-        </div>` : ''}
-      </div>
-    </div>`;
+    <div class="home-carousel" id="home-carousel">
+      <div class="home-carousel-page">${homePage1HTML()}</div>
+      <div class="home-carousel-page">${homePage2HTML()}</div>
+    </div>
+    ${showSwipeHint ? `<div class="home-swipe-hint" id="home-swipe-hint">Glissez pour voir plus <span class="home-swipe-hint-arrow">›</span></div>` : ''}
+    <div class="home-carousel-dots" id="home-carousel-dots">
+      <span class="hcd ${HOME_PAGE_IDX===0?'active':''}" data-panel="0" aria-label="Page 1"></span>
+      <span class="hcd ${HOME_PAGE_IDX===1?'active':''}" data-panel="1" aria-label="Page 2"></span>
+    </div>
+    ${detectInstallInfo().platform!=='standalone' ? `<div class="home-install-dot-row" id="home-install-dot-row">
+      <button type="button" class="home-install-dot-btn" id="home-install-dot-btn" aria-label="Installer l'application">📲 Installer l'app</button>
+    </div>` : ''}
+    ${homeSeasonArtHTML()}`;
 
   document.querySelectorAll('.home-shortcut').forEach(btn=>{
     btn.onclick = ()=> goTo(btn.dataset.shortcutPrimary, btn.dataset.shortcutSub || null);

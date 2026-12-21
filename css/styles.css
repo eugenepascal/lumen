@@ -2021,36 +2021,33 @@
   .home-season-prep-verse-ref{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; color:var(--wine,#6B2545); letter-spacing:0.02em; }
   .home-season-prep-verse-text{ font-family:'Fraunces',serif; font-style:italic; font-size:13px; line-height:1.4; color:var(--ink); }
 
-  /* ===== Illustration de saison, à gauche des pages d'accueil =====
-     Un rail vertical, posé à côté du carrousel (pas dessous, pas une
-     bannière) : une petite scène en SVG dans un médaillon rond, avec
-     quelques animations douces propres à chaque dessin, et sa phrase
-     d'accueil juste en dessous. renderHome() place ce rail et
-     .home-carousel-col côte à côte comme les deux seuls enfants directs
-     de #screen en mode carrousel. */
-  /* #screen reste en colonne (le bandeau d'aide et la sous-navigation,
-     insérés ailleurs directement dans #screen, doivent rester au-dessus
-     en pleine largeur) : seul .home-with-art-row, lui, est en ligne. */
-  .home-with-art-row{ display:flex; flex-direction:row; align-items:stretch; flex:1; min-height:0; }
-  .home-carousel-col{ flex:1; min-width:0; display:flex; flex-direction:column; min-height:0; }
-  .home-season-art-rail{
-    flex:0 0 112px; width:112px; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:10px; padding:18px 10px; text-align:center;
-    border-right:1px solid var(--hairline);
-    background:linear-gradient(180deg, rgba(184,134,59,0.07), transparent);
+  /* ===== Illustration de saison : badge flottant, bas-gauche de l'accueil =====
+     Une petite scène en SVG dans un médaillon rond + sa phrase d'accueil,
+     ancrée dans le coin bas-gauche du contenu (pas une bannière, pas un
+     rail qui prend toute la hauteur) — #screen est déjà position:relative,
+     donc ce badge reste à l'intérieur de la zone de contenu (jamais
+     par-dessus la barre de navigation de gauche en version bureau), et
+     reste visible sur les deux pages du carrousel puisqu'il est rendu une
+     seule fois par renderHome(), en dehors de .home-carousel. */
+  .home-season-art-badge{
+    position:absolute; left:10px; bottom:10px; z-index:5;
+    display:flex; align-items:center; gap:9px; max-width:220px;
+    padding:8px 12px 8px 8px; border-radius:999px; text-align:left;
+    background:var(--vellum-light, #FFFDF7); box-shadow:0 6px 16px rgba(20,10,10,0.16);
+    border:1px solid var(--hairline);
   }
   .home-season-art-media{
-    width:84px; height:84px; margin:0; border-radius:50%; overflow:hidden;
-    box-shadow:0 6px 16px rgba(20,10,10,0.18); flex-shrink:0;
+    width:46px; height:46px; margin:0; border-radius:50%; overflow:hidden;
+    flex-shrink:0; box-shadow:0 3px 8px rgba(20,10,10,0.2);
   }
   .home-season-art-media .season-art-svg{ width:100%; height:100%; display:block; }
   .home-season-art-phrase{
-    font-family:'Fraunces',serif; font-weight:600; font-size:11.5px; line-height:1.4;
+    font-family:'Fraunces',serif; font-weight:600; font-size:10.5px; line-height:1.3;
     color:var(--ink); margin:0;
   }
   @media (max-width:420px){
-    .home-season-art-rail{ flex-basis:80px; width:80px; padding:12px 6px; gap:7px; }
-    .home-season-art-media{ width:56px; height:56px; }
+    .home-season-art-badge{ max-width:168px; padding:6px 10px 6px 6px; gap:7px; left:8px; bottom:8px; }
+    .home-season-art-media{ width:38px; height:38px; }
     .home-season-art-phrase{ font-size:9.5px; }
   }
   .season-art-flame{ transform-origin:80px 77px; animation:seasonFlameFlicker 1.8s ease-in-out infinite; }
