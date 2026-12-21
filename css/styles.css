@@ -2021,34 +2021,18 @@
   .home-season-prep-verse-ref{ font-family:'Inter',sans-serif; font-weight:700; font-size:11px; color:var(--wine,#6B2545); letter-spacing:0.02em; }
   .home-season-prep-verse-text{ font-family:'Fraunces',serif; font-style:italic; font-size:13px; line-height:1.4; color:var(--ink); }
 
-  /* ===== Illustration de saison : badge flottant, bas-gauche de l'accueil =====
-     Une petite scène en SVG dans un médaillon rond + sa phrase d'accueil,
-     ancrée dans le coin bas-gauche du contenu (pas une bannière, pas un
-     rail qui prend toute la hauteur) — #screen est déjà position:relative,
-     donc ce badge reste à l'intérieur de la zone de contenu (jamais
-     par-dessus la barre de navigation de gauche en version bureau), et
-     reste visible sur les deux pages du carrousel puisqu'il est rendu une
-     seule fois par renderHome(), en dehors de .home-carousel. */
-  .home-season-art-badge{
-    position:absolute; left:10px; bottom:10px; z-index:5;
-    display:flex; align-items:center; gap:9px; max-width:220px;
-    padding:8px 12px 8px 8px; border-radius:999px; text-align:left;
-    background:var(--vellum-light, #FFFDF7); box-shadow:0 6px 16px rgba(20,10,10,0.16);
-    border:1px solid var(--hairline);
-  }
+  /* ===== Illustration de saison, tout en bas de « Mon espace » =====
+     Déplacée depuis l'accueil (jugé trop chargé) : une simple carte en fin
+     de page, avec le médaillon SVG animé et sa phrase d'accueil. */
+  .espace-season-art-card{ text-align:center; padding:20px 16px 22px; margin-top:14px; }
   .home-season-art-media{
-    width:46px; height:46px; margin:0; border-radius:50%; overflow:hidden;
-    flex-shrink:0; box-shadow:0 3px 8px rgba(20,10,10,0.2);
+    width:92px; height:92px; margin:0 auto 12px; border-radius:50%; overflow:hidden;
+    box-shadow:0 6px 16px rgba(20,10,10,0.18);
   }
   .home-season-art-media .season-art-svg{ width:100%; height:100%; display:block; }
   .home-season-art-phrase{
-    font-family:'Fraunces',serif; font-weight:600; font-size:10.5px; line-height:1.3;
-    color:var(--ink); margin:0;
-  }
-  @media (max-width:420px){
-    .home-season-art-badge{ max-width:168px; padding:6px 10px 6px 6px; gap:7px; left:8px; bottom:8px; }
-    .home-season-art-media{ width:38px; height:38px; }
-    .home-season-art-phrase{ font-size:9.5px; }
+    font-family:'Fraunces',serif; font-weight:600; font-size:13.5px; line-height:1.5;
+    color:var(--ink); max-width:360px; margin:0 auto;
   }
   .season-art-flame{ transform-origin:80px 77px; animation:seasonFlameFlicker 1.8s ease-in-out infinite; }
   @keyframes seasonFlameFlicker{

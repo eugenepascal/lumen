@@ -2770,14 +2770,11 @@ const SEASON_ART = {
     </svg>`
   }
 };
-/* Petit badge flottant, posé en bas sur la bordure gauche des pages
-   d'accueil (pas une bannière, pas un rail qui prend de la hauteur) :
-   un médaillon SVG + sa phrase, ancré à #screen (position:relative),
-   donc toujours dans le coin bas-gauche du contenu, quelle que soit la
-   page du carrousel affichée. Rendu par renderHome(), donc commun aux
-   deux pages d'accueil. */
+/* Déplacé de l'accueil (jugé trop chargé) vers le bas de « Mon espace » :
+   une simple carte, tout en bas de cette page, avec le médaillon SVG
+   animé et sa phrase — rendue par renderEspaceHub(). */
 function homeSeasonArtHTML(){
-  return `<div class="home-season-art-badge" id="home-season-art-card">
+  return `<div class="card espace-season-art-card" id="home-season-art-card">
     <div class="home-season-art-media" id="home-season-art-media"></div>
     <p class="home-season-art-phrase" id="home-season-art-phrase">Un moment avec Dieu, aujourd'hui aussi.</p>
   </div>`;
@@ -6588,8 +6585,7 @@ function renderHome(){
     </div>
     ${detectInstallInfo().platform!=='standalone' ? `<div class="home-install-dot-row" id="home-install-dot-row">
       <button type="button" class="home-install-dot-btn" id="home-install-dot-btn" aria-label="Installer l'application">📲 Installer l'app</button>
-    </div>` : ''}
-    ${homeSeasonArtHTML()}`;
+    </div>` : ''}`;
 
   document.querySelectorAll('.home-shortcut').forEach(btn=>{
     btn.onclick = ()=> goTo(btn.dataset.shortcutPrimary, btn.dataset.shortcutSub || null);
@@ -7953,6 +7949,14 @@ function renderEspaceHub(){
       };
     }
   }
+  /* Illustration de saison, tout en bas de « Mon espace » (déplacée depuis
+     l'accueil, jugé trop chargé) : on réutilise loadHomeLiturgicalSeason(),
+     qui résout déjà le temps liturgique courant et sait remplir cette carte
+     par son id — les autres éléments qu'elle cherche à mettre à jour
+     (bandeau de fête, carte « Se préparer ») n'existent pas sur cette page
+     et sont donc simplement ignorés, sans effet de bord. */
+  screen.insertAdjacentHTML('beforeend', homeSeasonArtHTML());
+  loadHomeLiturgicalSeason();
 }
 const SAGESSE_HUB_CATEGORIES = [
   {label:'Vie spirituelle', desc:'Discernement, vertus, grandir dans la foi', icon:'💡', goto:'spiritualite', color:'#4A3D6B'},
