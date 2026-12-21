@@ -2686,30 +2686,110 @@ function wireHomeSeasonPrepCard(prep){
     };
   });
 }
-/* ===== Bannière d'accueil animée du grand temps liturgique =====
-   Distincte de la carte "Se préparer" (plus pédagogique : intro + versets) :
-   celle-ci est volontairement courte et festive, pensée comme un petit mot
-   d'accueil illustré pour chaque grande période de l'année liturgique,
-   avec une petite animation (CSS seulement, pas d'image à charger) pour lui
-   donner un peu de vie sans alourdir la page. */
-const SEASON_WELCOME = {
-  avent: {emoji:'🕯️', particle:'✦', phrase:"Bienvenue dans le temps de l'Avent — une lumière grandit dans l'attente."},
-  noel: {emoji:'✨', particle:'❄', phrase:"Joyeux Noël ! Le Verbe s'est fait chair et habite parmi nous."},
-  careme: {emoji:'✝️', particle:'·', phrase:"Bienvenue dans le Carême — un chemin de conversion vers Pâques."},
-  triduum: {emoji:'🕊️', particle:'✦', phrase:"Entrons dans le Triduum pascal — le don total du Christ par amour."},
-  pascal: {emoji:'🌿', particle:'☀', phrase:"Joyeuse Pâques ! Le Christ est ressuscité, Alléluia !"},
-  ordinaire: {emoji:'🌾', particle:'✦', phrase:"Bienvenue dans le Temps ordinaire — suivre le Christ dans le concret du quotidien."}
+/* ===== Illustration de saison, en bas de l'accueil =====
+   Une petite scène dessinée en SVG (pas une photo : rien à charger depuis
+   le réseau, jamais d'échec de chargement) qui symbolise chaque grand
+   temps liturgique, avec une légère animation CSS et une phrase d'accueil
+   propre à la période — posée sous les rubriques de la page d'accueil,
+   donc visible seulement une fois qu'on a fait défiler le reste. */
+const SEASON_ART = {
+  avent: {
+    phrase:"Bienvenue dans le temps de l'Avent — une lumière grandit dans l'attente.",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Une bougie allumée, sous un ciel étoilé">
+      <circle cx="80" cy="80" r="76" fill="#2a2240"/>
+      <circle class="season-art-twinkle t1" cx="38" cy="40" r="2.2" fill="#F3E3B8"/>
+      <circle class="season-art-twinkle t2" cx="122" cy="48" r="1.8" fill="#F3E3B8"/>
+      <circle class="season-art-twinkle t3" cx="108" cy="104" r="1.6" fill="#F3E3B8"/>
+      <circle class="season-art-twinkle t2" cx="42" cy="112" r="1.6" fill="#F3E3B8"/>
+      <rect x="67" y="78" width="26" height="56" rx="5" fill="#E8CC7E"/>
+      <rect x="67" y="78" width="26" height="11" rx="5" fill="#C9A227"/>
+      <path class="season-art-flame" d="M80 46 C87 57 91 66 80 77 C69 66 73 57 80 46 Z" fill="#F3B23C"/>
+      <path d="M80 53 C83.5 59 85.5 64 80 70 C74.5 64 76.5 59 80 53 Z" fill="#FFE7A8"/>
+    </svg>`
+  },
+  noel: {
+    phrase:"Joyeux Noël ! Le Verbe s'est fait chair et habite parmi nous.",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Une étoile brillante au-dessus d'une étable">
+      <circle cx="80" cy="80" r="76" fill="#4a1019"/>
+      <g class="season-art-star" transform="translate(80,46)">
+        <path d="M0 -26 L7 -7 L27 -7 L10 5 L16 25 L0 12 L-16 25 L-10 5 L-27 -7 L-7 -7 Z" fill="#F3E3B8"/>
+      </g>
+      <path d="M38 128 L55 96 L105 96 L122 128 Z" fill="#6E4A2E"/>
+      <path d="M48 128 L48 104 L112 104 L112 128 Z" fill="#8A5A34"/>
+      <rect x="74" y="108" width="12" height="20" fill="#4a1019"/>
+    </svg>`
+  },
+  careme: {
+    phrase:"Bienvenue dans le Carême — un chemin de conversion vers Pâques.",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Une croix de bois dans le désert">
+      <circle cx="80" cy="80" r="76" fill="#2e2626"/>
+      <circle class="season-art-sun" cx="116" cy="44" r="13" fill="#C9A227" opacity="0.85"/>
+      <path d="M26 124 Q80 102 134 124 L134 136 L26 136 Z" fill="#6b5b4a"/>
+      <rect x="74" y="38" width="12" height="86" rx="2" fill="#4a3c2e"/>
+      <rect x="50" y="62" width="60" height="12" rx="2" fill="#4a3c2e"/>
+    </svg>`
+  },
+  triduum: {
+    phrase:"Entrons dans le Triduum pascal — le don total du Christ par amour.",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Une croix entourée d'une couronne d'épines">
+      <circle cx="80" cy="80" r="76" fill="#190a14"/>
+      <rect x="74" y="32" width="12" height="96" rx="2" fill="#E8CC7E"/>
+      <rect x="46" y="56" width="68" height="12" rx="2" fill="#E8CC7E"/>
+      <path class="season-art-thorn" d="M80 48 c-16 2 -27 13 -27 26 c0 13 11 24 27 26 c16 -2 27 -13 27 -26 c0 -13 -11 -24 -27 -26 Z"
+        fill="none" stroke="#9A3B50" stroke-width="4"/>
+    </svg>`
+  },
+  pascal: {
+    phrase:"Joyeuse Pâques ! Le Christ est ressuscité, Alléluia !",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Le tombeau vide, au lever du soleil">
+      <circle cx="80" cy="80" r="76" fill="#8a6e16"/>
+      <g class="season-art-rays" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round">
+        <path d="M80 18 L80 2"/><path d="M50 26 L38 12"/><path d="M110 26 L122 12"/>
+        <path d="M28 52 L10 44"/><path d="M132 52 L150 44"/>
+      </g>
+      <path d="M33 132 Q33 72 80 72 Q127 72 127 132 Z" fill="#F3E3B8"/>
+      <circle cx="114" cy="112" r="16" fill="#D8B04A"/>
+      <path d="M33 132 L8 132 L8 142 L152 142 L152 132 L127 132 Z" fill="#C9A227"/>
+    </svg>`
+  },
+  ordinaire: {
+    phrase:"Bienvenue dans le Temps ordinaire — suivre le Christ dans le concret du quotidien.",
+    svg:`<svg viewBox="0 0 160 160" class="season-art-svg" role="img" aria-label="Des épis de blé sous le soleil">
+      <circle cx="80" cy="80" r="76" fill="#374232"/>
+      <circle class="season-art-sun" cx="116" cy="38" r="14" fill="#E8CC7E"/>
+      <g stroke="#B8863B" stroke-width="3" fill="none" stroke-linecap="round" class="season-art-wheat">
+        <path d="M54 132 C54 100 59 80 54 54"/>
+        <path d="M80 132 C80 95 85 68 80 40"/>
+        <path d="M106 132 C106 100 101 80 106 54"/>
+      </g>
+      <g fill="#E8CC7E">
+        <ellipse cx="54" cy="54" rx="5.5" ry="11"/>
+        <ellipse cx="80" cy="40" rx="5.5" ry="12"/>
+        <ellipse cx="106" cy="54" rx="5.5" ry="11"/>
+      </g>
+    </svg>`
+  }
 };
-function homeSeasonWelcomeHTML(){
-  return `<div class="season-welcome" id="season-welcome-card">
-    <div class="season-welcome-decor" aria-hidden="true">
-      <span class="season-welcome-particle p1">✦</span>
-      <span class="season-welcome-particle p2">✦</span>
-      <span class="season-welcome-particle p3">✦</span>
-    </div>
-    <span class="season-welcome-emoji" id="season-welcome-emoji">🙏</span>
-    <p class="season-welcome-phrase" id="season-welcome-phrase">Un moment avec Dieu, aujourd'hui aussi.</p>
+function homeSeasonArtHTML(){
+  return `<div class="card home-season-art-card" id="home-season-art-card" style="margin:4px 0 18px;">
+    <div class="home-season-art-media" id="home-season-art-media"></div>
+    <p class="home-season-art-phrase" id="home-season-art-phrase">Un moment avec Dieu, aujourd'hui aussi.</p>
   </div>`;
+}
+function loadHomeSeasonIllustration(seasonKey){
+  const card = document.getElementById('home-season-art-card');
+  if(!card) return;
+  const art = SEASON_ART[seasonKey];
+  if(!art){
+    // Pas de temps liturgique identifié (ne devrait presque jamais arriver) :
+    // on retire la carte plutôt que de laisser le message générique affiché.
+    card.remove();
+    return;
+  }
+  const media = document.getElementById('home-season-art-media');
+  const phrase = document.getElementById('home-season-art-phrase');
+  if(media) media.innerHTML = art.svg;
+  if(phrase) phrase.textContent = art.phrase;
 }
 /* L'AELF renvoie temps_liturgique à null pendant certains jours pourtant
    bien situés dans un grand temps liturgique (ex. 17-24 décembre, "Férie de
@@ -2765,21 +2845,7 @@ function loadHomeLiturgicalSeason(){
         prepCard.remove();
       }
     }
-    const welcomeCard = document.getElementById('season-welcome-card');
-    const welcome = SEASON_WELCOME[seasonKey];
-    if(welcomeCard){
-      if(welcome){
-        welcomeCard.dataset.season = seasonKey;
-        welcomeCard.querySelector('#season-welcome-emoji').textContent = welcome.emoji;
-        welcomeCard.querySelector('#season-welcome-phrase').textContent = welcome.phrase;
-        welcomeCard.querySelectorAll('.season-welcome-particle').forEach(p=> p.textContent = welcome.particle);
-      } else {
-        // Pas de temps liturgique identifié (ne devrait presque jamais
-        // arriver) : on retire la bannière plutôt que de laisser le message
-        // générique de chargement affiché indéfiniment.
-        welcomeCard.remove();
-      }
-    }
+    loadHomeSeasonIllustration(seasonKey);
   });
 }
 
@@ -6578,7 +6644,6 @@ function homePage1HTML(){
       <h1 class="home-plain-greet">${saluTime}${USER_NAME ? ', '+escapeHtml(USER_NAME) : ''},<br>${LANG==='en' ? 'peace be with you.' : 'que la paix soit avec vous.'}</h1>
       <p class="home-plain-sub">${t('homeSubtitle')}.</p>
     </div>
-    ${homeSeasonWelcomeHTML()}
     ${homeLivePresenceHTML()}
     ${homeFetesBannerHTML()}
     ${homeWeekStripHTML()}
@@ -6700,6 +6765,7 @@ function homePage1HTML(){
       <span class="home-nudge-chevron">›</span>
     </div>` : ''}
     ${homeUsageBannerHTML()}
+    ${homeSeasonArtHTML()}
   `;
 }
 function loadHomeEvangileCard(){
