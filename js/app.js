@@ -6575,20 +6575,22 @@ function openWelcomeVideoModal(){
 function renderHome(){
   const showSwipeHint = HOME_PAGE_IDX === 0 && !localStorage.getItem('lumen_seen_home_page2');
   document.getElementById('screen').innerHTML = `
-    ${homeSeasonArtHTML()}
-    <div class="home-carousel-col">
-      <div class="home-carousel" id="home-carousel">
-        <div class="home-carousel-page">${homePage1HTML()}</div>
-        <div class="home-carousel-page">${homePage2HTML()}</div>
+    <div class="home-with-art-row">
+      ${homeSeasonArtHTML()}
+      <div class="home-carousel-col">
+        <div class="home-carousel" id="home-carousel">
+          <div class="home-carousel-page">${homePage1HTML()}</div>
+          <div class="home-carousel-page">${homePage2HTML()}</div>
+        </div>
+        ${showSwipeHint ? `<div class="home-swipe-hint" id="home-swipe-hint">Glissez pour voir plus <span class="home-swipe-hint-arrow">›</span></div>` : ''}
+        <div class="home-carousel-dots" id="home-carousel-dots">
+          <span class="hcd ${HOME_PAGE_IDX===0?'active':''}" data-panel="0" aria-label="Page 1"></span>
+          <span class="hcd ${HOME_PAGE_IDX===1?'active':''}" data-panel="1" aria-label="Page 2"></span>
+        </div>
+        ${detectInstallInfo().platform!=='standalone' ? `<div class="home-install-dot-row" id="home-install-dot-row">
+          <button type="button" class="home-install-dot-btn" id="home-install-dot-btn" aria-label="Installer l'application">📲 Installer l'app</button>
+        </div>` : ''}
       </div>
-      ${showSwipeHint ? `<div class="home-swipe-hint" id="home-swipe-hint">Glissez pour voir plus <span class="home-swipe-hint-arrow">›</span></div>` : ''}
-      <div class="home-carousel-dots" id="home-carousel-dots">
-        <span class="hcd ${HOME_PAGE_IDX===0?'active':''}" data-panel="0" aria-label="Page 1"></span>
-        <span class="hcd ${HOME_PAGE_IDX===1?'active':''}" data-panel="1" aria-label="Page 2"></span>
-      </div>
-      ${detectInstallInfo().platform!=='standalone' ? `<div class="home-install-dot-row" id="home-install-dot-row">
-        <button type="button" class="home-install-dot-btn" id="home-install-dot-btn" aria-label="Installer l'application">📲 Installer l'app</button>
-      </div>` : ''}
     </div>`;
 
   document.querySelectorAll('.home-shortcut').forEach(btn=>{
