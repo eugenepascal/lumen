@@ -2457,14 +2457,14 @@ function buildFetesMobilesEntries(year){
 function getGrandesFetesForYear(year){
   const easter = getEasterDate(year);
   return [
-    {key:'epiphanie-'+year, name:"l'Épiphanie", date:new Date(year,0,6), emoji:'⭐', about:"la manifestation de Jésus aux nations, figurée par les mages venus l'adorer"},
-    {key:'paques-'+year, name:"Pâques", date:new Date(easter.getFullYear(), easter.getMonth(), easter.getDate()), emoji:'🌅', about:"la résurrection du Christ, la plus grande fête chrétienne"},
-    {key:'ascension-'+year, name:"l'Ascension", date:addDays(easter,39), emoji:'☁️', about:"l'élévation du Christ ressuscité auprès du Père"},
-    {key:'pentecote-'+year, name:"la Pentecôte", date:addDays(easter,49), emoji:'🔥', about:"le don de l'Esprit Saint aux apôtres"},
-    {key:'assomption-'+year, name:"l'Assomption de Marie", date:new Date(year,7,15), emoji:'🌹', about:"Marie élevée corps et âme auprès de Dieu"},
-    {key:'toussaint-'+year, name:"la Toussaint", date:new Date(year,10,1), emoji:'✨', about:"tous les saints du Ciel, connus et inconnus"},
-    {key:'immaculee-'+year, name:"l'Immaculée Conception", date:new Date(year,11,8), emoji:'🌷', about:"Marie conçue sans péché"},
-    {key:'noel-'+year, name:"Noël", date:new Date(year,11,25), emoji:'⭐', about:"la naissance de Jésus-Christ"}
+    {key:'epiphanie-'+year, name:"l'Épiphanie", date:new Date(year,0,6), emoji:'👑', tone:'epiphanie', about:"la manifestation de Jésus aux nations, figurée par les mages venus l'adorer"},
+    {key:'paques-'+year, name:"Pâques", date:new Date(easter.getFullYear(), easter.getMonth(), easter.getDate()), emoji:'🌅', tone:'paques', about:"la résurrection du Christ, la plus grande fête chrétienne"},
+    {key:'ascension-'+year, name:"l'Ascension", date:addDays(easter,39), emoji:'☁️', tone:'ascension', about:"l'élévation du Christ ressuscité auprès du Père"},
+    {key:'pentecote-'+year, name:"la Pentecôte", date:addDays(easter,49), emoji:'🔥', tone:'pentecote', about:"le don de l'Esprit Saint aux apôtres"},
+    {key:'assomption-'+year, name:"l'Assomption de Marie", date:new Date(year,7,15), emoji:'🌹', tone:'assomption', about:"Marie élevée corps et âme auprès de Dieu"},
+    {key:'toussaint-'+year, name:"la Toussaint", date:new Date(year,10,1), emoji:'✨', tone:'toussaint', about:"tous les saints du Ciel, connus et inconnus"},
+    {key:'immaculee-'+year, name:"l'Immaculée Conception", date:new Date(year,11,8), emoji:'🌷', tone:'immaculee', about:"Marie conçue sans péché"},
+    {key:'noel-'+year, name:"Noël", date:new Date(year,11,25), emoji:'🎄', tone:'noel', about:"la naissance de Jésus-Christ"}
   ];
 }
 /* Calcule le message du jour (grande fête, préparation à 3 jours, ou simple
@@ -2485,7 +2485,11 @@ function computeFeteForDate(refDate){
   }));
   const todayFete = candidates.find(f => f.date.getTime() === today.getTime());
   if(todayFete){
-    return { icon: todayFete.emoji, tone: 'gold',
+    /* Décor propre à la fête (fond + couleurs dans le CSS, via la classe
+       .home-fete-banner-<tone>) plutôt qu'un gold générique pour toutes les
+       grandes fêtes — un sapin 🎄 et une ambiance rouge/vert/or pour Noël,
+       et une palette différente et pertinente pour chacune des autres. */
+    return { icon: todayFete.emoji, tone: todayFete.tone || 'gold',
       text: `Joyeuse fête de ${todayFete.name} ! Nous célébrons aujourd'hui ${todayFete.about} — belle fête à vous et à tous ceux que vous aimez.` };
   }
   const upcoming = candidates
@@ -2493,7 +2497,7 @@ function computeFeteForDate(refDate){
     .filter(f => f.days > 0 && f.days <= 3)
     .sort((a,b) => a.days - b.days)[0];
   if(upcoming){
-    return { icon: '🕯️', tone: 'wine',
+    return { icon: upcoming.emoji, tone: upcoming.tone || 'wine',
       text: `Dans ${upcoming.days} jour${upcoming.days>1?'s':''} : ${upcoming.name} approche — préparons-nous par la prière à célébrer ${upcoming.about}.` };
   }
   if(today.getDay() === 0){

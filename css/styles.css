@@ -3277,6 +3277,28 @@
   }
   .home-fete-banner-gold{ background:linear-gradient(160deg, rgba(201,162,39,0.18), rgba(201,162,39,0.06)); border:1px solid rgba(201,162,39,0.38); }
   .home-fete-banner-wine{ background:linear-gradient(160deg, rgba(124,31,46,0.12), rgba(124,31,46,0.04)); border:1px solid rgba(124,31,46,0.32); }
+  /* ===== décors propres à chaque grande fête (émoji déjà dans le badge,
+     couleurs assorties au thème de la fête) — appliqués par computeFeteForDate()
+     via le champ `tone` de getGrandesFetesForYear(). */
+  .home-fete-banner-noel{ background:linear-gradient(160deg, rgba(166,32,42,0.16), rgba(45,106,79,0.16)); border:1px solid rgba(201,162,39,0.45); }
+  /* Petite touche en plus pour Noël (demandé explicitement) : un flocon qui
+     dérive doucement dans le coin, en plus du sapin 🎄 déjà dans le badge. */
+  .home-fete-banner-noel::after{
+    content:'❄️'; position:absolute; right:12px; top:50%; z-index:1; font-size:13px;
+    opacity:0.75; animation: lumenSnowDrift 3.2s ease-in-out infinite;
+  }
+  @keyframes lumenSnowDrift{
+    0%,100%{ transform:translate(0,-60%) rotate(0deg); }
+    50%{ transform:translate(-3px,-40%) rotate(12deg); }
+  }
+  @media (prefers-reduced-motion: reduce){ .home-fete-banner-noel::after{ animation:none; } }
+  .home-fete-banner-epiphanie{ background:linear-gradient(160deg, rgba(30,58,95,0.18), rgba(201,162,39,0.12)); border:1px solid rgba(201,162,39,0.4); }
+  .home-fete-banner-paques{ background:linear-gradient(160deg, rgba(216,176,74,0.22), rgba(255,255,255,0.08)); border:1px solid rgba(216,176,74,0.42); }
+  .home-fete-banner-ascension{ background:linear-gradient(160deg, rgba(175,194,214,0.26), rgba(255,255,255,0.08)); border:1px solid rgba(110,143,174,0.38); }
+  .home-fete-banner-pentecote{ background:linear-gradient(160deg, rgba(201,80,39,0.22), rgba(201,162,39,0.1)); border:1px solid rgba(201,80,39,0.42); }
+  .home-fete-banner-assomption{ background:linear-gradient(160deg, rgba(110,143,174,0.22), rgba(255,255,255,0.08)); border:1px solid rgba(110,143,174,0.4); }
+  .home-fete-banner-toussaint{ background:linear-gradient(160deg, rgba(90,40,90,0.18), rgba(201,162,39,0.12)); border:1px solid rgba(90,40,90,0.4); }
+  .home-fete-banner-immaculee{ background:linear-gradient(160deg, rgba(175,194,214,0.24), rgba(255,255,255,0.1)); border:1px solid rgba(110,143,174,0.36); }
   /* Léger reflet qui balaie le bandeau de temps en temps — juste assez pour
      attirer l'œil sans distraire de la lecture du message qui défile. */
   .home-fete-banner::before{
